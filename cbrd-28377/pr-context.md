@@ -87,7 +87,8 @@ After the CI success was reported, the user approved it. `gh pr ready 8757` move
 | Engine rebase | onto `origin/develop` `34bd8f14c9` → `12eba5ead4ea`. `ER_VACUUM_OOS_RECLAIM_DEFERRED` is now -1425 and `ER_LAST_ERROR` -1426, with the en_US/ko_KR messages renumbered. `git range-diff` shows only the renumber. Build ok, focused OOS ctests 10/10. Pushed with `--force-with-lease` over `7bd8bb33e9` |
 | Review after push | `hornetmj` approval stays (`reviewDecision=APPROVED`); `beyondykk9` pending |
 | TC sync | `develop` merged into `tc/pr-8757` (public `64c38c25c`, private-ex `f8575a07b`), no force; `cubrid-pr-tc-base-check --pr 8757` PASS |
-| CI | `/run all` ([comment](https://github.com/CUBRID/cubrid/pull/8757#issuecomment-7269380361), 2026-11-30T05:07:48Z) |
+| CI | `/run all` ([comment](https://github.com/CUBRID/cubrid/pull/8757#issuecomment-7269380361), 2026-11-30T05:07:48Z); [gha-ci run 46357534303](https://github.com/CUBRID/cubrid/actions/runs/46357534303); `cubrid-ci-watch` #136 |
+| CI result | **failure** (2026-11-30T06:53Z): builds, `test_shell`, `test_medium` pass. `test_sql` fails 1 case, `sql/_36_guava/cbrd_28206/cases/cbrd_28206.sql` (shard 09); `test_sql_by_cci` fails shard 09 too (presumably the same case, not checked). Not from this PR: TC `8054e1c81` (CBRD-28206) reached `develop` at 14:04:21 KST and came into `tc/pr-8757` with the TC sync, but its engine fix `12fd5458b2` (#8676, 14:05:05 KST) is after the rebase base `34bd8f14c9` (13:59 KST), so the PR head lacks it. `cubrid-tcr unblock`: UNCLASSIFIED |
 
 ## Body revision r3 (published 2026-11-30)
 
