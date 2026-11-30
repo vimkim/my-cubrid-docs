@@ -25,3 +25,9 @@ Standing instruction from the Herdr Commander kickoff (user vimkim, 2026-11-30, 
 1. A row rejected by the bigone guard is skipped, reported (OID + error), counted as failed; old representations are kept; compactdb exits with failure. Whole compaction is not aborted.
 2. Original `gap_compact_sa_cs` is not runnable as-is (removed with its framework in PR #8128 TC history, commit `0d10fe8ac`); its physical expectations are covered by the new `cbrd_27924` TC.
 3. Rewrite is not wrapped in a per-row savepoint; the bigone rejection happens before any write (same as the CS path).
+
+## Revision 2 (2026-11-30)
+
+- Source commit: `24d9de4fde4b58e5eb0412c5f9eea17adae2940a` (review fix: not_check_fk, per-row sysop, per-class failure count, ref_class_oid init).
+- Operation: update the existing PR #8845 body only (draft state kept, title unchanged), requested by the cubrid-pr-flow blocking-fix instruction.
+- Reviewer decision 3 of revision 1 (no per-row savepoint) is replaced: each row is written in one system operation, aborted on failure.
