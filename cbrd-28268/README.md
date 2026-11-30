@@ -10,3 +10,4 @@ Related PR: https://github.com/CUBRID/cubrid/pull/8849
 | [pr-context.md](pr-context.md) | Source commit, target, authorization, and execution record | 2026-11-30 | 2026-11-30 | Resume and audit the PR publication |
 | [code-review-pr8849-fbfea07/report.md](code-review-pr8849-fbfea07/report.md) | PR #8849 code review at fbfea07d6c (`changes-required`, 1 P2 finding `F-01`) | 2026-11-30 | 2026-11-30 | Publish self-review report for PR #8849 |
 | [code-review-pr8849-4d404dfcdf/report.md](code-review-pr8849-4d404dfcdf/report.md) | PR #8849 code review attempt 2 at 4d404dfcdf (`F-01` resolved, 1 P2 regression `F-02`) | 2026-11-30 | 2026-11-30 | Publish attempt 2 self-review report for PR #8849 |
+| [code-review-pr8849-2bf8410e4f/report.md](code-review-pr8849-2bf8410e4f/report.md) | PR #8849 code review attempt 3 at 2bf8410e4f (`F-01`/`F-02` resolved, 1 P2 defect `F-03`) | 2026-11-30 | 2026-11-30 | Publish attempt 3 self-review report for PR #8849 |

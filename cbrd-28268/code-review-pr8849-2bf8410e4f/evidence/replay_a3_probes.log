@@ -1,0 +1,43 @@
+=== 1. F-01 check: [common]=8192 + [@db4k]=2000 on createdb -r --db-page-size=4K ===
+F-01 createdb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.001565 sec) Committed. (0.000052 sec) 
+=== 2a. F-02 check (16K): copydb -r src16k dst16k with [@src16k]=8192 [@dst16k]=2000 ===
+F-02 16K copydb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+            a
+=============
+           55
+
+1 row selected. (0.001659 sec) Committed. (0.000048 sec) 
+=== 2b. F-02 check (4K): copydb -r src4k dst4k with [@src4k]=2000 [@dst4k]=8192 ===
+F-02 4K copydb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+            a
+=============
+           66
+
+1 row selected. (0.001433 sec) Committed. (0.000037 sec) 
+=== 3. deletedb with [@db4k]=3949 ===
+deletedb rc=0
+=== 4. Cross-page-size createdb -r (4K->16K with [@cross]=8192, then 16K->4K with [common]=8192 [@cross]=2000) ===
+4K->16K createdb -r rc=0
+16K->4K createdb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.001363 sec) Committed. (0.000037 sec) 
