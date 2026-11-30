@@ -23,3 +23,9 @@ ctest-update-reuse-rollback-rerun-{1,2,3}.log (EXIT=0 each).
 ## TC
 
 No TC change: the change has no SQL-visible behavior.
+
+## Publication results (2026-11-30)
+
+- Draft PR created: https://github.com/CUBRID/cubrid/pull/8841 (draft, assignee vimkim, head 959cd7b7ab). Body sha256 1108b12e67aae77819ec6c07a8c275b65a9d97e74294afb3aa649da5d86dd783.
+- TC PRs created by TC Branch Sync: CUBRID/cubrid-testcases#4579, CUBRID/cubrid-testcases-private-ex#5280 (no TC change needed; keep open until the final merge handoff).
+- CI: `/run all` https://github.com/CUBRID/cubrid/pull/8841#issuecomment-7275486641 at 2026-11-30T10:21:47Z -> gha-ci run 46399285703 attempt 1; cubrid-ci-watch request #148.
