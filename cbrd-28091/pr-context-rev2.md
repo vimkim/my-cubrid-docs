@@ -56,3 +56,10 @@ now lists the `util_sa.c` change and its verification.
    after checking that the live body SHA-256 still equals the original
    value above. Title and ready status stay unchanged.
 2. No source push.
+
+## Publication record (2026-11-30)
+
+- Confirmation: user replied "1. yes" to publishing rev2 on 2026-11-30.
+- Prechecks: live body SHA-256 `bc4cb5c1f1a7338f8a6d1349e0a66235f3b6120095cb09d959480d0e50a9b1fd` equaled the baseline; checker (`--existing-body`) passed; source HEAD and PR head both `2c5225dbbef4b9ef29a73f2ab33aff5f59cef7f0`; PR open and ready.
+- Operation: `gh pr edit 8735 --repo CUBRID/cubrid --body-file cbrd-28091/pr-body-rev2.md` (exit 0). Title, draft/ready state, and source branch unchanged.
+- Verification: uploaded body SHA-256 `7e946350b934bfa1f0ad309ed2ab208a248e4710eee21684ab06884ee17f6776`, byte-identical to `pr-body-rev2.md`.
