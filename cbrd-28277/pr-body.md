@@ -22,3 +22,5 @@ https://jira.cubrid.org/browse/CBRD-28277
 - 리뷰어 판단: 2번은 명시적 정렬(`DB_ALIGN`과 패딩) 대신 assert만 넣었습니다. 지금 모든 가변 타입의 디스크 크기가 4의 배수이므로 형식을 바꾸지 않았습니다. 4번의 assert는 debug에 남겼습니다. 큐가 비는 경로가 없으므로, 비면 불변식 위반입니다.
 - 제외 항목 6번(STORAGE만 바꾸는 ALTER가 histogram을 지움): 이슈가 가리킨 `do_alter_clause_change_attribute`의 삭제만 막아도 histogram은 지워집니다. `do_alter`가 MODIFY·CHANGE·DROP 대상 컬럼의 histogram을 미리 지우기 때문입니다. histogram 기능의 삭제 정책을 바꾸는 설계 판단이 필요하므로 이 PR에서 뺐습니다.
 - 제외 항목(선택): `VFID`를 구조체째 대입할 때의 패딩 복사(memsafety N1)는 체크리스트 밖이라 넣지 않았습니다. 성능 항목은 CBRD-28278에서 다룹니다.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
