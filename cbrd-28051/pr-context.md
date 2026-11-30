@@ -24,3 +24,9 @@
 - Trigger: pr-flow minor feedback (review report `cbrd-28051/code-review-pr8844-42671ec/report.md`) relayed by the Commander with user approval.
 - Operation: body update of PR #8844 only (no title change, Draft kept). Live body matched `pr-body.md` before the update.
 - Body changes: self-reference and DROP-superclass coverage, once-per-class scan, workspace test and ctest filter, corrected HA note, release-note candidates, scope note for short inline values and stubs, check-only scan cost.
+
+## Revision 3 (develop sync)
+
+- Source commit: `7bcd43425574f35798c8288a666f85b19d6f6932` (merge of `origin/develop` into `37dd43c4cc`, non-force). Public `tc/pr-8844` at `ebe2fa565`, private `tc/pr-8844` at `02fbbe0d3` (merge of develop, no content change).
+- Reason: pr-flow held `/run all` because private `tc/pr-8844` lacked develop's CBRD-28062 answers, which pair with engine #8632 on develop. Develop also took -1425 (`ER_VACUUM_OOS_RECLAIM_DEFERRED`), so the new code is now -1426 and `ER_LAST_ERROR` is -1427.
+- Operation: body update only (no title change, Draft kept).
