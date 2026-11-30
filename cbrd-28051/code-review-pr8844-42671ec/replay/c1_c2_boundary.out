@@ -1,0 +1,64 @@
+Execute OK. (0.026843 sec) 
+1 row affected. (0.007755 sec) 
+
+In the command from line 4,
+
+ERROR: Cannot define class dba.t_b_bad because its fixed-length columns alone make every record at least 16237 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+
+In line 6, column 22,
+
+ERROR: before '  t_self, a BIT(129600)); '
+The class 'dba.t_self' is marked as REUSE_OID and is non-referable. Non-referable classes can't be the domain of an attribute and their instances' OIDs cannot be returned.
+
+
+In line 7, column 1,
+
+ERROR: before '  VALUES (NULL); '
+Unknown class "dba.t_self".
+
+Execute OK. (0.019696 sec) 
+
+In line 9, column 21,
+
+ERROR: before '  t_tgt, a BIT(129600)); '
+The class 'dba.t_tgt' is marked as REUSE_OID and is non-referable. Non-referable classes can't be the domain of an attribute and their instances' OIDs cannot be returned.
+
+Execute OK. (0.017080 sec) 
+
+In line 12, column 32,
+
+ERROR: before '  t_self2; '
+The class 'dba.t_self2' is marked as REUSE_OID and is non-referable. Non-referable classes can't be the domain of an attribute and their instances' OIDs cannot be returned.
+
+1 row affected. (0.003013 sec) 
+Execute OK. (0.005920 sec) 
+Execute OK. (0.003786 sec) 
+
+In the command from line 17,
+
+ERROR: Class "dba.c_sub" has incompatible domains for "x", inherited from classes "dba.a_sup" and "dba.b_sup".
+
+
+In line 18, column 1,
+
+ERROR: before '  VALUES (1); '
+Unknown class "dba.c_sub".
+
+Execute OK. (0.018192 sec) 
+
+In line 20, column 1,
+
+ERROR: before '  VALUES (2); '
+Unknown class "dba.c_sub".
+
+
+=== <Result of SELECT Command in Line 21> ===
+
+  class_name          
+======================
+  't_b_ok'            
+  't_self2'           
+
+2 rows selected. (0.039550 sec) 
+exit=0

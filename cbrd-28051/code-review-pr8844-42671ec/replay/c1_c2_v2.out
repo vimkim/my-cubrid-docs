@@ -1,0 +1,47 @@
+Execute OK. (0.027319 sec) 
+
+In the command from line 3,
+
+ERROR: The record cannot be stored because its size (16244 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+Execute OK. (0.012851 sec) 
+
+In the command from line 5,
+
+ERROR: Cannot define class dba.t_ctl because its fixed-length columns alone make every record at least 16244 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+Execute OK. (0.016847 sec) 
+Execute OK. (0.004134 sec) 
+
+In the command from line 9,
+
+ERROR: The record cannot be stored because its size (16244 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+Execute OK. (0.012188 sec) 
+Execute OK. (0.022450 sec) 
+Execute OK. (0.036121 sec) 
+1 row affected. (0.001220 sec) 
+Execute OK. (0.031073 sec) 
+
+In the command from line 16,
+
+ERROR: The record cannot be stored because its size (16241 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+
+=== <Result of SELECT Command in Line 17> ===
+
+  class_name          
+======================
+  'b_sup'             
+  'c_sub'             
+  't_self'            
+  't_self2'           
+
+4 rows selected. (0.026732 sec) 
+
+In line 18, column 36,
+
+ERROR: before '  FROM db_attribute WHERE class_name='c_sub' AND attr_name='x'; '
+Attribute "class_of" was not found.
+
+exit=0
