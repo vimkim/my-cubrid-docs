@@ -1,0 +1,21 @@
+# Manifest — CUBRID PR #8845 review (attempt 1)
+- Repository: CUBRID/cubrid (head repo vimkim/cubrid, branch CBRD-27924 -> develop)
+- Request: cubrid-pr-flow self-review of PR #8845 at pinned head; ticket CBRD-27924
+- Comparison: merge-base..head
+  - base (develop) 7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5
+  - merge-base     7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5
+  - head           e6cea5272c7e6d8d93b0dbd68c46bd37056f2537
+  - command: git diff 7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5 e6cea5272c7e6d8d93b0dbd68c46bd37056f2537
+  - patch sha256 c9facd57907e7146e948d762385695d976de61d3ab1ae7fa0b633bc4ffc891de
+- Snapshot time: 2026-11-30
+- Source checkout: /home/vimkim/gh/cb/CBRD-27924-pr-8845 (clean, HEAD == pinned head)
+- Changed paths (4): src/executables/compactdb.c, src/storage/compactdb_sr.c, src/storage/heap_file.c, src/transaction/boot_sr.h
+- Policies: root AGENTS.md, /home/vimkim/my-cubrid/CUBRID.md, ~/.claude/rules/pstack-models.md (interrogate reviewers: opus, sonnet)
+- Budget mode: bounded (no absolute user budget). No hard cap enforced; overshoot possible.
+  - Envelope: 2 reviewers (combined roles, small PR) + coordinator verification reservation (~35%).
+  - Per-reviewer target: assigned paths only, ~45 min wall-clock / prompt-stated scope; enforcement: none (prompt target).
+- Agents:
+  - reviewer-systems-conc-ha: model opus (Claude Code general-purpose subagent), Systems + Concurrency + HA. Report writer: coordinator (in-process subagent returns text).
+  - reviewer-storage-recovery: model sonnet, Storage/performance + Recovery. Report writer: coordinator.
+  - Shared challenge (both): can any reachable path write a user-class row as REC_BIGONE so the new debug asserts fire?
+- Verification resources: coordinator owns builds/runtime checks (serial).

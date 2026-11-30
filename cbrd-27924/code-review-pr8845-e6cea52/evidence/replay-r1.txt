@@ -1,0 +1,45 @@
+direnv: loading ~/gh/cb/CBRD-27924/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27924/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27924/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27924/build_preset_debug_gcc
+CUBRID=/home/vimkim/.cub/install/CBRD-27924/debug_gcc
+Execute OK. (0.012234 sec) Committed. (0.002765 sec) 
+1 row affected. (0.001027 sec) Committed. (0.004826 sec) 
+Execute OK. (0.010949 sec) Committed. (0.002927 sec) 
+Execute OK. (0.000024 sec) 
+
+Start object loading.
+Total 3 object(s) inserted, 0 object(s) failed.
+loaddb exit=0
+Execute OK. (0.005380 sec) Committed. (0.002772 sec) 
+alter exit=0
+
+Pass 1
+
+Class dba.ch
+Updating object.
+Updating object.
+Couldn't update object
+oid: 0|4865|2, The constraint of the foreign key 'fk_ch_pid' is invalid, due to value '99'.
+Updating object.
+3 instances.
+Only 2 out of 3 objects processed successfully.
+
+
+Pass 2
+
+Class dba.ch
+compactdb exit=1
+
+=== <Result of SELECT Command in Line 1> ===
+
+           id          pid            x
+=======================================
+            1            1            7
+            2           99            7
+            3            1            7
+
+3 rows selected. (0.002018 sec) Committed. (0.000049 sec) 
+checkdb exit=0
+deletedb exit=0

@@ -1,0 +1,117 @@
+direnv: loading ~/gh/cb/CBRD-27924/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27924/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27924/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27924/build_preset_debug_gcc
+=== setup1.log
+Execute OK. (0.012952 sec) Committed. (0.005060 sec) 
+2 rows affected. (0.001875 sec) Committed. (0.007790 sec) 
+
+In line 3, column 25,
+
+ERROR: In line 3, column 25 before ' r); '
+Syntax error: unexpected 'ref', expecting CHECK or FOREIGN or PRIMARY or UNIQUE
+
+
+In line 4, column 20,
+
+ERROR: In line 4, column 20 before ') select 1, x from r x where x.id = 1; '
+Syntax error: unexpected 'ref'
+
+
+In line 5, column 20,
+
+ERROR: In line 5, column 20 before ') select 2, x from r x where x.id = 2; '
+Syntax error: unexpected 'ref'
+
+
+In line 6, column 20,
+
+ERROR: In line 6, column 20 before ') select 3, x from r x where x.id = 2; '
+Syntax error: unexpected 'ref'
+
+
+In line 7, column 20,
+
+ERROR: In line 7, column 20 before ') select 4, x from r x where x.id = 2; '
+Syntax error: unexpected 'ref'
+
+Execute OK. (0.000102 sec) 
+1 row affected. (0.002151 sec) Committed. (0.005348 sec) 
+
+In line 10, column 13,
+
+ERROR: before '  add column c int default 5; '
+Class dba.o does not exist.
+
+Execute OK. (0.000064 sec) 
+
+In line 12, column 12,
+
+ERROR: In line 12, column 12 before ', c from o order by id; '
+Syntax error: unexpected 'ref'
+
+setup1 exit=0
+=== compact_o.log
+Class dba.o
+Unprocessed class...
+
+Pass 1
+
+0 objects processed.
+
+
+Pass 2
+
+compact_o exit=0
+=== after_o.log
+
+In line 1, column 12,
+
+ERROR: In line 1, column 12 before ', c from o order by id'
+Syntax error: unexpected 'ref'
+
+=== setup2.log
+Execute OK. (0.018105 sec) Committed. (0.004550 sec) 
+1 row affected. (0.001489 sec) Committed. (0.006766 sec) 
+Execute OK. (0.019770 sec) Committed. (0.009522 sec) 
+Execute OK. (0.000072 sec) 
+setup2 exit=0
+=== loaddb.log
+
+Start object loading.
+Total 3 object(s) inserted, 0 object(s) failed.
+loaddb exit=0
+=== alter2.log
+Execute OK. (0.009673 sec) Committed. (0.004686 sec) 
+alter2 exit=0
+=== compact_ch.log
+
+Pass 1
+
+Class dba.ch
+Updating object.
+Updating object.
+Couldn't update object
+oid: 0|4929|2, The constraint of the foreign key 'fk_ch_pid' is invalid, due to value '99'.
+Updating object.
+3 instances.
+Only 2 out of 3 objects processed successfully.
+
+
+Pass 2
+
+Class dba.ch
+compact_ch exit=1
+=== after_ch.log
+
+=== <Result of SELECT Command in Line 1> ===
+
+           id          pid            x
+=======================================
+            1            1            7
+            2           99            7
+            3            1            7
+
+3 rows selected. (0.003508 sec) Committed. (0.000077 sec) 
+probe exit=0
