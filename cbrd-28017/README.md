@@ -8,3 +8,4 @@ Related PR: https://github.com/CUBRID/cubrid/pull/8837 (draft)
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Draft PR body for the header-access error fix | 2026-11-30 | 2026-11-30 | Body uploaded to the CUBRID/cubrid draft PR |
 | [pr-context.md](pr-context.md) | Source commit, operations, authorization, and execution record | 2026-11-30 | 2026-11-30 | Resume and audit the PR publication |
+| [code-review-pr8837-9316071/report.md](code-review-pr8837-9316071/report.md) | Self-review of PR #8837 at head 9316071c5f: verdict no-confirmed-findings, three non-blocking notes, coverage and test evidence | 2026-11-30 | 2026-11-30 | cubrid-pr-flow self-review gate (cubrid-code-review, attempt 1) |
