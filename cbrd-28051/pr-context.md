@@ -17,3 +17,10 @@
 - Draft PR created: https://github.com/CUBRID/cubrid/pull/8844 (draft, base develop, assignee vimkim); remote body equals `pr-body.md` (body sha256 4c3051da1f90817fd9a84a6ecfe86d2a539b8f1a61bba598ba289558d9a00376 before upload)
 - TC: `CUBRID/cubrid-testcases` `tc/pr-8844` = dacaf34cd364ece2bb333c21426777c8b4ea3578 (TC PR #4582, left draft, no reviewers); `cubrid-testcases-private-ex` `tc/pr-8844` unchanged (TC PR #5283)
 - CI: `/run all` at 2026-11-30T10:38:45Z, receipt https://github.com/CUBRID/cubrid/pull/8844#issuecomment-7275884192, gha-ci run 46401960174 attempt 1, cubrid-ci-watch request #151
+
+## Revision 2 (pr-flow minor_and_greptile, attempt 1)
+
+- Source commit: `37dd43c4ccdee3ad0658592b482cffb3eccedf1b` (on top of `42671ec188`). TC branch `tc/pr-8844` at `c90b50552`.
+- Trigger: pr-flow minor feedback (review report `cbrd-28051/code-review-pr8844-42671ec/report.md`) relayed by the Commander with user approval.
+- Operation: body update of PR #8844 only (no title change, Draft kept). Live body matched `pr-body.md` before the update.
+- Body changes: self-reference and DROP-superclass coverage, once-per-class scan, workspace test and ctest filter, corrected HA note, release-note candidates, scope note for short inline values and stubs, check-only scan cost.
