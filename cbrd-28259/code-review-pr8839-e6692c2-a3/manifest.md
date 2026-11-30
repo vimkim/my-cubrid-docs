@@ -1,0 +1,41 @@
+# Review manifest — CUBRID/cubrid PR #8839 (CBRD-28259), attempt 3
+
+- **Repository:** CUBRID/cubrid.
+- **Request:** cubrid-pr-flow self-review, attempt 3. This is the delta review after the fix for F2, a P2 found in the minor-verification round.
+- **Comparison:** PR.
+  - Full: `git diff 7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5 e6692c2d0542d0594a584a7bc6568d4d794bb0d4`.
+  - Incremental, inspected first: `git diff 3480a79914409749eaa9c6e1e9f022042d638fa3 e6692c2d0542d0594a584a7bc6568d4d794bb0d4`.
+- **Revisions:**
+  - Base: `7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5` (develop), which is also the merge base.
+  - Head: `e6692c2d0542d0594a584a7bc6568d4d794bb0d4`.
+  - Previous reviewed head: `3480a79914409749eaa9c6e1e9f022042d638fa3`, an ancestor of head.
+- **Patches:**
+  - `patch.diff` sha256 `e8b54d0acece993440210bbeecb1fe794ff565b372deeb9e9e2866b3c9d924f8`.
+  - `incremental.diff` sha256 `b9a42378f6f083d862004fc4efbb113f224536849e7d4ace86ee5c655294099f`.
+- **Changed paths, full diff:** `src/loaddb/load_server_loader.cpp`, `src/loaddb/load_server_loader.hpp`, `src/transaction/locator_sr.c`, `src/transaction/locator_sr.h`.
+- **Changed paths, incremental:**
+  - `load_server_loader.cpp`, lines 1004-1008.
+  - `locator_sr.c` and `.h`: `has_errors_filtered_for_insert ()` removed.
+- **Snapshot time:** 2026-12-01T00:18+09:00.
+- **Source checkout:** `/home/vimkim/gh/cb/CBRD-28259-pr-8839`. Its role is review; it is clean and was fast-forwarded to the pinned head.
+- **Previous round:** https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28259/code-review-pr8839-3480a79-minor/report.md
+- **Budget:** bounded default mode. There is no explicit user limit, and no hard cap was enforced; the targets were set in the prompts only.
+  - Envelope: 2 reviewers, each with a target of about 20 minutes or about 50 tool calls.
+  - Coordinator reservation: the head debug build, the F2 replay and the `-670` regression probe on head, a timing comparison of head and base, adjudication, and publication.
+- **Planned agents:** Claude Code in-process subagents. The coordinator saved each returned text verbatim.
+  - locator-storage (Systems + Storage/performance + Recovery): model opus.
+  - concurrency-ha (Concurrency + HA): model sonnet.
+- **Shared challenge question (both seats):** "With `insert_errors_filtered = !m_ignored_errors.empty ()`, is every load in which a filtered error can be raised during insert routed to the per-row path, is every load without an error control file still on the batch path, and does any load now lose rows, corrupt unique statistics, or leave partial heap/index/OOS state after a filtered error?"
+- **Verification resources:** the coordinator owns the builds and all database probes. Reviewers are read-only.
+
+## Actual run (filled at completion)
+- **Agents launched, no retries:**
+  - locator-storage: opus, about 32 tool calls, 118k tokens, about 4.5 minutes.
+  - concurrency-ha: sonnet, about 54 tool calls, 221k tokens, about 7.8 minutes.
+- **Coordinator verification:**
+  - Head debug build `11.5.0.3143-e6692c2`: passed.
+  - Probe databases, all deleted afterwards. No CUBRID process from either install remains.
+    - `p8839g`: the F2 function-index probe (`coordinator/probe-fidx/head`).
+    - `p8839h`: the attempt-2 `-670` statistics, rollback and restart probe (`coordinator/probe-670`).
+    - `p8839q1`-`q5` (head) and `p8839qb1`-`qb5` (base): the timing comparison (`coordinator/perf`).
+  - The host load average was 35-80 during the timing runs. Round 4 was excluded from the medians; see `coordinator/perf/summary.txt`.
