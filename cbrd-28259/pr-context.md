@@ -17,3 +17,7 @@
 - Plan and evidence: my-cubrid-jira CBRD-28259/plan.md, CBRD-28259/evidence/
   - build-debug.log (EXIT=0), func-debug-patch.log (OVERALL: PASS, 13 checks), ctest-debug.log (74/74, EXIT=0)
 - Performance (release, develop vs patch): pending; to be appended to the PR body.
+
+## Publication record
+
+- 2026-11-30: created draft PR https://github.com/CUBRID/cubrid/pull/8839 (head 1200a78d99c76a1b2e68048578357675b6b7d8cb, base develop, assignee vimkim). Uploaded body sha256 8332588d96abbc822e8cd9e573a7a1117eb9b5be707df0e55e0ca92a6af0f4e5; live body matches the file.

@@ -1,7 +1,7 @@
 # CBRD-28259: server-side loaddb loads partitions with batch inserts
 
 Restores the batch multi-row insert for `loaddb -C` into a partition, lost when the OOS
-per-row pruning path (CBRD-27089) met the root-load rejection of CBRD-27441. PR: TBD.
+per-row pruning path (CBRD-27089) met the root-load rejection of CBRD-27441. PR: [CUBRID/cubrid#8839](https://github.com/CUBRID/cubrid/pull/8839) (draft).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
