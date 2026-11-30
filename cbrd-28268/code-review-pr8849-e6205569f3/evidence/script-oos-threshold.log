@@ -1,0 +1,23 @@
+=== Syntax check: bash -n ===
+bash -n exit=0
+=== shellcheck ===
+
+In unit_tests/oos/scripts/test_oos_trigger_threshold.sh line 155:
+      printf "$conf" > "$CUBRID_CONF_FILE"
+             ^-----^ SC2059 (info): Don't use variables in the printf format string. Use printf '..%s..' "$foo".
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2059 -- Don't use variables in the printf...
+shellcheck exit=1
+=== Running mode: startup ===
+PASS: OOS threshold startup validation
+elapsed(startup)=29.64s
+=== Running mode: system ===
+PASS: OOS threshold system-class and restore checks
+elapsed(system)=16.35s
+=== Running mode: replace ===
+PASS: OOS threshold createdb -r checks
+elapsed(replace)=21.32s
+=== Running mode: copy ===
+PASS: OOS threshold copydb -r checks
+elapsed(copy)=7.95s
