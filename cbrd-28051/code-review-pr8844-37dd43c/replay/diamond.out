@@ -1,0 +1,66 @@
+[0mdirenv: loading ~/gh/cb/CBRD-28051-pr-8844/.envrc
+Preset Mode: debug_gcc
+Install Dir: ~/.cub/install/CBRD-28051-pr-8844/debug_gcc
+DB Dir: ~/gh/cb/CBRD-28051-pr-8844/.cub-workenv/databases
+Build Dir: ~/gh/cb/CBRD-28051-pr-8844/build_preset_debug_gcc
+No symbol table is loaded.  Use the "file" command.
+Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]
+Warning: 'set logging on', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled on'.
+
+Warning: 'set logging off', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled off'.
+
+No source file named execute_schema.c.
+Dprintf 1 (execute_schema.c:15316,"SCAN class=%s\n",smclass->header.ch_name) pending.
+Download failed: No route to host.  Continuing without separate debug info for system-supplied DSO at 0x7ffff7fc5000.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libm.so.6.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libgcc_s.so.1.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libc.so.6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+[Detaching after fork from child process 3303707]
+Execute OK. (0.047141 sec) Committed. (0.008657 sec) 
+Execute OK. (0.010895 sec) Committed. (0.009864 sec) 
+Execute OK. (0.009730 sec) Committed. (0.003286 sec) 
+Execute OK. (0.028342 sec) Committed. (0.009502 sec) 
+1 row affected. (0.002332 sec) Committed. (0.000321 sec) 
+SCAN class=dba.d_a
+SCAN class=dba.d_b
+SCAN class=dba.d_d
+SCAN class=dba.d_c
+Execute OK. (0.242861 sec) Committed. (0.002282 sec) 
+
+=== <Result of SELECT Command in Line 8> ===
+
+  attr_name           
+======================
+  'b'                 
+  'c'                 
+  'd'                 
+  'k'                 
+  'v'                 
+  'z'                 
+
+6 rows selected. (0.082518 sec) Committed. (0.000364 sec) 
+1 row affected. (0.002298 sec) Committed. (0.011220 sec) 
+
+In the command from line 10,
+
+ERROR: The name "z" has already been used as an attribute name.
+
+
+=== <Result of SELECT Command in Line 11> ===
+
+  attr_name           
+======================
+  'b'                 
+  'c'                 
+  'd'                 
+  'k'                 
+  'v'                 
+  'z'                 
+
+6 rows selected. (0.033410 sec) Committed. (0.000347 sec) 
+[Inferior 1 (process 3301344) exited normally]
+exit=0

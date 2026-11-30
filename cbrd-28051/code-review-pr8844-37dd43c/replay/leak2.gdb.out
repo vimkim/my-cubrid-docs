@@ -1,0 +1,46 @@
+[0mdirenv: loading ~/gh/cb/CBRD-28051-pr-8844/.envrc
+Preset Mode: debug_gcc
+Install Dir: ~/.cub/install/CBRD-28051-pr-8844/debug_gcc
+DB Dir: ~/gh/cb/CBRD-28051-pr-8844/.cub-workenv/databases
+Build Dir: ~/gh/cb/CBRD-28051-pr-8844/build_preset_debug_gcc
+No symbol table is loaded.  Use the "file" command.
+Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]
+Warning: 'set logging on', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled on'.
+
+Warning: 'set logging off', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled off'.
+
+No source file named schema_manager.c.
+Dprintf 1 (schema_manager.c:13938,"MAKE template_=%p (sm_delete_class_mop)\n",template_) pending.
+No source file named schema_manager.c.
+Dprintf 2 (schema_manager.c:13983,"REJECT path: abort_subclasses, error=%d, template_=%p\n",error,template_) pending.
+Function "classobj_free_template" not defined.
+Dprintf 3 (classobj_free_template,"FREE %p\n",template_ptr) pending.
+Download failed: No route to host.  Continuing without separate debug info for system-supplied DSO at 0x7ffff7fc5000.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libm.so.6.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libgcc_s.so.1.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libc.so.6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+[Detaching after fork from child process 3290783]
+MAKE template_=0x555555648b90 (sm_delete_class_mop)
+FREE 0x555555648c48
+REJECT path: abort_subclasses, error=-1425, template_=0x555555648b90
+FREE 0x555555648d00
+
+In the command from line 1,
+
+ERROR: Cannot define class dba.lc_sub because its fixed-length columns alone make every record at least 16241 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+MAKE template_=0x555555648c48 (sm_delete_class_mop)
+FREE 0x555555648d00
+REJECT path: abort_subclasses, error=-1425, template_=0x555555648c48
+FREE 0x555555648db8
+
+In the command from line 2,
+
+ERROR: Cannot define class dba.lc_sub because its fixed-length columns alone make every record at least 16241 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+[Inferior 1 (process 3286347) exited normally]
+exit=0

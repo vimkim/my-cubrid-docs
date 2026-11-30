@@ -17,3 +17,8 @@ rows with STORAGE FORCE_INLINE values unable to fit.
 | [code-review-pr8844-42671ec/reviewers/r2-concurrency-recovery.md](code-review-pr8844-42671ec/reviewers/r2-concurrency-recovery.md) | Concurrency + recovery reviewer report | 2026-11-30 | 2026-11-30 | Reviewer evidence |
 | [code-review-pr8844-42671ec/reviewers/r3-storage-ha.md](code-review-pr8844-42671ec/reviewers/r3-storage-ha.md) | Storage/performance + HA reviewer report | 2026-11-30 | 2026-11-30 | Reviewer evidence |
 | [code-review-pr8844-42671ec/replay/](code-review-pr8844-42671ec/replay/) | Coordinator replay SQL and outputs, gtest/ctest excerpts | 2026-11-30 | 2026-11-30 | Execution evidence for the findings |
+| [code-review-pr8844-37dd43c/report.md](code-review-pr8844-37dd43c/report.md) | Code review attempt 2 of PR #8844 at head 37dd43c4cc: F-C1..F-C4 fixed; new F-D1 (P3, template leak on rejected DROP) | 2026-12-01 | 2026-12-01 | cubrid-pr-flow self-review gate, attempt 2 |
+| [code-review-pr8844-37dd43c/coverage.md](code-review-pr8844-37dd43c/coverage.md) | Coverage table for the attempt-2 delta | 2026-12-01 | 2026-12-01 | Review coverage record |
+| [code-review-pr8844-37dd43c/manifest.md](code-review-pr8844-37dd43c/manifest.md) | Pinned SHAs, budget, agents for attempt 2 | 2026-12-01 | 2026-12-01 | Review identity record |
+| [code-review-pr8844-37dd43c/reviewers/](code-review-pr8844-37dd43c/reviewers/) | R1 systems and R2 concurrency/recovery reports (attempt 2) | 2026-12-01 | 2026-12-01 | Reviewer evidence |
+| [code-review-pr8844-37dd43c/replay/](code-review-pr8844-37dd43c/replay/) | Attempt-2 replay SQL, gdb scripts and outputs, ctest excerpts | 2026-12-01 | 2026-12-01 | Execution evidence |
