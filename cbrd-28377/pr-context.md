@@ -93,3 +93,12 @@ After the CI success was reported, the user approved it. `gh pr ready 8757` move
 ## Body revision r3 (published 2026-11-30)
 
 `cbrd-28377/pr-body-r3.md` changes only the error code -1424 → -1425 in r2. Approved 2026-11-30 ("게시하자.") and published with `gh pr edit 8757 --repo CUBRID/cubrid --body-file cbrd-28377/pr-body-r3.md`. Before the write the live body equalled `pr-body-r2.md` (SHA-256 `1c723df6130e2c85...`). After it the live body equals `pr-body-r3.md` (SHA-256 `a02150d69d4ee2e5...`). Title unchanged, still ready for review, head `12eba5ead4`.
+
+## JIRA Analysis record (2026-11-30, approved)
+
+Response to Joon Min's comment [4779384](https://jira.cubrid.org/browse/CBRD-28377?focusedCommentId=4779384&page=com.atlassian.jira.plugin.system.issuetabpanels%3Acomment-tabpanel#comment-4779384), which asked for the chosen approach, the postpone path policy and the fault injection results.
+
+| Operation | Result |
+| --- | --- |
+| Description | `cbrd-28377/CBRD-28377-description-r2.md` published with `cubrid-jira update --yes`: "이슈 수행 방안" filled in and a new "Analysis 결정" section. The live description equals the source after the renderer's escapes are normalized |
+| Comment | `cbrd-28377/CBRD-28377-comment-analysis.md` posted as comment 4779672 |
