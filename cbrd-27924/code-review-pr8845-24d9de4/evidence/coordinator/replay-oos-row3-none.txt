@@ -1,0 +1,153 @@
+CUBRID=/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-27924-pr-8845/1baaa6ea-3aab-4082-b9e6-e238efe3edf6/scratchpad/inst-24d9de4
+head=24d9de4fde4b58e5eb0412c5f9eea17adae2940a inject_row=3 kill=none
+Execute OK. (0.025493 sec) Committed. (0.001717 sec) 
+5 rows affected. (0.002042 sec) Committed. (0.001234 sec) 
+Execute OK. (0.027985 sec) Committed. (0.005931 sec) 
+Execute OK. (0.005374 sec) Committed. (0.003132 sec) 
+1 row affected. (0.003954 sec) Committed. (0.002757 sec) 
+1 row affected. (0.003073 sec) Committed. (0.001318 sec) 
+1 row affected. (0.003003 sec) Committed. (0.013785 sec) 
+1 row affected. (0.004930 sec) Committed. (0.004516 sec) 
+1 row affected. (0.003186 sec) Committed. (0.006264 sec) 
+Execute OK. (0.000094 sec) 
+1 row affected. (0.002633 sec) Committed. (0.004501 sec) 
+Execute OK. (0.000090 sec) 
+Execute OK. (0.008481 sec) Committed. (0.005669 sec) 
+Execute OK. (0.000101 sec) 
+Execute OK. (0.009113 sec) Committed. (0.002818 sec) 
+Execute OK. (0.000081 sec) 
+setup exit=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+           id   char_length(v)   md5(v)               rf is null    char_length(z)   md5(z)             
+========================================================================================================
+            1             3501  'fbc51b03724d1b10f1f61804513ae223'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            2             3501  '9928a6b06623d23b445089de48c2fb89'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            3             3501  '639374ea47e507fca183f7086a62b1e6'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            4             3501  '92712894871986f827853fef8c4e5018'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            5             3501  '8abab6b5d6e25ce409a78ac01037eb35'            1             1000  'dab811ad72db223fd40ca7ba596371bb'
+
+5 rows selected. (0.004726 sec) Committed. (0.000085 sec) 
+=== compactdb #1 (gdb)
+No symbol table is loaded.  Use the "file" command.
+LOG_COMMIT 1
+  tdes: topops.last=-1 tail=-1|-1 tail_topresult=-1|-1 posp_nxlsa=-1|-1 ppcache_cursor=0
+LOG_COMMIT 2
+  tdes: topops.last=-1 tail=-1|-1 tail_topresult=-1|-1 posp_nxlsa=-1|-1 ppcache_cursor=0
+  OOS_INSERT_MANY
+ROW 1 oid 0|4801|1 err=0
+  tdes: topops.last=0 tail=166|9480 tail_topresult=166|1072 posp_nxlsa=-1|-1 ppcache_cursor=1
+ROW_END error_code=0
+  tdes: topops.last=-1 tail=166|9480 tail_topresult=166|1072 posp_nxlsa=166|9480 ppcache_cursor=1
+  OOS_INSERT_MANY
+ROW 2 oid 0|4801|2 err=0
+  tdes: topops.last=0 tail=167|1552 tail_topresult=166|1072 posp_nxlsa=166|9480 ppcache_cursor=2
+ROW_END error_code=0
+  tdes: topops.last=-1 tail=167|1552 tail_topresult=166|1072 posp_nxlsa=166|9480 ppcache_cursor=2
+  OOS_INSERT_MANY
+ROW 3 oid 0|4801|3 err=0
+  tdes: topops.last=0 tail=167|9984 tail_topresult=166|1072 posp_nxlsa=166|9480 ppcache_cursor=3
+INJECTED ER_INTERRUPTED after index update
+BEFORE_SYSOP_ABORT
+  tdes: topops.last=0 tail=167|9984 tail_topresult=166|1072 posp_nxlsa=166|9480 ppcache_cursor=3
+ROW_END error_code=-4
+  tdes: topops.last=-1 tail=167|13824 tail_topresult=167|13824 posp_nxlsa=166|9480 ppcache_cursor=0
+  OOS_INSERT_MANY
+ROW 4 oid 0|4803|1 err=0
+  tdes: topops.last=0 tail=168|6424 tail_topresult=167|14376 posp_nxlsa=166|9480 ppcache_cursor=1
+ROW_END error_code=0
+  tdes: topops.last=-1 tail=168|6424 tail_topresult=167|14376 posp_nxlsa=166|9480 ppcache_cursor=1
+  OOS_INSERT_MANY
+ROW 5 oid 0|4803|2 err=0
+  tdes: topops.last=0 tail=168|15000 tail_topresult=167|14376 posp_nxlsa=166|9480 ppcache_cursor=2
+ROW_END error_code=0
+  tdes: topops.last=-1 tail=168|15000 tail_topresult=167|14376 posp_nxlsa=166|9480 ppcache_cursor=2
+LOG_COMMIT 3
+  tdes: topops.last=-1 tail=168|15000 tail_topresult=167|14376 posp_nxlsa=166|9480 ppcache_cursor=2
+PPCACHE do_postpone start=166|9480 cursor=2
+LOG_DO_POSTPONE start=166|9480 state=4
+RECLAIM_POSTPONE_RUN 1 ref_lsa=-1|-1
+  oos_delete ref=0|4930|0 outcome=1 error=0
+RECLAIM_POSTPONE_RUN 2 ref_lsa=-1|-1
+  oos_delete ref=0|4930|1 outcome=1 error=0
+RECLAIM_POSTPONE_RUN 3 ref_lsa=-1|-1
+  oos_delete ref=0|4931|1 outcome=1 error=0
+RECLAIM_POSTPONE_RUN 4 ref_lsa=-1|-1
+  oos_delete ref=0|4932|0 outcome=1 error=0
+Pass 1
+Class dba.t
+Updating object.
+Updating object.
+Updating object.
+Couldn't update object
+oid: 0|4801|3, Has been interrupted.
+Updating object.
+Updating object.
+5 instances.
+Only 4 out of 5 objects processed successfully.
+Pass 2
+Class dba.t
+RUN1 ROWS_SEEN=5 RECLAIM_RUNS=4 SKIPS=0
+=== after compactdb #1 (restart recovery runs here if killed)
+No symbol table is loaded.  Use the "file" command.
+Thread 2.1 "cub_pl" received signal SIGSEGV, Segmentation fault.
+0x00007fffe44002b4 in ?? ()
+RESTART-SELECT RECLAIM_RUNS=0 SKIPS=0
+=== <Result of SELECT Command in Line 1> ===
+           id   char_length(v)   md5(v)               rf is null    char_length(z)   md5(z)             
+========================================================================================================
+            1             3501  'fbc51b03724d1b10f1f61804513ae223'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            2             3501  '9928a6b06623d23b445089de48c2fb89'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            3             3501  '639374ea47e507fca183f7086a62b1e6'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            4             3501  '92712894871986f827853fef8c4e5018'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            5             3501  '8abab6b5d6e25ce409a78ac01037eb35'            1             1000  'dab811ad72db223fd40ca7ba596371bb'
+5 rows selected. (0.003383 sec) Committed. (0.000063 sec) 
+checkdb1 exit=0
+=== compactdb #2 (gdb, counts reclaim runs and skip diagnostics)
+No symbol table is loaded.  Use the "file" command.
+  OOS_INSERT_MANY
+  OOS_INSERT_MANY
+  OOS_INSERT_MANY
+PPCACHE do_postpone start=169|10752 cursor=3
+RECLAIM_POSTPONE_RUN 1 ref_lsa=-1|-1
+  oos_delete ref=0|4931|0 outcome=1 error=0
+RECLAIM_POSTPONE_RUN 2 ref_lsa=-1|-1
+  oos_delete ref=0|4934|0 outcome=1 error=0
+RECLAIM_POSTPONE_RUN 3 ref_lsa=-1|-1
+  oos_delete ref=0|4934|1 outcome=1 error=0
+Pass 1
+Class dba.t
+Updating object.
+Updating object.
+Updating object.
+5 instances.
+5 objects processed.
+Pass 2
+Class dba.t
+RUN2 RECLAIM_RUNS=3 SKIPS=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+           id   char_length(v)   md5(v)               rf is null    char_length(z)   md5(z)             
+========================================================================================================
+            1             3501  'fbc51b03724d1b10f1f61804513ae223'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            2             3501  '9928a6b06623d23b445089de48c2fb89'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            3             3501  '639374ea47e507fca183f7086a62b1e6'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            4             3501  '92712894871986f827853fef8c4e5018'            0             1000  'dab811ad72db223fd40ca7ba596371bb'
+            5             3501  '8abab6b5d6e25ce409a78ac01037eb35'            1             1000  'dab811ad72db223fd40ca7ba596371bb'
+
+5 rows selected. (0.002787 sec) Committed. (0.000047 sec) 
+select2 exit=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.003265 sec) Committed. (0.000058 sec) 
+idx exit=0
+checkdb2 exit=0
+deletedb exit=0
+exit=0

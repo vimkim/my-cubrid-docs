@@ -1,0 +1,58 @@
+Execute OK. (0.005507 sec) Committed. (0.002362 sec) 
+1 row affected. (0.001002 sec) Committed. (0.001070 sec) 
+1 row affected. (0.000393 sec) Committed. (0.001049 sec) 
+Execute OK. (0.003669 sec) Committed. (0.002301 sec) 
+1 row affected. (0.000491 sec) Committed. (0.001079 sec) 
+1 row affected. (0.000384 sec) Committed. (0.001057 sec) 
+1 row affected. (0.000362 sec) Committed. (0.001018 sec) 
+Execute OK. (0.000017 sec) 
+Execute OK. (2.557818 sec) Committed. (0.035804 sec) 
+alter a1 exit=0
+Execute OK. (0.003595 sec) Committed. (0.005479 sec) 
+alter b1 exit=0
+diagdb before exit=0
+
+Pass 1
+
+Class dba.a1
+Updating object.
+Couldn't update object
+oid: 0|4673|1, The record cannot be stored because its size (17912 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+Updating object.
+Couldn't update object
+oid: 0|4673|2, The record cannot be stored because its size (17912 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+2 instances.
+Class dba.b1
+Updating object.
+Updating object.
+Updating object.
+3 instances.
+Only 3 out of 5 objects processed successfully.
+
+
+Pass 2
+
+Class dba.a1
+Class dba.b1
+compactdb exit=1
+diagdb after exit=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)      min(id)      max(id)
+================================================
+                     2            1            2
+
+1 row selected. (0.122827 sec) Committed. (0.000101 sec) 
+
+=== <Result of SELECT Command in Line 1> ===
+
+           id            x
+==========================
+            1            7
+            2            7
+            3            7
+
+3 rows selected. (0.002003 sec) Committed. (0.000046 sec) 
+checkdb exit=0
+exit=0

@@ -7,3 +7,4 @@ Apply OOS placement to the rows that standalone compactdb (`compactdb -S`) rewri
 | [pr-body.md](pr-body.md) | Korean PR description for #8845 | 2026-11-30 | 2026-11-30 | Prepare the Draft PR body |
 | [pr-context.md](pr-context.md) | Implementation context and reviewer decisions for #8845 | 2026-11-30 | 2026-11-30 | Record the PR's design decisions |
 | [code-review-pr8845-e6cea52/report.md](code-review-pr8845-e6cea52/report.md) | Self-review of #8845 at `e6cea5272c`: verdict, findings, replays | 2026-11-30 | 2026-11-30 | cubrid-pr-flow review gate, attempt 1 |
+| [code-review-pr8845-24d9de4/report.md](code-review-pr8845-24d9de4/report.md) | Self-review of #8845 at `24d9de4fde`: fixes of F1–F4 verified, per-row system operation fault-injection and restart evidence | 2026-12-01 | 2026-12-01 | cubrid-pr-flow review gate, attempt 2 |
