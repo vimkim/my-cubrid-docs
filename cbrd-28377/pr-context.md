@@ -102,3 +102,12 @@ Response to Joon Min's comment [4779384](https://jira.cubrid.org/browse/CBRD-283
 | --- | --- |
 | Description | `cbrd-28377/CBRD-28377-description-r2.md` published with `cubrid-jira update --yes`: "이슈 수행 방안" filled in and a new "Analysis 결정" section. The live description equals the source after the renderer's escapes are normalized |
 | Comment | `cbrd-28377/CBRD-28377-comment-analysis.md` posted as comment 4779672 |
+
+## Refresh #4 and fifth CI run (2026-11-30, approved)
+
+| Operation | Result |
+| --- | --- |
+| Trigger | Run 46357534303 failed on `cbrd_28206.sql` (TC/engine skew). The user approved a refresh |
+| Engine rebase | Engine and TC `develop` fetched together at 07:21Z. Rebased onto `origin/develop` `0a979baeaf` (includes #8676 CBRD-28206) → `c33d6a5900`, no conflict, `git range-diff` `=`, error code still -1425. Build ok, focused OOS ctests 10/10. Pushed with `--force-with-lease` over `12eba5ead4` |
+| TC sync | `develop` from that same fetch merged into `tc/pr-8757`: public `4b430a164`, private-ex already current (`f8575a07b`). New public TC commit CBRD-28471 has its engine commit `d8ba77aa36` in the head. `cubrid-pr-tc-base-check --pr 8757` PASS |
+| CI | `/run all` ([comment](https://github.com/CUBRID/cubrid/pull/8757#issuecomment-7271698776), 2026-11-30T07:24:32Z) → [gha-ci run 46373485937](https://github.com/CUBRID/cubrid/actions/runs/46373485937); `cubrid-ci-watch` #142 |
