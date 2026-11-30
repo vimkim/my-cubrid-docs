@@ -6,3 +6,5 @@ Non-MVCC heap UPDATE/DELETE recorded its OOS reclaim intent while it held heap d
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description for the CUBRID/cubrid draft PR | 2026-11-30 | 2026-11-30 | Body uploaded to the PR |
 | [pr-context.md](pr-context.md) | Source commit, target, authorization, static check, verification evidence and publication results (PR #8841) | 2026-11-30 | 2026-11-30 | Resume and audit metadata for the PR body |
+| [code-review.md](code-review.md) | Self-review (cubrid-code-review) of PR #8841 at head 959cd7b7ab: verdict no-confirmed-findings, 5 non-blocking suggestions, 74/74 OOS ctest, latch-cycle probe | 2026-11-30 | 2026-11-30 | cubrid-pr-flow self-review gate, attempt 1 |
+| [code-review-coverage.md](code-review-coverage.md) | Coverage table for that review: owners, invariants, evidence levels and results per changed path | 2026-11-30 | 2026-11-30 | Substantiates the review's coverage claims |
