@@ -1,0 +1,56 @@
+=== 1. F-03 fix check (4K -> 16K): createdb -r with [@mydb] index_scan_oid_buffer_size=256K ===
+F-03 4K->16K createdb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.002072 sec) Committed. (0.000070 sec) 
+=== 2. F-03 pre-removal protection check (16K -> 4K): createdb -r with [@mydb] index_scan_oid_buffer_size=256K ===
+F-03 16K->4K createdb -r rc=1
+The 'index_scan_oid_buffer_size' parameter at line 4 in file '/mnt/nvme/data-5/tmp/pr8849-a4.EbMkiH/cubrid.conf' : Value is out of range.
+Couldn't create database.
+Could not load system parameter.
+Creating database with 32.0M size using locale en_US.utf8. The total amount of disk space needed is 72.0M.
+
+=== <Result of SELECT Command in Line 1> ===
+
+            a
+=============
+           16
+
+1 row selected. (0.001834 sec) Committed. (0.000054 sec) 
+=== 3. F-01 preservation: [common]=8192 + [@db4k]=2000 on createdb -r --db-page-size=4K ===
+F-01 createdb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.001670 sec) Committed. (0.000059 sec) 
+=== 4a. F-02 preservation (16K): copydb -r src16k dst16k with [@src16k]=8192 [@dst16k]=2000 ===
+F-02 16K copydb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+            a
+=============
+           55
+
+1 row selected. (0.001868 sec) Committed. (0.000058 sec) 
+=== 4b. F-02 preservation (4K): copydb -r src4k dst4k with [@src4k]=2000 [@dst4k]=8192 ===
+F-02 4K copydb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+            a
+=============
+           66
+
+1 row selected. (0.002322 sec) Committed. (0.000070 sec) 
+=== 5. deletedb with [@db4k]=3949 ===
+deletedb rc=0
