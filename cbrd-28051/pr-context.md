@@ -10,3 +10,10 @@
 - Operations: push `CBRD-28051` to `vk`; create draft PR on CUBRID/cubrid develop; push TC changes to `tc/pr-<N>` in cubrid-testcases; post `/run all` once.
 - Authorization: Herdr Commander kickoff (2026-11-30) relaying vimkim's approval: "사용자가 이 일괄 작업에서 draft PR 생성을 이미 승인했으므로 추가 확인 없이 생성한다" and CI `run all` via cubrid-ci-trigger. No ready-for-review, no reviewers, no JIRA writes.
 - Evidence: my-cubrid-jira `CBRD-28051/evidence/` (local, untracked logs)
+
+## Publication record (2026-11-30)
+
+- Source push: `vk/CBRD-28051` = 42671ec18852ac708933aa45e42dc3b9de26497b (verified with ls-remote)
+- Draft PR created: https://github.com/CUBRID/cubrid/pull/8844 (draft, base develop, assignee vimkim); remote body equals `pr-body.md` (body sha256 4c3051da1f90817fd9a84a6ecfe86d2a539b8f1a61bba598ba289558d9a00376 before upload)
+- TC: `CUBRID/cubrid-testcases` `tc/pr-8844` = dacaf34cd364ece2bb333c21426777c8b4ea3578 (TC PR #4582, left draft, no reviewers); `cubrid-testcases-private-ex` `tc/pr-8844` unchanged (TC PR #5283)
+- CI: `/run all` at 2026-11-30T10:38:45Z, receipt https://github.com/CUBRID/cubrid/pull/8844#issuecomment-7275884192, gha-ci run 46401960174 attempt 1, cubrid-ci-watch request #151
