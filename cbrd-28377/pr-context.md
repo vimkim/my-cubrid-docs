@@ -112,3 +112,16 @@ Response to Joon Min's comment [4779384](https://jira.cubrid.org/browse/CBRD-283
 | TC sync | `develop` from that same fetch merged into `tc/pr-8757`: public `4b430a164`, private-ex already current (`f8575a07b`). New public TC commit CBRD-28471 has its engine commit `d8ba77aa36` in the head. `cubrid-pr-tc-base-check --pr 8757` PASS |
 | CI | `/run all` ([comment](https://github.com/CUBRID/cubrid/pull/8757#issuecomment-7271698776), 2026-11-30T07:24:32Z) → [gha-ci run 46373485937](https://github.com/CUBRID/cubrid/actions/runs/46373485937); `cubrid-ci-watch` #142 |
 | CI result | **success** (2026-11-30T10:55:32Z): `build (debug)`, `build (release)`, `test_shell`, `test_sql`, `test_medium`, `test_sql_by_cci` all pass. Review: `hornetmj` APPROVED, `beyondykk9` pending. "Check TC PRs" red while the TC PRs stay open |
+
+## Final merge handoff (2026-11-30, `/cubrid-pr-merge 8757`)
+
+The user waived `beyondykk9` (no review) by name; `hornetmj` APPROVED. Plan fingerprint `d5b14bf4e156784c`, confirmed by the user.
+
+| Step | Result |
+| --- | --- |
+| CUBRID/cubrid-testcases#4476 | closed (0 files changed) |
+| CUBRID/cubrid-testcases-private-ex#5169 | closed (0 files changed) |
+| TC Merge Gate / Check TC PRs | rerun passed |
+| CUBRID/cubrid#8757 | squash-merged 2026-11-30T11:57:54Z as `26c69b7c69` |
+
+Cleanup (`pr-final-merge-handoff cleanup --pr 8757 --jira-resolve-fixed`) previewed only; not applied.
