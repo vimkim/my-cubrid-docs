@@ -21,3 +21,4 @@
 ## Publication record
 
 - 2026-11-30: created draft PR https://github.com/CUBRID/cubrid/pull/8839 (head 1200a78d99c76a1b2e68048578357675b6b7d8cb, base develop, assignee vimkim). Uploaded body sha256 8332588d96abbc822e8cd9e573a7a1117eb9b5be707df0e55e0ca92a6af0f4e5; live body matches the file.
+- 2026-11-30: body update with release performance results (kickoff: "측정을 이어서 PR 본문에 추가"). Live body before update matched sha256 8332588d…; new body sha256 fc2bf78c9fd56465731920d1ca6b0e24a299e32f6066b74a3aa69eb52168dcc7. Evidence: my-cubrid-jira CBRD-28259/evidence/perf-release-*.

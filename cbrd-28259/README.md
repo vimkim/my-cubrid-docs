@@ -5,5 +5,5 @@ per-row pruning path (CBRD-27089) met the root-load rejection of CBRD-27441. PR:
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
-| [pr-body.md](pr-body.md) | PR description (Korean) | 2026-11-30 | 2026-11-30 | Draft PR body for review and upload |
+| [pr-body.md](pr-body.md) | PR description (Korean) with release performance results | 2026-11-30 | 2026-11-30 | Draft PR body for review and upload |
 | [pr-context.md](pr-context.md) | PR draft context and publication record | 2026-11-30 | 2026-11-30 | Resume and audit PR publication |
