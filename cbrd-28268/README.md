@@ -2,7 +2,7 @@
 
 createdb -r checks `oos_trigger_threshold` against the new page size before it removes the old database.
 
-Related PR: CUBRID/cubrid draft PR for branch `vimkim:CBRD-28268` (number recorded in `pr-context.md`).
+Related PR: https://github.com/CUBRID/cubrid/pull/8849
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

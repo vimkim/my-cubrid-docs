@@ -23,3 +23,6 @@ Herdr Commander kickoff for Space w2V7, 2026-11-30: "사용자가 이 일괄 작
 - Plain `createdb` (no -r) now also fails before creating volumes with the same error code.
 
 ## Execution record
+- 2026-11-30: pushed `CBRD-28268` to vimkim/cubrid at fbfea07d6c (branch was absent before).
+- 2026-11-30: created draft PR https://github.com/CUBRID/cubrid/pull/8849 (base develop, assignee vimkim). Uploaded body sha256 af7ac930ebee39a2…; GitHub body matches the file (only jq's trailing newline differs).
+- 2026-11-30: `cubrid-pr-flow start --pr 8849 --ticket CBRD-28268 --json` → started; review in Herdr w2V8, `/run all` receipt issuecomment-7278951044, watch request 153.
