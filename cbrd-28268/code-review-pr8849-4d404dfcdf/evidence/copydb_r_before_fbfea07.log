@@ -1,0 +1,23 @@
+copydb -r rc=254
+cubrid: /home/vimkim/gh/cb/CBRD-28268-pr-8849/src/storage/page_buffer.c:6142: void pgbuf_set_bcb_page_vpid(PGBUF_BCB*): Assertion `bufptr->iopage_buffer->iopage.prv.pageid == bufptr->vpid.pageid' failed.
+=== dst16k dir after copydb -r ===
+total 154156
+drwxr-xr-x. 3 vimkim vimkim       129 Nov 30 22:23 .
+drwx------. 6 vimkim vimkim       101 Nov 30 22:23 ..
+-rw-------. 1 vimkim vimkim 134217728 Nov 30 22:23 dst16k
+-rw-------. 1 vimkim vimkim        65 Nov 30 22:23 dst16k_keys
+-rw-------. 1 vimkim vimkim  20971520 Nov 30 22:23 dst16k_lgar_t
+-rw-------. 1 vimkim vimkim  20971520 Nov 30 22:23 dst16k_lgat
+-rw-------. 1 vimkim vimkim       229 Nov 30 22:23 dst16k_lginf
+-rw-------. 1 vimkim vimkim       318 Nov 30 22:23 dst16k_vinf
+drwx------. 2 vimkim vimkim         6 Nov 30 22:23 lob
+=== Try querying dst16k (with [common]=0) ===
+query dst16k rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     0
+
+1 row selected. (0.015398 sec) Committed. (0.000112 sec) 

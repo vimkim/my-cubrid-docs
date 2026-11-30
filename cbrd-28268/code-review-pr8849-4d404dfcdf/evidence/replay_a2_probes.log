@@ -1,0 +1,25 @@
+=== 1. Replay Attempt 1 F-01: [common]=8192 + [@db4k]=2000 on createdb -r --db-page-size=4K ===
+F-01 replay createdb -r rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     0
+
+1 row selected. (0.015599 sec) Committed. (0.000104 sec) 
+=== 2. Probe copydb -r src16k dst16k with [@src16k]=8192 [@dst16k]=2000 ===
+4d404dfcdf copydb -r src16k dst16k rc=1
+Unable to restart/initialize the database server. "oos_trigger_threshold": Unknown system parameter or bad value.
+dst16 dir after copydb -r:
+total 0
+drwxr-xr-x. 3 vimkim vimkim  17 Nov 30 22:25 .
+drwx------. 7 vimkim vimkim 112 Nov 30 22:25 ..
+drwx------. 2 vimkim vimkim   6 Nov 30 22:25 lob
+Try opening dst16k with [common]=0:
+open dst16k rc=1
+
+ERROR: Database "dst16k" is unknown, or the file "databases.txt" cannot be accessed.
+
+=== 3. Probe deletedb with [@db4k]=3949 (out-of-range for 4K) ===
+deletedb rc=0
