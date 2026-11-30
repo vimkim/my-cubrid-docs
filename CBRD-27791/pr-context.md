@@ -1,31 +1,40 @@
 # PR Creation Context: CBRD-27791
 
-- Updated: 2026-11-30 (Asia/Seoul)
+- Updated: 2026-12-01 (Asia/Seoul)
 - Operation: `create` (Draft PR)
-- Status: Draft PR opened (`#8848`)
+- Status: Draft PR `#8848` rebased onto `origin/develop` (`a28b0c55f3`) and pushed (`MERGEABLE`); `/run all` gated on `cubrid-pr-tc-base-check` (`tc/pr-8848` missing `[CBRD-26659]` OOS TC commits on `origin/develop`)
 
 ## Target & Branch Metadata
 
 - JIRA Issue: `CBRD-27791` (`Open`, `Minor`, Sub-task under `CBRD-28508`)
-- PR Number / URL: `#8848` (`https://github.com/CUBRID/cubrid/pull/8848`, `isDraft: true`)
+- PR Number / URL: `#8848` (`https://github.com/CUBRID/cubrid/pull/8848`, `isDraft: true`, `mergeable: MERGEABLE`)
 - Proposed PR Title: `[CBRD-27791] Add zero-copy OOS read-ahead for serial heap scans`
 - Target Repository: `CUBRID/cubrid` (`origin`)
-- Base Branch: `develop` (`3d9a7b4ea8`)
-- Source Fork / Branch: `vimkim:CBRD-27791` (pushed to `vk/CBRD-27791`)
-- Source Commit (`SOURCE_COMMIT`): `2f355d66ec6a00f7b84163051b5c53d4b815b4b1`
+- Base Branch: `develop` (`a28b0c55f3`)
+- Source Fork / Branch: `vimkim:CBRD-27791` (force-with-lease pushed to `vk/CBRD-27791`)
+- Source Commit (`SOURCE_COMMIT`): `372a66a9785cb09cc9432b7fa0300926f670f37f` (prior `2f355d66ec6a00f7b84163051b5c53d4b815b4b1`)
 - Default Assignee: `vimkim`
 - PR Body Artifact (repo-relative): `CBRD-27791/pr-body.md`
 - Supporting Eval Report: `CBRD-27791/CBRD-27791-oos-read-ahead-eval_3d9a7b4.md`
+- Latest CI Report: `CBRD-27791/ci-analysis.md` (run `46430814766#1` on prior head `2f355d66ec`)
 
-## Pre-PR Verification Summary (`3d9a7b4ea8..2f355d66ec`)
+## Pre-PR Verification Summary (`a28b0c55f3..372a66a978`)
 
 | Check | Outcome | Notes |
 | --- | --- | --- |
-| License / `codestyle` (`lefthook`) | Pass | Checked on commit `2f355d66ec`; prior Apache 2.0 header check passed across all changed files |
-| `release_gcc` (`RelWithDebInfo`, `-Werror`) build & install | Pass | Clean compile and install on `2f355d66ec` |
-| `cubrid-static-check` (`3d9a7b4ea8..2f355d66ec`) | Pass (`0/0/0/0`) | `cppcheck`: 0, `clang-tidy`: 0, `PMD CPD`: 0, `lizard` complexity flags: 0 (20 changed functions checked, max new CCN `14`) |
-| `debug_gcc` build & `test_oos_sql_read_ahead` | Pass (`6/6`, 2.791s) | Ran `OosSqlReadAhead.*` after `2f355d66ec`; real test time `13.25s` including `oos_setup_db` / `oos_cleanup_db` |
-| NVMe controlled benchmark (`508945b2a0`) | Recorded prior to helper extraction | `overflow Q4` `file-evict`: `7.220s -> 2.497s`, matrix `7.009s -> 3.450s`, `oos time 7,621ms -> 1,069ms` |
+| Rebase conflict resolution (`system_parameter.{h,c}`) | Pass | Placed `PRM_ID_OOS_READ_AHEAD_PAGES` after `PRM_ID_OOS_TRIGGER_THRESHOLD` (`CBRD-28062`) and updated `PRM_LAST_ID` |
+| `release_gcc` (`RelWithDebInfo`, `-Werror`) build & install | Pass | Clean compile and install on `372a66a978` |
+| `cubrid-static-check` (`origin/develop..372a66a978`) | Pass (`0/0/0/0`) | `cppcheck`: 0, `clang-tidy`: 0, `PMD CPD`: 0, `lizard` complexity flags: 0 (20 changed functions checked, max new CCN `14`, compile DB: `debug_gcc`) |
+| `debug_gcc` build & `test_oos_sql_read_ahead` | Pass (`6/6`, 2.655s) | Ran `OosSqlReadAhead.*` after `372a66a978` (CTest step `2.68s`) |
+| `cub-workenv doctor` | Pass (`State: ready`) | Restored preset to `release_gcc` after CTest verification |
+| NVMe controlled benchmark (`508945b2a0`) | Recorded prior to helper extraction & rebase | `overflow Q4` `file-evict`: `7.220s -> 2.497s`, matrix `7.009s -> 3.450s`, `oos time 7,621ms -> 1,069ms` |
+
+## Pending TC Sync Gate Before `/run all`
+
+- `cubrid-pr-tc-base-check --pr 8848` exited `1` (`Public: FAIL`, `Private: FAIL`):
+  - `CUBRID/cubrid-testcases` `origin/develop` (`96fe5e0d287b`, `[CBRD-26659] Add sql testcases for OOS...`) is ahead of `tc/pr-8848` (`b03ad16584d0`).
+  - `CUBRID/cubrid-testcases-private-ex` `origin/develop` (`5291f410ad31`, `[CBRD-26659] Add shell testcases for OOS...`) is ahead of `tc/pr-8848` (`48610bea03c5`).
+- Per `cubrid-ci-trigger`, `/run all` on `372a66a978` is held pending user decision on syncing `tc/pr-8848` first (recommended) or triggering `/run all` anyway.
 
 ## Caveats & Scope Boundaries
 
