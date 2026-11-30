@@ -7,3 +7,8 @@ per-row pruning path (CBRD-27089) met the root-load rejection of CBRD-27441. PR:
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description (Korean) with release performance results | 2026-11-30 | 2026-11-30 | Draft PR body for review and upload |
 | [pr-context.md](pr-context.md) | PR draft context and publication record | 2026-11-30 | 2026-11-30 | Resume and audit PR publication |
+| [code-review-pr8839-1200a78/report.md](code-review-pr8839-1200a78/report.md) | Code review of PR #8839 at head 1200a78d99: verdict `changes-required`, F1 (P2) unique statistics inflated on `-670`-filtered partition loads, reproduced on head vs base | 2026-11-30 | 2026-11-30 | cubrid-pr-flow self-review gate, attempt 1 |
+| [code-review-pr8839-1200a78/coverage.md](code-review-pr8839-1200a78/coverage.md) | Coverage table per hunk and invariant | 2026-11-30 | 2026-11-30 | Review coverage record |
+| [code-review-pr8839-1200a78/manifest.md](code-review-pr8839-1200a78/manifest.md) | Pinned SHAs, budget, agents | 2026-11-30 | 2026-11-30 | Review identity record |
+| [code-review-pr8839-1200a78/reviewers/locator-storage.md](code-review-pr8839-1200a78/reviewers/locator-storage.md) | Systems, storage and recovery reviewer report | 2026-11-30 | 2026-11-30 | Reviewer evidence |
+| [code-review-pr8839-1200a78/reviewers/concurrency-ha.md](code-review-pr8839-1200a78/reviewers/concurrency-ha.md) | Concurrency and HA reviewer report | 2026-11-30 | 2026-11-30 | Reviewer evidence |
