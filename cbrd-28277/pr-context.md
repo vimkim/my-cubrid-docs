@@ -30,3 +30,14 @@ Not authorized: ready-for-review, reviewers, JIRA transitions or comments, merge
   evidence in my-cubrid-jira `CBRD-28277/evidence/item6-excluded.md`.
 - Optional VFID padding item (memsafety N1) excluded: outside checklist 1-6.
 - No testcase change required (no SQL-visible behavior change in items 1-5).
+
+## Publication results (2026-11-30)
+
+- Body sha256 at create: 76802f895b6fbca25447cddd9166306079981dfe02c0b3ec31b22fbdd1663624
+- Source push: vk/CBRD-28277 = cfa352de6d9ab4e7220ff5713c34fd4bbd8202a2 (verified)
+- Draft PR: https://github.com/CUBRID/cubrid/pull/8843 (draft, base develop, assignee vimkim)
+- TC PRs (auto-created, no changes): CUBRID/cubrid-testcases#4581, CUBRID/cubrid-testcases-private-ex#5282
+- TC baseline check: PASS in both repositories
+- CI: `/run all` posted 2026-11-30T10:30:45Z,
+  https://github.com/CUBRID/cubrid/pull/8843#issuecomment-7275700286; gha-ci run 46400699353;
+  cubrid-ci-watch request 149

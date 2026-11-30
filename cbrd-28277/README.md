@@ -1,6 +1,6 @@
 # CBRD-28277
 
-PR #7990(OOS) 최종 리뷰의 소규모 수정 묶음. PR: (생성 후 기록)
+PR #7990(OOS) 최종 리뷰의 소규모 수정 묶음. PR: https://github.com/CUBRID/cubrid/pull/8843 (draft)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
