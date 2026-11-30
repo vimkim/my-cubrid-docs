@@ -1,5 +1,7 @@
 # Code Review — CUBRID/cubrid#8761 + Linked TC PRs (CBRD-27800)
 
+> **Superseded attribution (2026-11-30):** the [delta re-review at `9bee33929d`](pr8761-delta-review.md) reproduced `F-01` and `F-02` identically at the merge base `6f5ac7a9f9` through a retryable `au_fetch_class()` failure, so both are pre-existing retry-path defects, not regressions exposed by this PR; `F-03` is not reachable at head. The PR's verdict there is `no-confirmed-findings`. This snapshot is kept unchanged below.
+
 **Goal.** Review `[CBRD-27800] Keep the HA applylogdb from reusing the record buffer of an item it has not flushed` and its linked testcase PRs (`cubrid-testcases-private-ex#5173`, `cubrid-testcases#4482`). Scope:
 - `la_recdes_pool` / `LA_RECDES_EXTRA` buffer lifecycle, ownership, OOM/error handling, LIFO return, and reset/release boundaries.
 - Edge cases across OOS multi-chunk rebuilds, large records, >200-item bulk flushes, retryable errors, and failover/restart recovery.

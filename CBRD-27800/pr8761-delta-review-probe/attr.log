@@ -1,0 +1,17 @@
+=== compile base ===
+COMPILE_EXIT_base=0
+base mode=0 (no fault): apply_err=0 queued_objs=1 queued_len=2032 expected_len=2032 num_unflushed=1
+base mode=1 (db_find_class fault): apply_err=0 queued_objs=0 queued_len=-1 expected_len=2032 num_unflushed=1
+base mode=2 (au_fetch_class fault): apply_err=0 queued_objs=1 queued_len=532 expected_len=2032 num_unflushed=1
+base F02 fmode=1 (db_find_class fault): apply_err=0 flush_calls=0 heap_row_queued_after=200 (LC_FLUSH_INSERT_OOS=6)
+base F02 fmode=2 (au_fetch_class fault): apply_err=0 flush_calls=1 [flush0 objs=200 last_op=6] heap_row_queued_after=1 (LC_FLUSH_INSERT_OOS=6)
+RUN_EXIT_base=0
+=== compile head ===
+COMPILE_EXIT_head=0
+head mode=0 (no fault): apply_err=0 queued_objs=1 queued_len=2032 expected_len=2032 num_unflushed=1
+head mode=1 (db_find_class fault): apply_err=0 queued_objs=1 queued_len=532 expected_len=2032 num_unflushed=1
+head mode=2 (au_fetch_class fault): apply_err=0 queued_objs=1 queued_len=532 expected_len=2032 num_unflushed=1
+head F02 fmode=1 (db_find_class fault): apply_err=0 flush_calls=1 [flush0 objs=200 last_op=6] heap_row_queued_after=1 (LC_FLUSH_INSERT_OOS=6)
+head F02 fmode=2 (au_fetch_class fault): apply_err=0 flush_calls=1 [flush0 objs=200 last_op=6] heap_row_queued_after=1 (LC_FLUSH_INSERT_OOS=6)
+RUN_EXIT_head=0
+SCRIPT_EXIT=0
