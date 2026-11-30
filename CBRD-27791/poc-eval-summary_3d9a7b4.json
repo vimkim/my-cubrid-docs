@@ -1,0 +1,1101 @@
+{
+  "date_kst": "2026-11-30",
+  "base_commit": "3d9a7b4ea8",
+  "art_root": "/mnt/nvme/data-5/tmp/CBRD-27791-poc-20261130-181655",
+  "build": {
+    "preset": "release_gcc",
+    "compiler": "gcc (GCC) 11.5.0 20240719 (Red Hat 11.5.0-5)",
+    "unit_tests_enabled": false,
+    "binaries_sha256": {
+      "cub_server": "314e5166a4619657f6417ba4b638a98181345064ad54a135e1189ab614925fc1",
+      "csql": "4efeabddc6bb72dd4c9b35e12e21e91de05d20e3db83cc53422449ee9c4cd3e5",
+      "libcubrid.so.11.5": "5e24ae892b1f749f867dbe55d8ffc299f56cb85c3ba1b832530ce0bef8bcc77b"
+    }
+  },
+  "environment": {
+    "kernel": "5.14.0-570.30.1.el9_6.x86_64",
+    "filesystem": "xfs",
+    "device_model": "Samsung SSD 990 PRO 4TB",
+    "read_ahead_kb": 4096,
+    "server_cpus": "16-19",
+    "client_cpu": "12",
+    "db_page_size": 16384,
+    "log_page_size": 16384,
+    "data_buffer_size": "512M",
+    "data_file_os_advise": 0,
+    "query_cache": 0
+  },
+  "exp1_overflow_q4_file_evict_pages64": {
+    "0": {
+      "mode_name": "baseline_off",
+      "wall_median_s": 7.402,
+      "wall_min_s": 7.277702,
+      "wall_max_s": 43.482842,
+      "walls": [
+        7.401972,
+        7.289971,
+        7.613018,
+        43.482842,
+        7.277702
+      ],
+      "read_bytes_median": 2577301504,
+      "vcs_median": 2
+    },
+    "1": {
+      "mode_name": "defer",
+      "wall_median_s": 6.5605,
+      "wall_min_s": 5.349616,
+      "wall_max_s": 7.654978,
+      "walls": [
+        6.560463,
+        5.349616,
+        7.654978,
+        7.183487,
+        6.287745
+      ],
+      "read_bytes_median": 2786066432,
+      "vcs_median": 2
+    },
+    "2": {
+      "mode_name": "sort",
+      "wall_median_s": 6.4759,
+      "wall_min_s": 5.253717,
+      "wall_max_s": 15.064953,
+      "walls": [
+        6.639179,
+        6.475873,
+        6.20004,
+        15.064953,
+        5.253717
+      ],
+      "read_bytes_median": 2786066432,
+      "vcs_median": 2
+    },
+    "3": {
+      "mode_name": "readahead",
+      "wall_median_s": 3.5804,
+      "wall_min_s": 2.519161,
+      "wall_max_s": 3.659816,
+      "walls": [
+        3.610698,
+        3.010137,
+        3.580372,
+        3.659816,
+        2.519161
+      ],
+      "read_bytes_median": 2587508736,
+      "vcs_median": 1
+    },
+    "4": {
+      "mode_name": "readahead_sort",
+      "wall_median_s": 3.8278,
+      "wall_min_s": 2.87958,
+      "wall_max_s": 4.161474,
+      "walls": [
+        3.827798,
+        2.87958,
+        3.834219,
+        4.161474,
+        3.566202
+      ],
+      "read_bytes_median": 2587508736,
+      "vcs_median": 1
+    }
+  },
+  "exp1_diag": [
+    {
+      "mode": 0,
+      "mode_name": "baseline_off",
+      "wall_s": 5.91651,
+      "read_bytes": 2577874944,
+      "vm_hwm_after": "719360 kB",
+      "trace_lines": [
+        "TABLE SCAN (dba.perf_overflow_22000)",
+        "SELECT (time: 5885, fetch: 320007, fetch_time: 5040, ioread: 120003)",
+        "SCAN (table: dba.perf_overflow_22000), (heap time: 5864, fetch: 320002, ioread: 120002, readrows: 100000, rows: 100000) (oos time: 4860, fetch: 300000, ioread: 100000)"
+      ],
+      "perf_lines": [
+        "2,502.90 msec task-clock                       #    0.422 CPUs utilized",
+        "7,095,509,039      cycles                           #    2.835 GHz",
+        "8,017,457,329      instructions:u",
+        "75,586      context-switches                 #   30.199 K/sec",
+        "5.931032293 seconds time elapsed"
+      ]
+    },
+    {
+      "mode": 1,
+      "mode_name": "defer",
+      "wall_s": 5.157739,
+      "read_bytes": 2786639872,
+      "vm_hwm_after": "720640 kB",
+      "trace_lines": [
+        "TABLE SCAN (dba.perf_overflow_22000)",
+        "SELECT (time: 5129, fetch: 320007, fetch_time: 4238, ioread: 120003)",
+        "SCAN (table: dba.perf_overflow_22000), (heap time: 5109, fetch: 320002, ioread: 120002, readrows: 100000, rows: 100000) (oos time: 3869, fetch: 300000, ioread: 100000)"
+      ],
+      "perf_lines": [
+        "2,492.66 msec task-clock                       #    0.481 CPUs utilized",
+        "7,137,857,193      cycles                           #    2.864 GHz",
+        "8,056,124,972      instructions:u",
+        "58,807      context-switches                 #   23.592 K/sec",
+        "5.184166321 seconds time elapsed"
+      ]
+    },
+    {
+      "mode": 2,
+      "mode_name": "sort",
+      "wall_s": 5.280269,
+      "read_bytes": 2786639872,
+      "vm_hwm_after": "721980 kB",
+      "trace_lines": [
+        "TABLE SCAN (dba.perf_overflow_22000)",
+        "SELECT (time: 5247, fetch: 320007, fetch_time: 4230, ioread: 120003)",
+        "SCAN (table: dba.perf_overflow_22000), (heap time: 5239, fetch: 320002, ioread: 120002, readrows: 100000, rows: 100000) (oos time: 3942, fetch: 300000, ioread: 100000)"
+      ],
+      "perf_lines": [
+        "2,664.35 msec task-clock                       #    0.502 CPUs utilized",
+        "7,564,471,990      cycles                           #    2.839 GHz",
+        "8,073,159,413      instructions:u",
+        "58,951      context-switches                 #   22.126 K/sec",
+        "5.304460704 seconds time elapsed"
+      ]
+    },
+    {
+      "mode": 3,
+      "mode_name": "readahead",
+      "wall_s": 2.519103,
+      "read_bytes": 2588082176,
+      "vm_hwm_after": "720640 kB",
+      "trace_lines": [
+        "TABLE SCAN (dba.perf_overflow_22000)",
+        "SELECT (time: 2489, fetch: 320007, fetch_time: 1235, ioread: 120003)",
+        "SCAN (table: dba.perf_overflow_22000), (heap time: 2476, fetch: 320002, ioread: 120002, readrows: 100000, rows: 100000) (oos time: 840, fetch: 300000, ioread: 100000)"
+      ],
+      "perf_lines": [
+        "2,351.86 msec task-clock                       #    0.925 CPUs utilized",
+        "6,873,480,904      cycles                           #    2.923 GHz",
+        "8,153,361,764      instructions:u",
+        "3,912      context-switches                 #    1.663 K/sec",
+        "2.542839597 seconds time elapsed"
+      ]
+    },
+    {
+      "mode": 4,
+      "mode_name": "readahead_sort",
+      "wall_s": 2.574642,
+      "read_bytes": 2588082176,
+      "vm_hwm_after": "723356 kB",
+      "trace_lines": [
+        "TABLE SCAN (dba.perf_overflow_22000)",
+        "SELECT (time: 2541, fetch: 320007, fetch_time: 1228, ioread: 120003)",
+        "SCAN (table: dba.perf_overflow_22000), (heap time: 2533, fetch: 320002, ioread: 120002, readrows: 100000, rows: 100000) (oos time: 890, fetch: 300000, ioread: 100000)"
+      ],
+      "perf_lines": [
+        "2,398.79 msec task-clock                       #    0.923 CPUs utilized",
+        "7,033,975,517      cycles                           #    2.932 GHz",
+        "8,131,505,659      instructions:u",
+        "3,984      context-switches                 #    1.661 K/sec",
+        "2.599318473 seconds time elapsed"
+      ]
+    }
+  ],
+  "exp2_cold_summary": {
+    "overflow_q1": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 0.6767,
+        "wall_min_s": 0.60409,
+        "wall_max_s": 0.775631,
+        "walls": [
+          0.60409,
+          0.676664,
+          0.775631
+        ],
+        "read_bytes_median": 1151008768,
+        "vcs_median": 1582,
+        "cpu_s_median": 0.43
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 0.6067,
+        "wall_min_s": 0.599143,
+        "wall_max_s": 0.63014,
+        "walls": [
+          0.606698,
+          0.63014,
+          0.599143
+        ],
+        "read_bytes_median": 1151008768,
+        "vcs_median": 1522,
+        "cpu_s_median": 0.4
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 0.6154,
+        "wall_min_s": 0.610288,
+        "wall_max_s": 0.712741,
+        "walls": [
+          0.615352,
+          0.610288,
+          0.712741
+        ],
+        "read_bytes_median": 1151008768,
+        "vcs_median": 1523,
+        "cpu_s_median": 0.42
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 0.6273,
+        "wall_min_s": 0.623734,
+        "wall_max_s": 0.697785,
+        "walls": [
+          0.623734,
+          0.627307,
+          0.697785
+        ],
+        "read_bytes_median": 1151008768,
+        "vcs_median": 1540,
+        "cpu_s_median": 0.43
+      }
+    },
+    "overflow_q4": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 5.8863,
+        "wall_min_s": 5.873448,
+        "wall_max_s": 6.646206,
+        "walls": [
+          5.886322,
+          5.873448,
+          6.646206
+        ],
+        "read_bytes_median": 2577301504,
+        "vcs_median": 75492,
+        "cpu_s_median": 2.48
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 5.182,
+        "wall_min_s": 5.112282,
+        "wall_max_s": 6.252168,
+        "walls": [
+          5.112282,
+          5.181976,
+          6.252168
+        ],
+        "read_bytes_median": 2786066432,
+        "vcs_median": 58753,
+        "cpu_s_median": 2.51
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 5.185,
+        "wall_min_s": 5.036812,
+        "wall_max_s": 6.35692,
+        "walls": [
+          5.184994,
+          5.036812,
+          6.35692
+        ],
+        "read_bytes_median": 2786066432,
+        "vcs_median": 58781,
+        "cpu_s_median": 2.53
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 2.5694,
+        "wall_min_s": 2.383785,
+        "wall_max_s": 2.581803,
+        "walls": [
+          2.569422,
+          2.383785,
+          2.581803
+        ],
+        "read_bytes_median": 2587508736,
+        "vcs_median": 3885,
+        "cpu_s_median": 2.38
+      }
+    },
+    "overflow_q5": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 5.5077,
+        "wall_min_s": 4.583537,
+        "wall_max_s": 6.531174,
+        "walls": [
+          4.583537,
+          5.507746,
+          6.531174
+        ],
+        "read_bytes_median": 3619078144,
+        "vcs_median": 7527,
+        "cpu_s_median": 5.39
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 4.7815,
+        "wall_min_s": 4.705042,
+        "wall_max_s": 7.277111,
+        "walls": [
+          4.781517,
+          4.705042,
+          7.277111
+        ],
+        "read_bytes_median": 3616423936,
+        "vcs_median": 6710,
+        "cpu_s_median": 4.54
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 5.1144,
+        "wall_min_s": 4.946284,
+        "wall_max_s": 7.392954,
+        "walls": [
+          5.114435,
+          4.946284,
+          7.392954
+        ],
+        "read_bytes_median": 3616423936,
+        "vcs_median": 7067,
+        "cpu_s_median": 4.93
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 6.597,
+        "wall_min_s": 4.85309,
+        "wall_max_s": 7.324356,
+        "walls": [
+          4.85309,
+          6.596976,
+          7.324356
+        ],
+        "read_bytes_median": 3616423936,
+        "vcs_median": 7977,
+        "cpu_s_median": 6.21
+      }
+    },
+    "heap_q1": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 1.1693,
+        "wall_min_s": 0.884634,
+        "wall_max_s": 1.926221,
+        "walls": [
+          0.884634,
+          1.926221,
+          1.169308
+        ],
+        "read_bytes_median": 1719926784,
+        "vcs_median": 2164,
+        "cpu_s_median": 0.91
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 1.0394,
+        "wall_min_s": 0.940932,
+        "wall_max_s": 1.274477,
+        "walls": [
+          0.940932,
+          1.039409,
+          1.274477
+        ],
+        "read_bytes_median": 1719926784,
+        "vcs_median": 2124,
+        "cpu_s_median": 0.75
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 1.0197,
+        "wall_min_s": 0.902937,
+        "wall_max_s": 1.233503,
+        "walls": [
+          0.902937,
+          1.019658,
+          1.233503
+        ],
+        "read_bytes_median": 1719926784,
+        "vcs_median": 2079,
+        "cpu_s_median": 0.77
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 0.8908,
+        "wall_min_s": 0.884519,
+        "wall_max_s": 1.212566,
+        "walls": [
+          0.890764,
+          0.884519,
+          1.212566
+        ],
+        "read_bytes_median": 1719926784,
+        "vcs_median": 2002,
+        "cpu_s_median": 0.62
+      }
+    },
+    "heap_q4": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 1.9528,
+        "wall_min_s": 1.915136,
+        "wall_max_s": 3.61358,
+        "walls": [
+          1.952793,
+          3.61358,
+          1.915136
+        ],
+        "read_bytes_median": 2196635648,
+        "vcs_median": 2758,
+        "cpu_s_median": 1.87
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 2.0108,
+        "wall_min_s": 1.949209,
+        "wall_max_s": 3.704242,
+        "walls": [
+          2.010764,
+          3.704242,
+          1.949209
+        ],
+        "read_bytes_median": 2194767872,
+        "vcs_median": 2952,
+        "cpu_s_median": 1.89
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 2.212,
+        "wall_min_s": 2.000802,
+        "wall_max_s": 3.612571,
+        "walls": [
+          2.000802,
+          3.612571,
+          2.21197
+        ],
+        "read_bytes_median": 2194767872,
+        "vcs_median": 3167,
+        "cpu_s_median": 2.13
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 2.1274,
+        "wall_min_s": 2.073591,
+        "wall_max_s": 3.810305,
+        "walls": [
+          2.073591,
+          3.810305,
+          2.127361
+        ],
+        "read_bytes_median": 2193719296,
+        "vcs_median": 3123,
+        "cpu_s_median": 2.0
+      }
+    },
+    "heap_q5": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 2.844,
+        "wall_min_s": 2.719353,
+        "wall_max_s": 5.423441,
+        "walls": [
+          2.843953,
+          5.423441,
+          2.719353
+        ],
+        "read_bytes_median": 2196635648,
+        "vcs_median": 3824,
+        "cpu_s_median": 2.79
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 3.0147,
+        "wall_min_s": 2.905934,
+        "wall_max_s": 5.93443,
+        "walls": [
+          3.014701,
+          5.93443,
+          2.905934
+        ],
+        "read_bytes_median": 2194767872,
+        "vcs_median": 4153,
+        "cpu_s_median": 2.91
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 3.1227,
+        "wall_min_s": 2.980028,
+        "wall_max_s": 5.731559,
+        "walls": [
+          3.122716,
+          5.731559,
+          2.980028
+        ],
+        "read_bytes_median": 2194767872,
+        "vcs_median": 4289,
+        "cpu_s_median": 3.03
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 3.0883,
+        "wall_min_s": 2.996864,
+        "wall_max_s": 5.699069,
+        "walls": [
+          3.088312,
+          5.699069,
+          2.996864
+        ],
+        "read_bytes_median": 2193719296,
+        "vcs_median": 4301,
+        "cpu_s_median": 2.96
+      }
+    }
+  },
+  "exp2_warm_summary": {
+    "overflow_q1": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 0.071,
+        "wall_min_s": 0.068826,
+        "wall_max_s": 0.071976,
+        "walls": [
+          0.071262,
+          0.071976,
+          0.069938,
+          0.068826,
+          0.070956
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 228,
+        "cpu_s_median": 0.05
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 0.0677,
+        "wall_min_s": 0.065885,
+        "wall_max_s": 0.069031,
+        "walls": [
+          0.065885,
+          0.067716,
+          0.067425,
+          0.067946,
+          0.069031
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 223,
+        "cpu_s_median": 0.05
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 0.0666,
+        "wall_min_s": 0.064153,
+        "wall_max_s": 0.067662,
+        "walls": [
+          0.064153,
+          0.06569,
+          0.066623,
+          0.067662,
+          0.067077
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 222,
+        "cpu_s_median": 0.05
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 0.0677,
+        "wall_min_s": 0.066692,
+        "wall_max_s": 0.069077,
+        "walls": [
+          0.066692,
+          0.06767,
+          0.068465,
+          0.069077,
+          0.067436
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 224,
+        "cpu_s_median": 0.05
+      }
+    },
+    "overflow_q4": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 1.1119,
+        "wall_min_s": 1.059083,
+        "wall_max_s": 1.393147,
+        "walls": [
+          1.061785,
+          1.393147,
+          1.123146,
+          1.111911,
+          1.059083
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1497,
+        "cpu_s_median": 1.1
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 1.1263,
+        "wall_min_s": 1.101735,
+        "wall_max_s": 1.449539,
+        "walls": [
+          1.11135,
+          1.449539,
+          1.144214,
+          1.101735,
+          1.126269
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1515,
+        "cpu_s_median": 1.11
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 1.1522,
+        "wall_min_s": 1.113244,
+        "wall_max_s": 1.314456,
+        "walls": [
+          1.113244,
+          1.314456,
+          1.152243,
+          1.153376,
+          1.129517
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1546,
+        "cpu_s_median": 1.13
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 1.1407,
+        "wall_min_s": 1.114701,
+        "wall_max_s": 1.374548,
+        "walls": [
+          1.114701,
+          1.374548,
+          1.140727,
+          1.199605,
+          1.139424
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1534,
+        "cpu_s_median": 1.12
+      }
+    },
+    "overflow_q5": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 5.481,
+        "wall_min_s": 4.475992,
+        "wall_max_s": 6.097309,
+        "walls": [
+          5.331286,
+          6.097309,
+          5.48104,
+          5.485904,
+          4.475992
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 4733,
+        "cpu_s_median": 5.19
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 3.081,
+        "wall_min_s": 2.979561,
+        "wall_max_s": 3.457251,
+        "walls": [
+          3.081044,
+          3.457251,
+          3.120179,
+          2.979561,
+          3.047549
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 3898,
+        "cpu_s_median": 3.07
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 3.4739,
+        "wall_min_s": 3.246978,
+        "wall_max_s": 5.377429,
+        "walls": [
+          3.246978,
+          4.118334,
+          3.473943,
+          5.377429,
+          3.337389
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 4356,
+        "cpu_s_median": 3.45
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 5.4081,
+        "wall_min_s": 3.468335,
+        "wall_max_s": 5.573018,
+        "walls": [
+          3.468335,
+          4.341094,
+          5.457542,
+          5.573018,
+          5.408083
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 4524,
+        "cpu_s_median": 5.1
+      }
+    },
+    "heap_q1": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 0.0788,
+        "wall_min_s": 0.076405,
+        "wall_max_s": 0.098178,
+        "walls": [
+          0.076405,
+          0.098178,
+          0.076598,
+          0.078859,
+          0.078843
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 232,
+        "cpu_s_median": 0.06
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 0.0788,
+        "wall_min_s": 0.077132,
+        "wall_max_s": 0.100404,
+        "walls": [
+          0.077132,
+          0.100404,
+          0.07775,
+          0.079476,
+          0.07877
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 232,
+        "cpu_s_median": 0.06
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 0.0849,
+        "wall_min_s": 0.07759,
+        "wall_max_s": 0.103531,
+        "walls": [
+          0.07759,
+          0.100664,
+          0.078913,
+          0.103531,
+          0.084929
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 239,
+        "cpu_s_median": 0.06
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 0.079,
+        "wall_min_s": 0.075859,
+        "wall_max_s": 0.102078,
+        "walls": [
+          0.075859,
+          0.102078,
+          0.07811,
+          0.080174,
+          0.079008
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 232,
+        "cpu_s_median": 0.06
+      }
+    },
+    "heap_q4": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 0.9715,
+        "wall_min_s": 0.937487,
+        "wall_max_s": 1.215541,
+        "walls": [
+          0.994734,
+          1.215541,
+          0.971457,
+          0.969294,
+          0.937487
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1324,
+        "cpu_s_median": 0.96
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 1.0214,
+        "wall_min_s": 0.964118,
+        "wall_max_s": 1.321211,
+        "walls": [
+          0.964118,
+          1.321211,
+          1.013824,
+          1.021432,
+          1.02767
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1381,
+        "cpu_s_median": 1.01
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 1.0379,
+        "wall_min_s": 0.974092,
+        "wall_max_s": 1.278888,
+        "walls": [
+          1.027913,
+          1.278888,
+          1.048665,
+          1.037863,
+          0.974092
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1408,
+        "cpu_s_median": 1.01
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 1.0291,
+        "wall_min_s": 0.978203,
+        "wall_max_s": 1.304004,
+        "walls": [
+          0.978203,
+          1.304004,
+          1.058478,
+          1.029086,
+          1.00522
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 1393,
+        "cpu_s_median": 1.01
+      }
+    },
+    "heap_q5": {
+      "0": {
+        "mode_name": "baseline_off",
+        "wall_median_s": 1.8868,
+        "wall_min_s": 1.871708,
+        "wall_max_s": 2.258785,
+        "walls": [
+          1.875006,
+          2.258785,
+          1.886782,
+          1.871708,
+          1.910874
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 2437,
+        "cpu_s_median": 1.86
+      },
+      "1": {
+        "mode_name": "defer",
+        "wall_median_s": 1.9284,
+        "wall_min_s": 1.876676,
+        "wall_max_s": 2.288595,
+        "walls": [
+          1.906222,
+          2.288595,
+          1.876676,
+          1.928358,
+          1.989902
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 2487,
+        "cpu_s_median": 1.91
+      },
+      "2": {
+        "mode_name": "sort",
+        "wall_median_s": 1.8977,
+        "wall_min_s": 1.846375,
+        "wall_max_s": 2.254559,
+        "walls": [
+          1.904879,
+          2.254559,
+          1.85509,
+          1.846375,
+          1.897711
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 2454,
+        "cpu_s_median": 1.88
+      },
+      "3": {
+        "mode_name": "readahead",
+        "wall_median_s": 1.9554,
+        "wall_min_s": 1.886796,
+        "wall_max_s": 2.300125,
+        "walls": [
+          1.886796,
+          2.300125,
+          1.955417,
+          1.943964,
+          2.022901
+        ],
+        "read_bytes_median": 0,
+        "vcs_median": 2517,
+        "cpu_s_median": 1.94
+      }
+    }
+  },
+  "exp3_sweep_summary": {
+    "m0_p64": {
+      "mode": 0,
+      "mode_name": "baseline_off",
+      "pages": 64,
+      "wall_median_s": 6.2613,
+      "wall_min_s": 5.717228,
+      "wall_max_s": 13.224441,
+      "walls": [
+        5.717228,
+        6.261328,
+        13.224441
+      ],
+      "read_bytes_median": 2577301504,
+      "vcs_median": 75963
+    },
+    "m2_p16": {
+      "mode": 2,
+      "mode_name": "sort",
+      "pages": 16,
+      "wall_median_s": 5.8946,
+      "wall_min_s": 5.793319,
+      "wall_max_s": 10.187406,
+      "walls": [
+        5.793319,
+        10.187406,
+        5.89464
+      ],
+      "read_bytes_median": 2667134976,
+      "vcs_median": 76188
+    },
+    "m2_p64": {
+      "mode": 2,
+      "mode_name": "sort",
+      "pages": 64,
+      "wall_median_s": 5.321,
+      "wall_min_s": 5.164929,
+      "wall_max_s": 5.498326,
+      "walls": [
+        5.164929,
+        5.32101,
+        5.498326
+      ],
+      "read_bytes_median": 2786066432,
+      "vcs_median": 58873
+    },
+    "m2_p256": {
+      "mode": 2,
+      "mode_name": "sort",
+      "pages": 256,
+      "wall_median_s": 5.3754,
+      "wall_min_s": 5.320158,
+      "wall_max_s": 17.174729,
+      "walls": [
+        5.320158,
+        5.375376,
+        17.174729
+      ],
+      "read_bytes_median": 2785083392,
+      "vcs_median": 57943
+    },
+    "m3_p16": {
+      "mode": 3,
+      "mode_name": "readahead",
+      "pages": 16,
+      "wall_median_s": 2.7823,
+      "wall_min_s": 2.634355,
+      "wall_max_s": 4.41938,
+      "walls": [
+        2.634355,
+        2.782339,
+        4.41938
+      ],
+      "read_bytes_median": 2428665856,
+      "vcs_median": 4336
+    },
+    "m3_p64": {
+      "mode": 3,
+      "mode_name": "readahead",
+      "pages": 64,
+      "wall_median_s": 2.9447,
+      "wall_min_s": 2.749804,
+      "wall_max_s": 4.491224,
+      "walls": [
+        2.749804,
+        2.944674,
+        4.491224
+      ],
+      "read_bytes_median": 2587508736,
+      "vcs_median": 4341
+    },
+    "m3_p256": {
+      "mode": 3,
+      "mode_name": "readahead",
+      "pages": 256,
+      "wall_median_s": 3.0566,
+      "wall_min_s": 2.975746,
+      "wall_max_s": 4.707656,
+      "walls": [
+        3.056616,
+        2.975746,
+        4.707656
+      ],
+      "read_bytes_median": 2589556736,
+      "vcs_median": 4433
+    }
+  },
+  "exp3_limit1_summary": {
+    "m0_p64": {
+      "mode": 0,
+      "mode_name": "baseline_off",
+      "pages": 64,
+      "wall_median_s": 0.0271,
+      "csql_median_s": 0.003317,
+      "walls": [
+        0.027043,
+        0.03256,
+        0.027072
+      ],
+      "read_bytes_median": 376832,
+      "vcs_median": 192
+    },
+    "m3_p16": {
+      "mode": 3,
+      "mode_name": "readahead",
+      "pages": 16,
+      "wall_median_s": 0.0287,
+      "csql_median_s": 0.004393,
+      "walls": [
+        0.028667,
+        0.036016,
+        0.027068
+      ],
+      "read_bytes_median": 2441216,
+      "vcs_median": 193
+    },
+    "m3_p64": {
+      "mode": 3,
+      "mode_name": "readahead",
+      "pages": 64,
+      "wall_median_s": 0.0312,
+      "csql_median_s": 0.007961,
+      "walls": [
+        0.031166,
+        0.030482,
+        0.031185
+      ],
+      "read_bytes_median": 6635520,
+      "vcs_median": 196
+    }
+  }
+}
