@@ -78,3 +78,17 @@ The published body (`cbrd-28377/pr-body.md`) says error code -1423. After refres
 ## Ready for review (2026-11-28, approved)
 
 After the CI success was reported, the user approved it. `gh pr ready 8757` moved the PR out of draft at head `7bd8bb33e9`. GitHub requested the code owners of the changed files: `hornetmj` (`src/storage/`, `src/query/vacuum.*`) and `beyondykk9` (`src/base/`, `src/query/`). No other reviewer was added. Review state: `REVIEW_REQUIRED`. TC PRs stay open until `/cubrid-pr-merge 8757`.
+
+## Refresh #3 and fourth CI run (2026-11-30, approved)
+
+| Operation | Result |
+| --- | --- |
+| Trigger | PR became `CONFLICTING`: `develop` `0e1c852d54` (CBRD-28363, #8755) took -1424 for `ER_AU_PASSWORD_NOT_ALLOWED`. The user approved "충돌 해결하고 다시 run all 하자" |
+| Engine rebase | onto `origin/develop` `34bd8f14c9` → `12eba5ead4ea`. `ER_VACUUM_OOS_RECLAIM_DEFERRED` is now -1425 and `ER_LAST_ERROR` -1426, with the en_US/ko_KR messages renumbered. `git range-diff` shows only the renumber. Build ok, focused OOS ctests 10/10. Pushed with `--force-with-lease` over `7bd8bb33e9` |
+| Review after push | `hornetmj` approval stays (`reviewDecision=APPROVED`); `beyondykk9` pending |
+| TC sync | `develop` merged into `tc/pr-8757` (public `64c38c25c`, private-ex `f8575a07b`), no force; `cubrid-pr-tc-base-check --pr 8757` PASS |
+| CI | `/run all` ([comment](https://github.com/CUBRID/cubrid/pull/8757#issuecomment-7269380361), 2026-11-30T05:07:48Z) |
+
+## Body revision r3 (proposed, not published)
+
+`cbrd-28377/pr-body-r3.md` changes only the error code -1424 → -1425 in r2. The live body equals `pr-body-r2.md` (SHA-256 `1c723df6130e2c85...`), checked 2026-11-30 before the proposal. Publishing needs approval.
