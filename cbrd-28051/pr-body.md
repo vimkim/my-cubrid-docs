@@ -25,5 +25,6 @@ https://jira.cubrid.org/browse/CBRD-28051
 - 페이지 크기에 따라 한도가 다르므로 DDL마다 서버에서 한도를 받습니다(최소 행 크기가 커지는 DDL만).
 - HA(소스 분석, 실행하지 않음): DDL은 SQL 문장으로 복제됩니다. 새 master는 이런 DDL을 거부하므로 복제할 문장이 생기지 않습니다. 업그레이드 중 예전 master가 받아 준 DDL은 새 slave에서 실패합니다. slave의 `applylogdb` 는 실패한 문장을 로그에 남기고 건너뛰므로 복제는 멈추지 않지만, 그 테이블의 스키마가 master와 달라집니다.
 - 릴리스 노트 후보: 예전 버전에서 만든 한도 초과 테이블은 `unloaddb` 후 `loaddb -s` 에서 그 CREATE가 -1426으로 실패합니다. 여러 절이 있는 ALTER는 절 순서대로 검사하므로 `ADD x, DROP y` 는 거부되고 `DROP y, ADD x` 는 허용될 수 있습니다.
+- 상위 클래스 `DROP` 이 거부되면 메시지는 크기를 넘는 하위 클래스 이름으로 "Cannot define class"를 알립니다. `DROP` 은 하위 클래스를 다시 정의하기 때문입니다.
 - 검사 범위 밖: FORCE_INLINE 컬럼이 없는 테이블의 `ADD COLUMN` 은 행을 읽지 않습니다. 24바이트(`OR_OOS_INLINE_SIZE`) 이하 가변 값과 OOS 참조(stub)는 행에 남으므로, 한도에 가까운 행은 `ADD COLUMN` 뒤 UPDATE가 -1397로 실패할 수 있습니다. 모든 테이블을 스캔하는 비용 때문에 이번 범위에서 제외합니다.
 - FORCE_INLINE 계층의 `ADD COLUMN` 은 기존 check-only 경로를 재사용하므로 행 수에 비례하여 시간이 걸리고, 그 경로의 vacuum과 잠금 동작도 그대로 따릅니다.

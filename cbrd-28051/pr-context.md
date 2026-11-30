@@ -30,3 +30,8 @@
 - Source commit: `7bcd43425574f35798c8288a666f85b19d6f6932` (merge of `origin/develop` into `37dd43c4cc`, non-force). Public `tc/pr-8844` at `ebe2fa565`, private `tc/pr-8844` at `02fbbe0d3` (merge of develop, no content change).
 - Reason: pr-flow held `/run all` because private `tc/pr-8844` lacked develop's CBRD-28062 answers, which pair with engine #8632 on develop. Develop also took -1425 (`ER_VACUUM_OOS_RECLAIM_DEFERRED`), so the new code is now -1426 and `ER_LAST_ERROR` is -1427.
 - Operation: body update only (no title change, Draft kept).
+
+## Revision 4 (pr-flow minor_and_greptile, attempt 3)
+
+- Source commit: `fe04a2e1a40196a048a062b4a98bcfada99a3d64`. Fix: free `template_` when the subclass check rejects DROP (F-D1, Greptile PRRT_kwDOAxqu7869kt5X).
+- Body: one Remarks line on the DROP rejection message. No new engine gtest: the SQL TCs cover self-reference, DROP of a superclass and the FORCE_INLINE ADD COLUMN cases.
