@@ -1,0 +1,30 @@
+https://jira.cubrid.org/browse/CBRD-28259
+
+## Purpose
+
+- `loaddb -C`(서버 측 loaddb)로 파티션에 적재하면 OOS 병합 전 develop보다 약 1.5배 느립니다. 이 변경은 적재 비용을 이전 수준으로 되돌립니다.
+- AS-IS: 대상이 파티션이면 HA나 오류 무시 설정과 상관없이 `flush_records ()` 가 행 단위 삽입으로 갑니다. 행마다 system operation을 열고, 파티션 정의를 다시 읽고, 파티션용 scan cache를 새로 만듭니다.
+- TO-BE: 파티션도 일반 테이블처럼 처리합니다. HA가 꺼져 있고 무시할 unique 오류가 없으면 한 배치를 `locator_multi_insert_force ()` 한 번으로 넣습니다.
+
+## Implementation
+
+- `src/loaddb/load_server_loader.cpp`
+  - `flush_records ()` 는 언제나 `DB_NOT_PARTITIONED_CLASS` 를 넘깁니다. 행 단위 분기 조건은 develop처럼 `insert_errors_filtered || !HA_DISABLED ()` 만 봅니다.
+  - 행 단위 분기에서 행마다 만들던 `PRUNING_CONTEXT` 와 `SINGLE_ROW_INSERT` 를 없애고, develop처럼 `m_scancache` 의 heap과 클래스, `MULTI_ROW_INSERT` 를 씁니다.
+  - 그 분기만 쓰던 `m_pruning_type` 과, 배치마다 루트 클래스를 찾던 `start_attrinfo ()` 의 코드를 지웁니다.
+- 이 경로가 필요 없는 이유:
+  - 루트 테이블로 들어온 행은 `finish_line ()` 에서 -1395로 거부됩니다(CBRD-27441). 그래서 다른 파티션으로 나눌 행이 없습니다.
+  - 각 행이 대상 파티션에 속하는지는 `finish_line ()` 이 배치마다 한 번 읽은 파티션 정의로 이미 검사합니다(-891, -1109).
+  - 두 삽입 경로 모두 넣는 클래스, 즉 대상 파티션을 기준으로 OOS 값을 기록합니다. 그래서 OOS 값은 그 파티션의 OOS 파일로 갑니다.
+
+## Remarks
+
+- 결과 데이터는 바뀌지 않고, 적재 시간과 로그 양만 develop 수준으로 돌아갑니다. `loaddb -S` 는 이 코드를 쓰지 않습니다.
+- debug 빌드에서 확인한 것:
+  - OOS로 가는 값이 있는 행을 unload한 뒤 파티션별로 다시 적재했습니다. 값(md5)이 원본과 같고, 각 파티션에만 OOS 파일이 생기며 루트 테이블에는 생기지 않습니다(`SHOW HEAP OOS`). `checkdb` 도 통과합니다.
+  - 대상 파티션에 속하지 않는 행은 -1109로 거부됩니다. `--error-control-file` 로 무시하면 그 행만 빠집니다. 루트 테이블 적재는 -1395로 거부됩니다.
+  - unique 오류(-670)를 무시하면 행 단위 경로로 가고, 중복 행만 빠집니다.
+  - ctest 74개가 모두 통과했습니다.
+- 성능: release 빌드로 develop과 비교 측정한 결과를 이어서 추가하겠습니다.
+- 루트 테이블 적재(CBRD-23296)를 나중에 지원하게 되면 pruning 경로가 다시 필요합니다. 그때는 행마다 새 context를 만들지 말고 배치의 context를 넘기는 방식을 검토해야 합니다.
+- CBRD-28075(COPY FROM STDIN)도 같은 분기 조건을 바꿀 예정이므로 조율이 필요합니다.
