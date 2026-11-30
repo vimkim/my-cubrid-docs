@@ -1,0 +1,9 @@
+# CBRD-27874
+
+OOS 복합 인덱스 키 크기 계산과 복제 OID 보정에서 VOT 접근 전 경계 검사 추가.
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [plan.md](plan.md) | Implementation plan and default reviewer decisions | 2026-11-30 | 2026-11-30 | Record the plan before implementation |
+| [pr-body.md](pr-body.md) | Draft PR body uploaded to CUBRID/cubrid | 2026-11-30 | 2026-11-30 | PR description |
+| [pr-context.md](pr-context.md) | Source commit, operations, verification, decisions | 2026-11-30 | 2026-11-30 | Resume and audit the PR publication |
