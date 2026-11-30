@@ -1,0 +1,27 @@
+=== Before createdb -r ===
+total 56260
+drwxr-xr-x. 3 vimkim vimkim      117 Nov 30 22:02 .
+drwx------. 5 vimkim vimkim       73 Nov 30 22:02 ..
+-rw-------. 1 vimkim vimkim 33554432 Nov 30 22:02 db4k
+-rw-------. 1 vimkim vimkim       65 Nov 30 22:02 db4k_keys
+-rw-------. 1 vimkim vimkim 20971520 Nov 30 22:02 db4k_lgar_t
+-rw-------. 1 vimkim vimkim 20971520 Nov 30 22:02 db4k_lgat
+-rw-------. 1 vimkim vimkim      217 Nov 30 22:02 db4k_lginf
+-rw-------. 1 vimkim vimkim      288 Nov 30 22:02 db4k_vinf
+drwx------. 2 vimkim vimkim        6 Nov 30 22:02 lob
+#db-name	vol-path		db-host		log-path		lob-base-path
+db4k		/mnt/nvme/data-5/tmp/pr8849-sbf1.mxQQ8t/db	localhost	/mnt/nvme/data-5/tmp/pr8849-sbf1.mxQQ8t/db	file:/mnt/nvme/data-5/tmp/pr8849-sbf1.mxQQ8t/db/lob
+=== createdb -r rc=1 ===
+Couldn't create database.
+Unable to create volumes for database "db4k". Please refer "/home/vimkim/.cub/install/CBRD-28268-pr-8849/debug_gcc/log/db4k_createdb.err" for additional information.
+Creating database with 32.0M size using locale en_US.utf8. The total amount of disk space needed is 72.0M.
+=== db dir after failed createdb -r ===
+total 0
+drwxr-xr-x. 3 vimkim vimkim 17 Nov 30 22:02 .
+drwx------. 5 vimkim vimkim 73 Nov 30 22:02 ..
+drwx------. 2 vimkim vimkim  6 Nov 30 22:02 lob
+=== Try opening db4k after failed createdb -r ===
+open rc=1
+
+ERROR: Unable to restart/initialize the database server. Unable to locate volume information path file "/mnt/nvme/data-5/tmp/pr8849-sbf1.mxQQ8t/db/db4k_vinf"... Continue reading from internal tables
+

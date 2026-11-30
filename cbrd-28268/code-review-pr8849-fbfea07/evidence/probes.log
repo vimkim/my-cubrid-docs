@@ -1,0 +1,56 @@
+=== Probe 1: [@dbname] per-DB section and env var CUBRID_OOS_TRIGGER_THRESHOLD ===
+P1a [@p1db]=3949 on 4K createdb -r rc=1
+Couldn't create database.
+"oos_trigger_threshold": Unknown system parameter or bad value.
+Creating database with 32.0M size using locale en_US.utf8. The total amount of disk space needed is 72.0M.
+P1a databases.txt unchanged=YES
+
+=== <Result of SELECT Command in Line 1> ===
+
+            a
+=============
+           42
+
+1 row selected. (0.002748 sec) Committed. (0.000073 sec) 
+P1b env=3949 on 4K createdb -r rc=1
+Couldn't create database.
+"oos_trigger_threshold": Unknown system parameter or bad value.
+Creating database with 32.0M size using locale en_US.utf8. The total amount of disk space needed is 72.0M.
+P1c [@p1db]=8192 on 16K replacing 4K rc=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+              count(*)
+======================
+                     0
+
+1 row selected. (0.029121 sec) Committed. (0.000304 sec) 
+=== Probe 2: 8K boundaries (2012..8044) and 4K/16K lower bounds ===
+P2 8K createdb -r threshold=2011 rc=1
+"oos_trigger_threshold": Unknown system parameter or bad value.
+P2 8K createdb -r threshold=8045 rc=1
+"oos_trigger_threshold": Unknown system parameter or bad value.
+P2 8K createdb -r threshold=2012 rc=0
+P2 8K createdb -r threshold=8044 rc=0
+P2 4K lower-bound 987 rc=1
+"oos_trigger_threshold": Unknown system parameter or bad value.
+P2 16K lower-bound 4059 rc=1
+"oos_trigger_threshold": Unknown system parameter or bad value.
+=== Probe 3: Non-power-of-2 --db-page-size=5K (rounds to 8K) ===
+P3 5K(->8K) threshold=8045 rc=1
+"oos_trigger_threshold": Unknown system parameter or bad value.
+P3 5K(->8K) threshold=8044 rc=0
+=== Probe 4: lob_path mkdir side effect vs ER_BO_DATABASE_EXISTS ===
+P4a createdb -r threshold fail rc=1, lob_dir_exists=YES
+P4b createdb (no -r, DB exists) fail rc=1, lob_dir_exists=YES
+=== Probe 5: Fresh createdb (no -r) with invalid threshold ===
+P5 fresh createdb threshold=3949 on 4K rc=1
+Couldn't create database.
+"oos_trigger_threshold": Unknown system parameter or bad value.
+Creating database with 32.0M size using locale en_US.utf8. The total amount of disk space needed is 72.0M.
+P5 fresh dir contents:
+total 4
+drwxr-xr-x. 3 vimkim vimkim   17 Nov 30 22:00 .
+drwx------. 8 vimkim vimkim 4096 Nov 30 22:00 ..
+drwx------. 2 vimkim vimkim    6 Nov 30 22:00 lob
+P5 databases.txt unchanged=YES

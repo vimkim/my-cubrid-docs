@@ -8,3 +8,4 @@ Related PR: https://github.com/CUBRID/cubrid/pull/8849
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description (Purpose, Implementation, Remarks) | 2026-11-30 | 2026-11-30 | Publish the CBRD-28268 draft PR |
 | [pr-context.md](pr-context.md) | Source commit, target, authorization, and execution record | 2026-11-30 | 2026-11-30 | Resume and audit the PR publication |
+| [code-review-pr8849-fbfea07/report.md](code-review-pr8849-fbfea07/report.md) | PR #8849 code review at fbfea07d6c (`changes-required`, 1 P2 finding `F-01`) | 2026-11-30 | 2026-11-30 | Publish self-review report for PR #8849 |
