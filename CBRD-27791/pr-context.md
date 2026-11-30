@@ -2,7 +2,7 @@
 
 - Updated: 2026-12-01 (Asia/Seoul)
 - Operation: `create` (Draft PR)
-- Status: Draft PR `#8848` rebased onto `origin/develop` (`a28b0c55f3`) and pushed (`MERGEABLE`); `/run all` gated on `cubrid-pr-tc-base-check` (`tc/pr-8848` missing `[CBRD-26659]` OOS TC commits on `origin/develop`)
+- Status: Draft PR `#8848` rebased onto `origin/develop` (`a28b0c55f3`), TC branches synced, and `/run all` triggered (`46506186435#1`, `cubrid-ci-watch` `#169`)
 
 ## Target & Branch Metadata
 
@@ -29,12 +29,16 @@
 | `cub-workenv doctor` | Pass (`State: ready`) | Restored preset to `release_gcc` after CTest verification |
 | NVMe controlled benchmark (`508945b2a0`) | Recorded prior to helper extraction & rebase | `overflow Q4` `file-evict`: `7.220s -> 2.497s`, matrix `7.009s -> 3.450s`, `oos time 7,621ms -> 1,069ms` |
 
-## Pending TC Sync Gate Before `/run all`
+## Synced TC Branches & Active CI Run (`46506186435#1`)
 
-- `cubrid-pr-tc-base-check --pr 8848` exited `1` (`Public: FAIL`, `Private: FAIL`):
-  - `CUBRID/cubrid-testcases` `origin/develop` (`96fe5e0d287b`, `[CBRD-26659] Add sql testcases for OOS...`) is ahead of `tc/pr-8848` (`b03ad16584d0`).
-  - `CUBRID/cubrid-testcases-private-ex` `origin/develop` (`5291f410ad31`, `[CBRD-26659] Add shell testcases for OOS...`) is ahead of `tc/pr-8848` (`48610bea03c5`).
-- Per `cubrid-ci-trigger`, `/run all` on `372a66a978` is held pending user decision on syncing `tc/pr-8848` first (recommended) or triggering `/run all` anyway.
+- `cubrid-pr-tc-base-check --pr 8848`: `PASS` (`Public: PASS, Private: PASS`, both `changedFiles: 0`)
+  - `CUBRID/cubrid-testcases#4587` (`tc/pr-8848`): `3a3bf16f6aafe6308a891a59d494965eb51a2b23` (merged `origin/develop` `96fe5e0d287b`)
+  - `CUBRID/cubrid-testcases-private-ex#5287` (`tc/pr-8848`): `7881e179204af508b71d175028e3d77a342d328a` (merged `origin/develop` `5291f410ad31`)
+- Active `/run all` Trigger:
+  - Receipt: `https://github.com/CUBRID/cubrid/pull/8848#issuecomment-7290926006` (`2026-11-30T20:26:41Z`)
+  - Actions Run: `https://github.com/CUBRID/cubrid/actions/runs/46506186435` (`run_id: 46506186435`, `attempt: 1`, `PENDING`)
+  - `cubrid-ci-watch`: Request `#169` (`last_event_id: 28631`, suites: `medium, shell, sql, sql_by_cci`)
+  - `work-tracker`: `#1145` (`waiting`)
 
 ## Caveats & Scope Boundaries
 
