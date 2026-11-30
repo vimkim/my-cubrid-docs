@@ -27,3 +27,7 @@ rows with STORAGE FORCE_INLINE values unable to fit.
 | [code-review-pr8844-7bcd434/manifest.md](code-review-pr8844-7bcd434/manifest.md) | Pinned SHAs, budget, agents for attempt 3 | 2026-12-01 | 2026-12-01 | Review identity record |
 | [code-review-pr8844-7bcd434/reviewers/](code-review-pr8844-7bcd434/reviewers/) | Merge-interaction reviewer report (attempt 3) | 2026-12-01 | 2026-12-01 | Reviewer evidence |
 | [code-review-pr8844-7bcd434/replay/](code-review-pr8844-7bcd434/replay/) | Attempt-3 replays: threshold differential, F-D1 trace, ctest summary and reruns | 2026-12-01 | 2026-12-01 | Execution evidence |
+| [code-review-pr8844-fe04a2e/report.md](code-review-pr8844-fe04a2e/report.md) | Minor-verification review of PR #8844 at head fe04a2e1a4: F-D1 fixed, no regression, no confirmed findings | 2026-12-01 | 2026-12-01 | cubrid-pr-flow minor-verification gate |
+| [code-review-pr8844-fe04a2e/coverage.md](code-review-pr8844-fe04a2e/coverage.md) | Coverage table for the minor-verification delta | 2026-12-01 | 2026-12-01 | Review coverage record |
+| [code-review-pr8844-fe04a2e/manifest.md](code-review-pr8844-fe04a2e/manifest.md) | Pinned SHAs and budget for the minor-verification round | 2026-12-01 | 2026-12-01 | Review identity record |
+| [code-review-pr8844-fe04a2e/replay/](code-review-pr8844-fe04a2e/replay/) | gdb F-D1 trace, regression replays, checkdb, ctest summary | 2026-12-01 | 2026-12-01 | Execution evidence |
