@@ -1,0 +1,17 @@
+diff --git a/src/storage/heap_file.c b/src/storage/heap_file.c
+index 126a3aa1a6..48c1f30445 100644
+--- a/src/storage/heap_file.c
++++ b/src/storage/heap_file.c
+@@ -31176,6 +31176,12 @@ bridge_heap_attrvalue_read_oos_inline (RECDES * recdes, int location, RECDES * r
+   return heap_attrvalue_read_oos_inline (recdes, location, raw, oos_scratch, oos_scratch_size, oos_owned_buffer);
+ }
+ 
++int
++bridge_heap_midxkey_get_oos_extra_size (RECDES * recdes, OR_ATTRIBUTE * att)
++{
++  return heap_midxkey_get_oos_extra_size (recdes, att, NULL);
++}
++
+ void
+ bridge_heap_attrinfo_fail_after_oos_publication_reset_once ()
+ {

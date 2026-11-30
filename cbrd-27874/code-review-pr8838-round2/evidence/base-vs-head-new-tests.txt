@@ -1,0 +1,25 @@
+setup_exit=0
+base-lib: libcubrid.so.11.5 => /home/vimkim/gh/cb/CBRD-27874-pr8838-basecheck/build_preset_debug_gcc/cubrid/libcubrid.so.11.5 (0x00007f2d0e200000)
+head-lib: libcubrid.so.11.5 => /home/vimkim/.cub/install/CBRD-27874-pr-8838/debug_gcc/lib/libcubrid.so.11.5 (0x00007faef3c00000)
+=== base-src ReplicaFixupRejectsTruncatedVariableOffsetTable
+bash: line 6: 3702585 Segmentation fault         (core dumped) LD_LIBRARY_PATH=$BC/cubrid:$BC/cubrid-cci/cci:$LD_LIBRARY_PATH $BC/bin/test_oos_server --gtest_filter=OosServerTest.$t > /dev/shm/pr8838-t.out 2>&1
+exit=139
+=== head-src ReplicaFixupRejectsTruncatedVariableOffsetTable
+[       OK ] OosServerTest.ReplicaFixupRejectsTruncatedVariableOffsetTable (0 ms)
+[  PASSED  ] 1 test.
+exit=0
+=== base-src ReplicaFixupHandlesFourByteVariableOffsetTable
+bash: line 6: 3703564 Segmentation fault         (core dumped) LD_LIBRARY_PATH=$BC/cubrid:$BC/cubrid-cci/cci:$LD_LIBRARY_PATH $BC/bin/test_oos_server --gtest_filter=OosServerTest.$t > /dev/shm/pr8838-t.out 2>&1
+exit=139
+=== head-src ReplicaFixupHandlesFourByteVariableOffsetTable
+[       OK ] OosServerTest.ReplicaFixupHandlesFourByteVariableOffsetTable (0 ms)
+[  PASSED  ] 1 test.
+exit=0
+=== base-src MidxkeyOosExtraSizeChecksVariableOffsetTableBounds
+bash: line 6: 3704387 Segmentation fault         (core dumped) LD_LIBRARY_PATH=$BC/cubrid:$BC/cubrid-cci/cci:$LD_LIBRARY_PATH $BC/bin/test_oos_server --gtest_filter=OosServerTest.$t > /dev/shm/pr8838-t.out 2>&1
+exit=139
+=== head-src MidxkeyOosExtraSizeChecksVariableOffsetTableBounds
+[       OK ] OosServerTest.MidxkeyOosExtraSizeChecksVariableOffsetTableBounds (0 ms)
+[  PASSED  ] 1 test.
+exit=0
+cleanup_exit=0
