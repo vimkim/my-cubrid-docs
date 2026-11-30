@@ -32,3 +32,11 @@
 - `my-cubrid-docs` `main`: integrated `e7985b6` and pushed `origin main` (explanation URL live).
 - `my-cubrid-jira` `main`: integrated `90990ef` and pushed `origin main`; JIRA `CBRD-28281` description updated and verified via `cubrid-jira search CBRD-28281`.
 - `gh pr edit 8493 -R CUBRID/cubrid --body-file cbrd-28281/pr-body-8493.md` applied this body (`sha256: 41516efa57817bf125fa3729ac57ded2d5d807a0c352a06d07d45f19e14b2a0d`). Read back: title `[CBRD-28281] Reuse emptied OOS pages in place instead of deallocating`, `OPEN`, `isDraft: true`, `base: develop`, `head: f1c78ce70bb469f5d1d39204cc71a5fe3d832b54`, body equal byte-for-byte (no source push).
+
+## Publication 2026-11-30 (ADR-0011 adoption update)
+
+- Confirmed by user ("yes") after review of body commit `8d6e3dd`.
+- Source: PR head `8f698e77464c9ccffeb09dafbb9ddeda1b503e1d` (develop merge), PR open, Draft.
+- Original GitHub body SHA-256: `41516efa57817bf125fa3729ac57ded2d5d807a0c352a06d07d45f19e14b2a0d` (equal to previous draft).
+- Operation: body-only `gh pr edit 8493 --body-file`; title unchanged; draft status unchanged.
+- Result: published body SHA-256 `48cf0e7dbdf2c0b77652f0ab4e25a6ca7d3bf55d45c47b01004225740952c7af`, matches local file.
