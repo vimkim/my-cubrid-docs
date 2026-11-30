@@ -38,4 +38,8 @@ Excluded by the same instruction: ready-for-review, reviewer requests, JIRA tran
 
 ## Execution record
 
-(filled during publication)
+- 2026-11-30: pushed `CBRD-28017` to vk; remote head 9316071c5f5542cdf93fa517376aa26d1d28f99e (verified).
+- 2026-11-30: created draft PR https://github.com/CUBRID/cubrid/pull/8837 (base develop, assignee vimkim); published body matches `pr-body.md` (sha256 e58748c5…).
+- 2026-11-30: TC Branch Sync created `tc/pr-8837` (public TC PR CUBRID/cubrid-testcases#4575); `cubrid-pr-tc-base-check` PASS for both repositories.
+- 2026-11-30T10:13:53Z: posted `/run all` (https://github.com/CUBRID/cubrid/pull/8837#issuecomment-7275308097); picked up by gha-ci run 46398041134 attempt 1; cubrid-ci-watch request #145.
+- No TC changes required (unit tests only); TC PRs stay open until the final merge handoff.

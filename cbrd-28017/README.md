@@ -2,7 +2,7 @@
 
 OOS 페이지 탐색(`oos_find_best_page`)이 헤더 페이지 접근 실패와 인터럽트를 버리고 새 페이지 할당으로 넘어가는 문제.
 
-Related PR: (draft, to be created)
+Related PR: https://github.com/CUBRID/cubrid/pull/8837 (draft)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
