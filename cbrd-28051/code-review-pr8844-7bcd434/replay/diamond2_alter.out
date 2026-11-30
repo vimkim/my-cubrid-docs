@@ -1,0 +1,62 @@
+[0mdirenv: loading ~/gh/cb/CBRD-28051-pr-8844/.envrc
+Preset Mode: debug_gcc
+Install Dir: ~/.cub/install/CBRD-28051-pr-8844/debug_gcc
+DB Dir: ~/gh/cb/CBRD-28051-pr-8844/.cub-workenv/databases
+Build Dir: ~/gh/cb/CBRD-28051-pr-8844/build_preset_debug_gcc
+No symbol table is loaded.  Use the "file" command.
+Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]
+Warning: 'set logging on', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled on'.
+
+Warning: 'set logging off', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled off'.
+
+No source file named execute_schema.c.
+Dprintf 1 (execute_schema.c:15316,"SCAN class=%s\n",smclass->header.ch_name) pending.
+Download failed: No route to host.  Continuing without separate debug info for system-supplied DSO at 0x7ffff7fc5000.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libm.so.6.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libgcc_s.so.1.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libc.so.6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+[Detaching after fork from child process 3858920]
+SCAN class=dba.g_a
+SCAN class=dba.g_b
+SCAN class=dba.g_d
+
+In the command from line 1,
+
+ERROR: The record cannot be stored because its size (16244 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+
+=== <Result of SELECT Command in Line 2> ===
+
+There are no results.
+0 row selected. (0.022491 sec) Committed. (0.000128 sec) 
+
+=== <Result of SELECT Command in Line 3> ===
+
+              count(*)
+======================
+                     5
+
+1 row selected. (0.000893 sec) Committed. (0.000018 sec) 
+5 rows affected. (0.001303 sec) Committed. (0.021136 sec) 
+2 rows affected. (0.001052 sec) Committed. (0.029497 sec) 
+SCAN class=dba.g_a
+SCAN class=dba.g_b
+SCAN class=dba.g_d
+SCAN class=dba.g_c
+Execute OK. (0.035304 sec) Committed. (0.027946 sec) 
+
+=== <Result of SELECT Command in Line 7> ===
+
+  class_name          
+======================
+  'g_a'               
+  'g_b'               
+  'g_c'               
+  'g_d'               
+
+4 rows selected. (0.018477 sec) Committed. (0.000136 sec) 
+[Inferior 1 (process 3857503) exited normally]

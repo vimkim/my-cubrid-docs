@@ -22,3 +22,8 @@ rows with STORAGE FORCE_INLINE values unable to fit.
 | [code-review-pr8844-37dd43c/manifest.md](code-review-pr8844-37dd43c/manifest.md) | Pinned SHAs, budget, agents for attempt 2 | 2026-12-01 | 2026-12-01 | Review identity record |
 | [code-review-pr8844-37dd43c/reviewers/](code-review-pr8844-37dd43c/reviewers/) | R1 systems and R2 concurrency/recovery reports (attempt 2) | 2026-12-01 | 2026-12-01 | Reviewer evidence |
 | [code-review-pr8844-37dd43c/replay/](code-review-pr8844-37dd43c/replay/) | Attempt-2 replay SQL, gdb scripts and outputs, ctest excerpts | 2026-12-01 | 2026-12-01 | Execution evidence |
+| [code-review-pr8844-7bcd434/report.md](code-review-pr8844-7bcd434/report.md) | Code review attempt 3 of PR #8844 at head 7bcd434255 (develop merge): merge and -1426 renumbering correct, threshold differential clean; F-D1 (P3) still open | 2026-12-01 | 2026-12-01 | cubrid-pr-flow self-review gate, attempt 3 |
+| [code-review-pr8844-7bcd434/coverage.md](code-review-pr8844-7bcd434/coverage.md) | Coverage table for the attempt-3 merge delta | 2026-12-01 | 2026-12-01 | Review coverage record |
+| [code-review-pr8844-7bcd434/manifest.md](code-review-pr8844-7bcd434/manifest.md) | Pinned SHAs, budget, agents for attempt 3 | 2026-12-01 | 2026-12-01 | Review identity record |
+| [code-review-pr8844-7bcd434/reviewers/](code-review-pr8844-7bcd434/reviewers/) | Merge-interaction reviewer report (attempt 3) | 2026-12-01 | 2026-12-01 | Reviewer evidence |
+| [code-review-pr8844-7bcd434/replay/](code-review-pr8844-7bcd434/replay/) | Attempt-3 replays: threshold differential, F-D1 trace, ctest summary and reruns | 2026-12-01 | 2026-12-01 | Execution evidence |
