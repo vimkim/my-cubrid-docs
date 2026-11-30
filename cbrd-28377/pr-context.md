@@ -89,6 +89,6 @@ After the CI success was reported, the user approved it. `gh pr ready 8757` move
 | TC sync | `develop` merged into `tc/pr-8757` (public `64c38c25c`, private-ex `f8575a07b`), no force; `cubrid-pr-tc-base-check --pr 8757` PASS |
 | CI | `/run all` ([comment](https://github.com/CUBRID/cubrid/pull/8757#issuecomment-7269380361), 2026-11-30T05:07:48Z) |
 
-## Body revision r3 (proposed, not published)
+## Body revision r3 (published 2026-11-30)
 
-`cbrd-28377/pr-body-r3.md` changes only the error code -1424 → -1425 in r2. The live body equals `pr-body-r2.md` (SHA-256 `1c723df6130e2c85...`), checked 2026-11-30 before the proposal. Publishing needs approval.
+`cbrd-28377/pr-body-r3.md` changes only the error code -1424 → -1425 in r2. Approved 2026-11-30 ("게시하자.") and published with `gh pr edit 8757 --repo CUBRID/cubrid --body-file cbrd-28377/pr-body-r3.md`. Before the write the live body equalled `pr-body-r2.md` (SHA-256 `1c723df6130e2c85...`). After it the live body equals `pr-body-r3.md` (SHA-256 `a02150d69d4ee2e5...`). Title unchanged, still ready for review, head `12eba5ead4`.
