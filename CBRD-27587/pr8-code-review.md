@@ -14,7 +14,7 @@
 
 ## Verdict
 
-**`changes-required`.** The tool is careful and well tested. These held up under every check we ran:
+**`changes-required`.** Confirmed: P2 ×4, P3 ×8. The tool is careful and well tested. These held up under every check we ran:
 
 - Layout validation, bounds on target reads, record parser robustness, terminal restore, sanitization and signal handling.
 - 1,200 mutated-target runs, about 165,000 mutated or edited records, live runs against a real server, and ASan+UBSan.
@@ -27,7 +27,7 @@ Four new defects remain, each reproduced against the real code (P2). Three make 
 | [LIVE-1](#live-1-p2--the-window-where-a-stall-ends-names-an-unrelated-session-as-the-holder) | P2 | In the window where a stall ends, an unrelated session is named "the holding session" |
 | [LIVE-3](#live-3-p2--connecting-clients-transaction-slot-allocation-is-reported-as-an-engine-daemon) | P2 | Under a connection storm, TRAN_TABLE holds by client request workers are judged "engine daemon, not a session problem" |
 | [REC-2](#rec-2-p2--a-recording-with-two-waiters-of-one-transaction-cannot-be-replayed) | P2 | Two queued threads of one transaction (parallel query, 11.5+) make the recording fail to replay |
-| P3 ×9 | P3 | [Minor findings](#p3-findings-non-blocking) |
+| P3 ×8 | P3 | [Minor findings](#p3-findings-non-blocking) |
 
 **Follow-up review required: yes.**
 - After fixes, re-review THR-1, LIVE-1, LIVE-3 and REC-2 and the code around them.
@@ -163,9 +163,9 @@ Evidence level: 4 for the mechanism, 3 for occurrence on a real server (no paral
 | DSP-4 | `tests/t5_replay.sh` and `tests/t14_slot_reuse.sh` fail under `LANG=ko_KR.UTF-8`: they compare English messages without `--en`/`LANG=C`. mhoh3963 raised this at 06d9155; still unfixed. | Coordinator replay: `t5_replay.sh ko exit=1`, `t14_slot_reuse.sh ko exit=1` |
 | MSG-1 | `strncasecmp (lang, "ko", 2)` ([`ctv_msg.c:75`](https://github.com/CUBRID/cubrid-contrib/blob/1d808407ab759989e2dc155754b0266107aa7392/cub_ctv/src/ctv_msg.c#L75)) selects Korean for `kok_IN` (Konkani) and similar locales. | Coordinator replay: `LANG=kok_IN.UTF-8` → `기록 파일 /nonexistent 열기 실패` |
 | TXT-1 | Bidi controls (U+202A-202E, U+2066-2069) pass `printable_seq_len`, so a client-chosen program or host name can reorder what a DBA sees on a bidi-aware terminal. Hardening. | Coordinator replay: U+202E emitted in `--trans --plain` |
-| DSP-6 | `utf8_cols` counts many wide emoji (U+1F680-1F6FF, U+2705, U+2B50 …) and combining marks as 1 column. Client names containing them misalign the session panel and can add an uncounted row. | Reviewer level 4 (not replayed by the coordinator) |
 
 Further items reported by reviewers with level-4 evidence but no coordinator replay, all low impact:
+- **DSP-6:** `utf8_cols` counts many wide emoji (U+1F680-1F6FF, U+2705, U+2B50 …) and combining marks as 1 column. Client names containing them misalign the session panel and can add an uncounted row (spec 00 says emoji are 2 columns).
 - **TGT-3:** misaligned ELF header tables are UB on a crafted file (UBSan only; harmless on x86-64).
 - **REC-3:** `buf_cat` truncation keeps appending after the cut. mhoh3963 raised it earlier.
 - **REC-6:** line numbers drift after a line over 16 KB (foreign files only).
