@@ -5,6 +5,130 @@
 **Comparison:** `git diff 12fd5458b2aa95d60090e956c0f1249b7809070e 0d362998e88e9039fd36fde51ed9199cf1a6efb9` covers 19 files, +1225/−1210, patch sha256 `06868af7cd272159353853d6d2b2732a5a94a1779078033f7d46c116101e803a`. The head is a merge of develop `12fd5458b2` into the PR branch, so this diff contains only the PR's own 7 CBRD-28281 commits (`c2b4224abe` … `1b0fe8d0e3`).
 **Request:** a manual `cubrid-code-review` run for `cubrid-pr-flow`'s self-review gate. Note that `origin/develop` moved to `d8ba77aa36` during the review; the PR's base OID did not move.
 
+## Delta review: `0d362998e8` → `5ab9901540` (current result)
+
+**Pinned delta:** `git diff 0d362998e88e9039fd36fde51ed9199cf1a6efb9 5ab99015408e2c1f026b62f9f673bc6612686f35`. It covers 3 files, +203/−47, patch sha256 `31f2c050108a0ba85da949bd09e33ca3705b8a00388a9f12306b9c5874d4ee68`. The 5 commits are:
+
+| Commit | Change |
+|---|---|
+| `51c9de52fc` | The lap hands empty pages to the set (U-1) |
+| `e255bd9e46` | `oos_reclaim_check_emptied` resumes after the last pick (the Greptile O(B²) rescan) |
+| `05da3d1ad5` | Registers the update-notify tests with ctest (SYS-1) |
+| `f84fe5f936` | Corrects the deadlock-rule comment (CC-N1) and adds the HA invariant comment (R-1) |
+| `5ab9901540` | Asserts on the stats record in the growth-sweep test (SYS-2) |
+
+Reviewed 2026-11-30 (KST) by the coordinator. No reviewer agents ran for this delta; see the limits below.
+
+### Verdict (delta)
+
+- **Verdict:** `no-confirmed-findings` at head `5ab9901540`. There are no confirmed P0–P3 defects, and U-1 is **resolved**.
+- **Follow-up review required:** **no** for the reviewed snapshot. See "PR movement after the pin" below for the live head.
+- **Approval:** none submitted, because the authenticated account is the PR author.
+
+### U-1: resolved
+
+The new `oos_reclaim_lap` ([`oos_file.cpp:1833`](https://github.com/CUBRID/cubrid/blob/5ab99015408e2c1f026b62f9f673bc6612686f35/src/storage/oos_file.cpp#L1833)) works as follows:
+- It READ-fixes each page after the cursor. While the READ latch still proves a page empty, it adds the page to the emptied set.
+- When the set refuses a page because it is full (or on `bad_alloc`), the lap takes that page itself through `oos_try_reuse_page`, saves it as the cursor, and stops ([L1942-L1950](https://github.com/CUBRID/cubrid/blob/5ab99015408e2c1f026b62f9f673bc6612686f35/src/storage/oos_file.cpp#L1942-L1950)).
+- Later growths drain the set at O(log n) each. The next lap runs only after the set drains, and it resumes after the cursor.
+- So E empty pages cost about ⌈(E − L)/(L + 1)⌉ + 1 laps (L = 4,096), instead of one lap per growth.
+
+**Evidence (L4)**
+
+| Run | N pages | Laps | µs/insert | Source |
+|---|---|---|---|---|
+| Implementer, old lap | 12,000 | 7,904 | — | `probe-lapscaling-before.txt` |
+| Implementer, new lap | 12,000 | 2 | — | `probe-lapscaling-after2.txt` |
+| **Coordinator replay at `5ab9901540`** (load 40–67) | 12,000 | 2 | 411.0 | `delta-5ab9901540/probe-lapscaling-delta.txt` |
+| **Coordinator replay at `5ab9901540`** | 24,000 | 5 | 415.0 | same |
+
+- In the first snapshot's lap mode, the per-insert overhead grew with file size: +18% at 12k pages and +27% at 24k. After the fix the per-insert cost stays flat. With limit 1, laps = N/2, which matches the design formula.
+- Test evidence:
+  - The new tests `SetOverflowLapsOncePerSetRefill` and `RestartWithMoreEmptyPagesThanTheSetLapsOncePerSetRefill` assert the bound, with limit 4 and 22 pages.
+  - On the old lap they fail with **18 laps against a bound of 4** (implementer, `ctest-growth-newtests-on-old-lap.log`).
+  - On this head they pass: `test_oos_growth_sweep` 20/20 (coordinator replay).
+
+**Does the lap-count evidence suffice?** Yes, for this review. U-1 was a structural cost: a whole-file lap on every growth, so O(E·N) work after an overflow or a restart.
+- The fix bounds the number of laps, and the replay shows per-insert cost no longer rises with file size.
+- What remains per lap is the same O(N) skip loop and sector collection the base also runs. Spread over about 4,097 growths, that is about N/4,097 × 3 ns per insert: under 1 µs per insert at 1M pages. This uses the standalone model from the first snapshot, so it is an extrapolation.
+- A release-build base-vs-head measurement on a file of about 100k pages is still **optional evidence for adopting ADR-0011 (decision 8). It does not block the code review.**
+
+**Behaviour change: the first lap after a restart now walks until the set is full.** Before, it stopped at the first empty page. This is **acceptable**, for three reasons:
+- The worst single-growth latency does not change. A lap that finds no empty page already walked the whole file in the base and in the first snapshot.
+- The total work is not larger. The pages it hands over are later taken at O(log n) each, and they would otherwise cost a lap each.
+- The extra work is bounded by L empty-page READ fixes, plus the non-empty pages passed on the way.
+
+The cost does land in one growth, under that file's growth lock, so that file's other growers wait for it. Cold pages also mean disk reads during that wait. If this ever shows up in production latency, capping the number of pages handed over per lap would be a straightforward refinement.
+
+### Invariants rechecked
+
+All of these are at level 3 from source, plus level 4 from the tests rerun at `5ab9901540`.
+
+| Invariant | Holds? | Why |
+|---|---|---|
+| Latch-only ownership | Yes | The set holds only VPIDs. Every take still goes through `oos_try_reuse_page`, which takes a conditional WRITE fix and re-validates `PAGE_OOS`, the owner and `num_records == 0`. A page handed over and then refilled before the pick is SKIPPED and leaves the set. A page taken by an inserter in between leaves the set under that inserter's latch. |
+| Add under the READ latch | Yes | The add happens while the page is proved empty, so no insert can refill the page and drop its set entry before the add lands. Lock order is page latch → `bestspace_mutex`, the same as the delete path (`oos_delete_chain` adds under the WRITE latch). `bestspace_mutex` stays a leaf lock. |
+| Busy pages enter the set | Yes | A failed conditional READ fix that is not a GONE result adds the page. If the set is full, the add marks the file unknown instead. |
+| The set-loss mark survives | Yes | `oos_reclaim_add_emptied_locked` sets `unknown = true` on overflow or `bad_alloc`. The lap clears the mark only at its start. `unknown_restorer` only ever sets it. A completed lap does not clear a mark set during the walk. |
+| Pages examined before the lap | Yes | A page this growth found busy in the set before the lap is now taken by the lap itself (`examined.count (vpid) != 0`), so it is not skipped. |
+| ER_INTERRUPTED propagation | Yes | Both the READ pre-fix and `oos_try_reuse_page` return their error unchanged. `oos_grow` turns ER_INTERRUPTED into `nullptr`; other errors are absorbed. |
+| Cursor | Yes | It is saved only when the lap takes a page, under the mutex, and a later lap resumes after it. |
+
+### `oos_reclaim_check_emptied` cursor and wrap
+
+- The scan resumes at `upper_bound (last_pick)` and wraps to `begin ()` at most once per call.
+- No iterator is kept after the mutex is released. `upper_bound` works even when `last_pick` has since left the set.
+- An examined member is passed at most twice per call: once on the wrap, and once while picks move forward. So one call costs O(n log n) in the set size. The quadratic rescan is gone.
+- Before the first pick, the scan starts at `begin ()` within one mutex hold, so it sees every member.
+- The post-lap call starts with a fresh `last_pick`, so pages handed over or emptied during the lap are all visible to it.
+- **Only gap (documented in the code, not a finding):** a member added below the current pick *after* the wrap waits for the next growth. That is the same as a page emptied just after the check. The emptiness check was never atomic against concurrent deletes, so this does not break ADR-0009. At most one growth allocates where the next one would have reused that page.
+
+### First-snapshot items
+
+| ID | Status at `5ab9901540` |
+|---|---|
+| U-1 | **Resolved** (above) |
+| SYS-1 | **Fixed.** `test_oos_real_vacuum_update_notify` is registered with `FIXTURES_REQUIRED OOS_DB RUN_SERIAL` (`CMakeLists.txt:377`). The implementer's full ctest run passed 74/74, including this test. The coordinator's direct run passed 3/3. |
+| CC-N1 | **Fixed.** The `oos_grow` precondition comment now names the header page and the file-manager waits, and states the real rule. |
+| R-1 | **Fixed.** An invariant comment at `oos_reinit_empty_page` covers the HA, CDC and flashback overflow readers. It matches the recovery reviewer's analysis. |
+| SYS-2 | **Fixed.** The test asserts that the header page holds exactly one record of `sizeof (OOS_HDR_STATS)` that names this file. |
+| SYS-3 | Unchanged test-seam note. |
+| R-2 | Open and unverified: the 40 s filler deadline under heavy load. Not touched by the delta. |
+| SP-2, SP-3, CC-N2 | Unchanged. They pre-date this PR. |
+
+### Checks run on the delta (head `5ab9901540`, `debug_gcc`)
+
+- `just build`: exit 0, 0 warnings.
+- `cubrid-static-check 0d362998e8 5ab9901540`: no new cppcheck, clang-tidy or clone findings. CCN rose by +2 (`oos_reclaim_lap`) and +4 (`oos_reclaim_check_emptied`); neither crosses the flag threshold.
+- Private runtime, binaries run directly (exit 0):
+
+  | Binary or filter | Result |
+  |---|---|
+  | `test_oos_growth_sweep` | 20/20 |
+  | `test_oos_reclaim` | 8/8 |
+  | `test_oos_bestspace` | 24/24 |
+  | `test_oos_vacuum_server` | 17/17 |
+  | `test_oos_real_vacuum_server --gtest_filter=OosRealVacuumUpdateNotify.*` | 3/3 |
+  | `Probe.LapScaling` at N = 12,000 and 24,000 | see the evidence table above |
+
+- Cited, not rerun: the implementer's full OOS ctest run at `5ab9901540` (74/74, under load 85–147), and the new tests failing against the old lap.
+
+**Limits**
+- There was no independent second reviewer for the delta, and no stress run.
+- Release-build performance was not measured.
+- Lap-versus-inserter interleavings are covered by source analysis and unit tests only.
+
+### PR movement after the pin
+
+After the pin, the PR head moved to `8f698e77464c9ccffeb09dafbb9ddeda1b503e1d`, a merge of develop `6576b556d5` into `5ab9901540`. The PR base is now `6576b556d5`.
+- Against the new base, the PR's own diff differs from the reviewed one only in `unit_tests/oos/test_oos_real_vacuum_server.cpp`. The merge resolved a conflict in favour of develop's `flush_log_through_last_record` from CBRD-28436 (#8801). That replaces the PR's earlier change to use `logpb_force_flush_pages` for the same flush.
+- I inspected this at source level (L2). No engine source differs.
+- CI should run at the live head. A formal re-pin of `8f698e7746` is the lead's decision.
+
+## First snapshot (head `0d362998e8`)
+
+The sections below record the original review of head `0d362998e8`. They are kept unchanged as that snapshot's result. The delta review above supersedes its verdict.
+
 ## Verdict
 
 - **Verdict:** `incomplete`. No defect was confirmed. One material performance risk remains unresolved: U-1 (SP-1).
