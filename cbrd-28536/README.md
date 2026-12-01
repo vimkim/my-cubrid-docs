@@ -5,6 +5,10 @@
 - POC branch (local, not pushed): `CBRD-28536-bigone-poc`, on `origin/develop` `95d0fdc4cc`
   - `e7d1196a51` CBRD-28537 POC (`oid_is_oos_excluded_class`, early-fit toggle), rebased
   - `de82f48f33` Phase 0 detector `heap_poc_report_bigone`
+  - `5bcb9fea8f` Phase 1 toggle `CUBRID_POC_SYSCLASS_OOS=1`: only the root class stays out of OOS on the
+    workspace/copy-area path, and the REC_BIGONE rejection uses the same predicate
+  - `044f2db45e` Phase 1 fix: `heap_prepare_oos_record` no longer copies MVCC flags onto a row of an
+    MVCC-disabled class
 
 ## Phase 0 result (2026-12-01): REC_BIGONE writes outside the root class
 
@@ -83,7 +87,52 @@ that does (42 vs 39), while the `_db_stored_procedure_code` scan without `scode`
 56. Not yet explained; compare again after Phase 2. The procedure call count includes the PL server's
 own catalog reads, which the session statistics may only partly include.
 
+## Phase 1 result (2026-12-01): workspace-path system classes in OOS
+
+Toggle `CUBRID_POC_SYSCLASS_OOS=1`. Phase 0 detector (debug_gcc), same scenarios, CS and SA, 16 and 4 KiB:
+REC_BIGONE remains only on the catcls path (`_db_query_spec` view create/alter, `_db_partition`, and
+`_db_class` at 4 KiB). `_db_trigger`, `_db_stored_procedure_code` and `_db_histogram` no longer write it.
+No errors.
+
+Defect found and fixed in the POC: on a 4 KiB page, `CREATE SERIAL ... COMMENT '<1024 B>'` asserted in
+`or_mvcc_set_header` (`object_representation_sr.c:4394`) under `heap_prepare_oos_record`. The `_db_serial`
+row exceeds the 988 B target, so the copy-area preparation ran for an MVCC-disabled class for the first time.
+`heap_attrinfo_prepare_record` lays out that row with the non-MVCC header, but the header copied from the
+received row carried MVCC flags and needed room the row did not have. User classes are never MVCC-disabled,
+so this was unreachable before. The row-level attrinfo path (`serial_update_serial_object`) was not affected.
+
+Storage after the writes (heap pages + OOS pages; overflowed heap records):
+
+| Class | 16 KiB before | 16 KiB Phase 1 | 4 KiB before | 4 KiB Phase 1 |
+|---|---|---|---|---|
+| `_db_trigger` (10 rows) | 21, 10 overflowed | 1 + 21, 0 | 51, 10 | 1 + 61, 0 |
+| `_db_stored_procedure_code` (10 rows) | 41, 10 overflowed | 1 + 51, 0 | 163, 10 | 1 + 171, 0 |
+
+Page fetches (release_gcc). "fit" adds `CUBRID_POC_OOS_EARLY_FIT=1`, the CBRD-28550 fix:
+
+| Statement | 16 KiB before / Phase 1 / +fit | 4 KiB before / Phase 1 / +fit |
+|---|---|---|
+| call 10 procedures, warm | 410 / 510 / 420 | 676 / 830 / 620 |
+| fire 10 triggers, warm | 180 / 170 / 170 | 180 / 170 / 170 |
+| `SUM(LENGTH(scode))`, warm | 56 / 45 / 45 | 182 / 108 / 108 |
+| `COUNT(name)` over `_db_trigger`, warm | 35 / 5 / 5 | 69 / 8 / 8 |
+| `SUM(LENGTH(action_definition))`, warm | 35 / 45 / 45 | 69 / 88 / 88 |
+| WAL per procedure create (KB) | 66 / 68 / 68 | 73 / 76 / 76 |
+| WAL per trigger create (KB) | 31 / 31 / 31 | 35 / 37 / 37 |
+
+- Without the CBRD-28550 fix, a procedure call costs 23–24 % more fetches (the PL server fetches the code row
+  into a copy area and the OOS expansion reads the chain twice). With it, +2 % at 16 KiB and -8 % at 4 KiB.
+- Scans that skip the large value drop to a few pages; scans that read it cost 10–20 fetches more for
+  triggers (head and chunk pages), less for procedure source.
+- Cold I/O of a procedure call rose (16 KiB: 3 to 33 reads), but this follows the statement order: the
+  preceding full scan of `scode` loaded every overflow page in the baseline, while with OOS it loads only the
+  `scode` chunks and the call then loads `ocode`. The sum of both statements is 48 vs 58 reads at 16 KiB
+  and 175 vs 182 at 4 KiB.
+- WAL of a create is unchanged within 3 KB; repeated-update WAL was measured for `_db_histogram` in
+  CBRD-28537 (37-58 % less).
+
 ## Next
 
-- Phase 1: narrow `oid_is_oos_excluded_class` to the root class for the workspace path, and use it in the
-  bigone rejection in `heap_attrinfo_transform_to_disk_internal`.
+- Phase 2: catcls rows (`_db_query_spec`, `_db_partition`, `_db_class`) through the OOS preparation.
+- Phase 3: vacuum REC_BIGONE branches unreachable, removal scope, and the HA serial replication path
+  (`replication.c:600`) with an OOS `_db_serial` row.
