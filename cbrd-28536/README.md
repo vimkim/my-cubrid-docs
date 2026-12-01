@@ -42,8 +42,48 @@ Test-data caveat: a first run used single-character fillers (`'vvvv...'`). Strin
 them to a few hundred bytes and no view, trigger, or SP row reached REC_BIGONE. The script now uses
 random alphanumeric text. Measurements of string-heavy catalog rows must use incompressible data.
 
+## Phase 0 baseline (2026-12-01, release_gcc, before any change)
+
+Script: [`phase0/catbench.sh`](phase0/catbench.sh) (`N=10` objects per kind, 3 partitioned tables). It
+measures the catalog rows that Phase 0 found as REC_BIGONE, except `_db_histogram`, which
+`../cbrd-28537/` measured. All values are random alphanumeric text. One pass; page fetch counts are
+deterministic, timings are not recorded (host load). "Cold" means the first statements after a server
+restart; later cold statements may hit pages that earlier ones loaded.
+
+| Metric | 16 KiB | 4 KiB |
+|---|---|---|
+| WAL per 20 KB view create / 21 KB ALTER VIEW (KB) | 86 / 145 | 90 / 147 |
+| WAL per 20 KB trigger create (KB) | 31 | 35 |
+| WAL per 2000-value partitioned table create (KB) | 186 | 212 |
+| WAL per 30 KB PL/CSQL procedure create (KB) | 66 | 73 |
+| WAL of 250-column create / ADD COLUMN (KB) | 2,334 / 1,763 | 2,553 / 1,822 |
+| `_db_query_spec` heap: recs, overflowed, pages | 54, 10, 25 | 54, 10, 73 |
+| `_db_trigger` heap | 10, 10, 21 | 10, 10, 51 |
+| `_db_partition` heap | 9, 3, 13 | 9, 3, 43 |
+| `_db_stored_procedure_code` heap | 10, 10, 41 | 10, 10, 163 |
+| `_db_class` heap | 104, 0, 5 | 104, 1, 15 |
+
+Page fetches of one fresh session (warm buffer; cold in parentheses as fetches / I/O reads):
+
+| Statement | 16 KiB | 4 KiB |
+|---|---|---|
+| `SUM(LENGTH(spec))` over `_db_query_spec` | 39 (80 / 32) | 92 (133 / 83) |
+| `COUNT(class_of)` over `_db_query_spec` (value not read) | 42 | 97 |
+| `SUM(LENGTH(action_definition))` over `_db_trigger` | 35 (73 / 3) | 69 (115 / 3) |
+| fire 10 triggers (client loads trigger objects) | 180 (240 / 31) | 180 (250 / 41) |
+| `COUNT(pname)` over `_db_partition` | 21 (49 / 17) | 54 (82 / 50) |
+| query 3 partitioned tables | 27 (150 / 14) | 36 (276 / 23) |
+| `SUM(LENGTH(scode))` over `_db_stored_procedure_code` | 56 (86 / 45) | 182 (212 / 171) |
+| `COUNT(name)` over `_db_stored_procedure_code` | 5 | 5 |
+| call 10 procedures | 410 (415 / 3) | 676 (681 / 4) |
+| `COUNT(class_name)` over `_db_class` | 9 (54 / 7) | 27 (74 / 20) |
+
+Open observation: the scan of `_db_query_spec` that does not read `spec` fetches as many pages as the one
+that does (42 vs 39), while the `_db_stored_procedure_code` scan without `scode` fetches 5 pages against
+56. Not yet explained; compare again after Phase 2. The procedure call count includes the PL server's
+own catalog reads, which the session statistics may only partly include.
+
 ## Next
 
-- Phase 0 baseline performance with the CBRD-28537 bench scripts (release build).
 - Phase 1: narrow `oid_is_oos_excluded_class` to the root class for the workspace path, and use it in the
   bigone rejection in `heap_attrinfo_transform_to_disk_internal`.
