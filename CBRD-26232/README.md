@@ -7,5 +7,6 @@ Temporary-page OS writeback, [PR 8547](https://github.com/CUBRID/cubrid/pull/854
 | [code-review.md](code-review.md) | Confirmed request-flag race, inherited configuration result, verification and risks | 2026-11-17 | 2026-11-17 | Review PR 8547 at head 02bebe817909 |
 | [coverage.md](coverage.md) | Changed-path ownership, independent shutdown challenge and gaps | 2026-11-17 | 2026-11-17 | Make review limits auditable |
 | [handoff.md](handoff.md) | Checks required after correction and before merge | 2026-11-17 | 2026-11-17 | Preserve unfinished verification |
+| [tc-4921-review.md](tc-4921-review.md) | Review of private TC PR 4921 (paramdump answers and `shell_perf` `cbrd_26232`): develop conflict in five `cbrd_26111` answers, detection rate, proposed GitHub review | 2026-12-02 | 2026-12-02 | Review TC PR 4921 at head e0a0155463f1 |
 
 The report links [request-race.py](request-race.py), the supporting production-source reproducer for F1.
