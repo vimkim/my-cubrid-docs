@@ -10,7 +10,7 @@
 - 그 행에 `ALTER TABLE t CHANGE v v BIGINT` 를 하면 OOS를 쓰는 HOME 행이 되고 INSID 플래그가 남습니다(flags 0x9, INSID=3).
 - REORGANIZE, vacuum 대기, `kill -9` 뒤 INSID=8이 되고 checkdb exit 254입니다(`insert_id=8, ... oldest_mvcc_id=11`).
 
-develop은 재분배가 모든 행을 `heap_prepare_oos_record` 로 다시 만듭니다. 이 함수가 원래 MVCC 머리를 그대로 복사하므로, CHANGE 없이도 compactdb가 만든 `REC_BIGONE` 행이 줄어들며 같은 INSID 플래그를 남깁니다. 같은 경우 DELID 플래그도 남아 redo assert(`heap_rv_mvcc_redo_insert`)로 재시작이 실패합니다. 이 DELID 쪽 문제는 전제 경로가 같아서 CBRD-27924 댓글로 정리했습니다.
+develop은 재분배가 모든 행을 `heap_prepare_oos_record` 로 다시 만듭니다. 이 함수가 원래 MVCC 머리를 그대로 복사하므로, CHANGE 없이도 compactdb가 만든 `REC_BIGONE` 행이 줄어들며 같은 INSID 플래그를 남깁니다. 같은 경우 DELID 플래그도 남아 redo assert(`heap_rv_mvcc_redo_insert`)로 재시작이 실패합니다. 이 DELID 쪽 문제는 전제 경로가 같아서 [CBRD-27924 댓글](https://jira.cubrid.org/browse/CBRD-27924?focusedCommentId=4780102&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-4780102)로 정리했습니다.
 
 develop의 전제 조건은 CBRD-27924 수정(PR #8845)으로 SA compactdb가 사용자 `REC_BIGONE` 을 쓰지 않게 되면 사라집니다. 그래서 develop을 Affects Version에 넣을지는 그 수정과 함께 판단하면 될 것 같습니다.
 
