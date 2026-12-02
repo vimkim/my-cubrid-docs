@@ -12,5 +12,6 @@ Related PRs: [CUBRID/cubrid#8889](https://github.com/CUBRID/cubrid/pull/8889) (d
 | [pr-context.md](pr-context.md) | PR draft metadata, proposed operations, publication record, static-check result | 2026-12-01 | 2026-12-02 | Resume and publish the PR draft |
 | [pr-8889-review.md](pr-8889-review.md) | Self-review of PR #8889 at head `475cec71b2`: verdict, safety facts, minor findings, checks run | 2026-12-02 | 2026-12-02 | Record the cubrid-pr-flow self-review gate result |
 | [pr-8889-review-coverage.md](pr-8889-review-coverage.md) | Per-path and per-invariant coverage of the PR #8889 review | 2026-12-02 | 2026-12-02 | Show what the self-review checked |
+| [pr-8889-delta-review.md](pr-8889-delta-review.md) | Delta review of PR #8889 from `475cec71b2` to `d8ddca3888` (fetch-area sizing helper, two tests): verdict, safety facts, minor items | 2026-12-02 | 2026-12-02 | Verify the Option-A minor cleanup round |
 
 Supporting scripts for `measurement.md` are in [bench/](bench/).
