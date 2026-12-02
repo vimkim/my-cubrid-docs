@@ -51,6 +51,25 @@ All three failures are still `unlikely` to be caused by this PR, because the PR 
 
 Evidence: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8895/59128a630c51e095cbcdfc2c92d6227592c34fde/observations/20261202T163048.042948986Z-3649395-0/result.json`. The job log excerpt is from `gh run view 46882227666 --job 143466302033 --log`, line 1174.
 
+## Update: CBRD-28578 filed and root cause reproduced (2026-12-03 03:30 KST)
+
+- **Issue:** [CBRD-28578](https://jira.cubrid.org/browse/CBRD-28578) (Sub-task of CBRD-26978, Affects guava, relates to CBRD-27151 and CBRD-28378). Draft: `my-cubrid-jira/issues/CBRD-28578-oos-insert-new-page-assert.md`.
+- **Root cause (confirmed with forced SQL timing: 3 of 3 crashes, 1 clean control, plus the unchanged CI case pair with a restart):** a stale OOS bestspace hint for a dropped OOS file.
+  1. `oos_remove_file` clears the file's OOS bestspace hints at DROP *statement* time (`oos_file.cpp:1285`).
+  2. Vacuum learns about the drop only in the commit postpone (`vacuum.c:6866`). Until then it can still reclaim chains of that file: `oos_delete_chain` → `oos_stats_update` → `oos_stats_add_bestspace` (`oos_file.cpp:3707` → `1103`) re-adds a hint. The heap side drops its bestspace after the vacuum notification (`vacuum.c:6881`). The OOS side has no matching step, and OOS file create (`oos_file.cpp:1234`) does not purge hints.
+  3. After `file_destroy` (since CBRD-27151, a bulk destroy that leaves typed disk images), a new OOS file reuses the VFID. `oos_find_best_page` fixes the hinted page with `OLD_PAGE_MAYBE_DEALLOCATED` (`oos_file.cpp:686`). That loads the old typed image into the buffer before the ownership check (`:728`) evicts the hint.
+  4. `file_alloc` then hands out the same page, and `pgbuf_fix (NEW_PAGE)` hits that BCB and asserts. The local stack matches CI frames #8–#20.
+- **Refuted or not needed:** H1 (the bulk discard misses a BCB) is not needed and is unlikely for one-sector files. H2 (OOS dealloc keeps the old image) is refuted: `pgbuf_dealloc_page (CLEAR_CONTENTS)` always runs (`file_manager.c:6700-6710`).
+- **Trigger in CI (inferred):** the preceding case `cbrd_26659_oos_dml_forms` (an MVCC UPDATE of OOS values, then DROP) left the stale hint. The window is DROP statement → commit, which explains the intermittency and the 78 local runs on fresh DBs without a reproduction.
+- **Release build:** looks harmless by code (body cleared, `RVPGBUF_INIT_NEW_PAGE` logged). Not tested.
+- **Fix options (for ANALYSIS, not decided):**
+  - (1) Purge OOS hints after the vacuum notification, as the heap side does.
+  - (2) Purge hints for a VFID on OOS file create.
+  - (3) Check ownership before fixing a hinted page.
+  - (4) Audit other long-lived VPID hints read with `OLD_PAGE_MAYBE_DEALLOCATED` after CBRD-27151.
+- **Evidence:** `/home/vimkim/cubrid-repro/CBRD-28578-discard-analysis/` (`summary.md`, `analysis.md`, `experiment-repro.md`, `exp/`).
+- **PR #8895 relation:** none. This is a develop defect (OOS hint lifecycle combined with CBRD-27151).
+
 ## Update: local reproduction and CI stack (2026-12-03 02:48 KST)
 
 **Not reproduced locally. The CI stack was found in the CTP `.err` file.** No CBRD issue was filed, no rule was approved, and no rerun was started. Those actions wait for the user's decision.
