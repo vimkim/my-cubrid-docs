@@ -14,4 +14,6 @@
 
 ## Results
 
-(filled during publication)
+- 2026-12-03: pushed `CBRD-28567` to `vimkim/cubrid` at `5928035e3591156c4c0b6d05fd054714386086ae`
+- Created draft PR https://github.com/CUBRID/cubrid/pull/8899 (assignee vimkim); body matches `pr-body.md` (sha256 `fa12d253...`)
+- `/run all`: https://github.com/CUBRID/cubrid/pull/8899#issuecomment-7359547126, gha-ci run 46976359554 attempt 1; cubrid-ci-watch request 188
