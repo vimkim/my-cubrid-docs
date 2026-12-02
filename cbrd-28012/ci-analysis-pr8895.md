@@ -1,0 +1,128 @@
+# CI analysis (warning report): CUBRID/cubrid#8895 at 59128a630c
+
+> **Warning: this snapshot does not support a regression or root-cause conclusion.**
+> `cubrid-ci verify` rejected the `test_sql` suite (the shard 01 JUnit count does not match its `summary_info`). The observation is `incomplete`, and `report_mode.py` permits only a `warning` report. The exact merge-base baseline is `unavailable` because the develop run for the merge base was still running.
+
+## Result
+
+| Item | Value |
+| --- | --- |
+| PR | [CUBRID/cubrid#8895](https://github.com/CUBRID/cubrid/pull/8895) `[CBRD-28012] Pass the bestspace argument in the OOS vacuum unit tests` (draft, author vimkim) |
+| Pinned head | `59128a630c51e095cbcdfc2c92d6227592c34fde` |
+| Target / merge base | `develop` tip `fc874e82ad819596628c9503d260dfd7b7b0756a` = merge base (`[CBRD-28270] Place and rebalance connections by active connections (#8740)`) |
+| PR diff against merge base | 1 commit, 2 files, both in `unit_tests/oos/` (`test_oos_real_vacuum_server.cpp`, `test_oos_vacuum_server.cpp`): 4 calls of `heap_alloc_new_pages` get a sixth argument `NULL` |
+| Run / attempt | [46882227666](https://github.com/CUBRID/cubrid/actions/runs/46882227666) attempt 1 (all four suites) |
+| Report mode | `warning` (`regression_conclusions_allowed: false`, `comparison_scope: none`) |
+| Request | cubrid-ci-watch request 174 |
+
+Analyzed scope: `test_medium`, `test_sql`, `test_shell`, and `test_sql_by_cci` (the head reported a `gha-ci: test_sql_by_cci` status, so the analysis added it).
+
+Next action: get validated `test_sql` evidence (see [Actions](#actions)). Do not count this run as evidence that the PR causes a failure. Do not count it as evidence that the PR is safe.
+
+## Suite states
+
+| Suite | CI status (head) | Collection state | Verified summary | Counts (validated only) |
+| --- | --- | --- | --- | --- |
+| `test_medium` | SUCCESS | completed | `validated` | 975 tests, 975 passed, 0 failures |
+| `test_sql` | FAILURE | `collection_failed` (integrity) | `absent` | none (raw only, see below) |
+| `test_shell` | FAILURE | completed | `validated` | 3767 tests, 3735 passed, 2 failures, 0 errors, 30 skipped |
+| `test_sql_by_cci` | SUCCESS | completed | `validated` | 18009 tests, 18009 passed, 0 failures |
+
+Other checks on the head: `github-actions: Check TC PRs` is FAILURE. This analysis does not cover that check. Builds (debug, release), code-style, cppcheck, license, pr-style, and memory-monitor-check are SUCCESS.
+
+## Evidence scope and limitations
+
+- Collector: `cubrid-ci 0.2.0 (fd05d75dc8ab, release)`. `cubrid-ci verify` is available.
+- Collection: `collect` exit 4 (trust/integrity), `verify` exit 3. Observation `20261202T154735.918703620Z-2376763-0`, finished `2026-12-02T15:47:43Z`, outcome `incomplete`.
+- Evidence directory: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8895/59128a630c51e095cbcdfc2c92d6227592c34fde/`.
+- Acquisition ledger: every requested shard is `retained` (medium 1, shell 50, sql 10, sql_by_cci 10). Binary budget: 0 of 536870912 bytes consumed.
+- Engine identity: every validated shard records `build.sha = 59128a630c…`.
+- Testcase revisions: SQL/medium/CCI `a86a99543dc7229ca87a15f5df9ffbdf9b19cd22` (branch `tc/pr-8895`); shell `269979a2b8aa511d3949c62e4abc0098fdd8bba3`. Both shell testcase objects exist in the local `cubrid-testcases-private-ex` repository.
+- Structured diagnostic (`test_sql`, kind `integrity`, `identity_or_integrity`): "shard 01 JUnit omits 19 testcases that summary_info reports (summary_info 3562/0/0, JUnit 3543/0/0 passed/failed/skipped)". The 19 omitted cases are all under `sql/_05_plcsql/_01_testspec/_05_bug_fix/` (cbrd-27500, 27556, 27584, 27633, 27634, 27742, 27927). The diagnostic reports 0 failures on both sides for shard 01.
+
+## Validated failures (`test_shell`)
+
+These two failures come from a validated suite summary. Because the whole observation is incomplete, the PR-relation column records the evidence, not a final attribution.
+
+| # | Testcase | Shard | Observed signature | Baseline | `cubrid-tcr` | Chronicle history |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh` | 41 | Every case: `no CASE line in the gdb output … Function "qo_plan_cmp" not defined. Breakpoint 1 (qo_plan_cmp) pending.` | uncomparable (baseline unavailable) | `no_match` (no rule) | `SEEN_BEFORE`: 50 FAIL, 0 PASS, first 2026-12-02T05:05Z, on many different PRs and engines |
+| 2 | `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh` | 15 | Cases 1–9 OK. Case 10 NOK: `S2: in none of 5 rounds did the busy sessions attach uneven: (10 10 10 10) (10 10 10 10) (10 10 10 10) (10 10 9 10) (10 9 10 11)` | uncomparable (baseline unavailable) | `no_match` (no rule) | `UNKNOWN_HISTORY`: 4 earlier PASS (PR 8740), this run is the first FAIL |
+
+Head counts: 2 failures, 0 errors. Shared with base: 0. Additional on head: 0. Uncomparable: 2. Base-only: not assessed.
+
+### Failure 1: cbrd_27139 (gdb cannot resolve `qo_plan_cmp`)
+
+- **Observed:** The testcase was added in tc commit `3850df5d3` (2026-12-02 13:10 KST, `[CBRD-27139] Add shell testcase for the cost tie of qo_plan_cmp (#5205)`). The testcase sets a gdb breakpoint on `qo_plan_cmp ()` in csql and calls it. In this run, gdb reports that the function is not defined, so no case prints a CASE line. Chronicle has 50 failures of this testcase in about 11 hours across PRs 8803, 8874, 8774, 8792, 8882, 8878, 8824, … 8549, and 8895, each with a different engine SHA. It has no pass.
+- **Observed:** The PR changes only `unit_tests/oos/` sources. Unit tests are built only with `UNIT_TESTS`/`UNIT_TEST_*` options (`CMakeLists.txt` at `fc874e82`), and they are separate test executables.
+- **Inference:** The failure depends on the testcase and the CI build/runtime (symbol resolution in the CI binary), not on this PR. PR relation: `unlikely`. Confidence: high.
+- **Unknown:** Why gdb cannot resolve the symbol in the CI image (inlined or static symbol, stripped library, or a different load path). Matching NOK text on other runs was not byte-compared in retained Chronicle evidence.
+- **Falsifier:** A gha-ci run of the same testcase revision that passes on another PR after 2026-12-02, or a failure of this testcase with a different signature only on this PR.
+- **Next action:** Report the testcase defect to its owner (CBRD-27139 testcase PR #5205). The registry now has signature `cbrd27139-gdb-qo-plan-cmp-undefined`. A known-issue rule is proposed below. It is not approved.
+
+### Failure 2: cbrd_28270 (S2 precondition not reached)
+
+- **Observed:** The testcase was added in tc commit `0c6a7c045` (2026-12-02 21:11 KST, `[CBRD-28270] Add a shell TC for placing and rebalancing connections by activity (#5150)`). The engine feature merged into develop as `fc874e82` (#8740), which is the merge base of this PR. In S2 the testcase needs a round in which the 40 busy sessions attach unevenly to the 4 workers. In 5 rounds the spreads stayed within 1, so S2 wrote a NOK. All S1 checks passed.
+- **Observed:** Chronicle has 4 earlier passes on PR 8740 and no other failure.
+- **Inference:** The S2 precondition is probabilistic, so a run can fail without an engine defect. The PR does not change connection placement code. PR relation: `unlikely`. Confidence: medium. Flakiness is suspected, not verified (1 failure, 4 passes, all from at most 2 days).
+- **Unknown:** The develop result for this testcase at `fc874e82` (run 46915165735 was still running).
+- **Falsifier:** Repeated S2 NOK on develop or on other PRs with the same precondition message, or a failure in S1 or in the rebalance checks after S2.
+- **Next action:** Watch the develop run 46915165735 and other PR runs. If S2 fails again, report the testcase precondition to the CBRD-28270 owner (related: CBRD-28323).
+
+## Unvalidated raw evidence (`test_sql`)
+
+This section uses raw retained files that `verify` did not validate. It supports no verdict.
+
+- `test_sql/raw/collect/verdict` = `fail`. `test_sql/raw/collect/failed.list` names one case: shard 09, `sql/_36_guava/cbrd_26659/cases/cbrd_26659_oos_fk_actions.sql`.
+- The shard 09 JUnit records `error` with `core file found`. The first `insert into t_fk_parent …` (bit varying OOS key values) returns `Error:-21019` instead of `2`. The next insert into `t_fk_child` returns `Error:-922` (`ER_FK_INVALID`). All later selects return no rows. No core stack is retained.
+- Chronicle: 149 earlier passes, including 40 runs on 2026-12-02 with older develop engines. This run is the first failure. `cubrid-tcr --json check --job "shard sql 09"` → `no_match`.
+- The engine under test is `fc874e82` + a unit-test-only commit. This analysis did not check whether the engines of the 40 passing runs on 2026-12-02 contain `fc874e82` (#8740, connection placement, merged 2026-12-02T12:12Z).
+- **Candidate (not a conclusion):** a server crash in the OOS FK path on the current develop tip, or an intermittent crash. PR relation: `unlikely` (the PR changes no code linked into the server or csql). Confidence: low until the suite is validated and a core stack is available.
+- Duplicate check (`cubrid-jira-dup candidate-find`): no matching crash issue. Nearest candidates: CBRD-27801 (OOS + composite PK update, HA applylogdb assertion), CBRD-28560 (HA OOS values), CBRD-28531 (FK restrict error text). None describes a crash on insert into an FK parent with OOS keys.
+
+## Baseline comparison
+
+- `collect-base` exit 3; `verify` → `baseline: unavailable`.
+- Pinned identities: head `59128a630c…`, target `develop` tip `fc874e82ad…`, merge base `fc874e82ad…` (resolved with `git merge-base --all`, observed `2026-12-02T15:48:02Z`).
+- Discovery: `exact_commit_links` (all paginated exact-commit statuses and check runs; no repository-wide scan). Selected run 46915165735. All four suites were `running` at observation. A read-only status check after collection showed `test_medium` SUCCESS and the other three still pending. That status is context only, not a baseline.
+- Comparison: not done. Every head failure is `uncomparable`.
+
+## Testcase history (Chronicle)
+
+- `cubrid-tcc 0.3.0`. Run 46882227666 was synced once for `test_shell` and once for `test_sql` (`--revisit-limit 0`).
+- Query: `cubrid-tcc history <case> --suite <suite> --json`.
+- Selected occurrences: cbrd_27139 id 206189 (shard 41), cbrd_28270 id 206163 (shard 15), cbrd_26659_oos_fk_actions id 206207 (shard 09). Each records engine `59128a630c…` and the testcase SHA listed above.
+- Gap: `cubrid-tcr` reports `sync_hint` `--missing --since 2026-11-19T06:08:07Z --until 2026-11-25T01:56:09Z` for shell and sql. That window was not synced. It does not affect the two new testcases (added 2026-12-02). It can hide older results for `cbrd_26659_oos_fk_actions.sql`.
+- `test_sql_by_cci` history: not needed (no failures).
+
+## Registry writes (`cubrid-tcr 0.2.1`)
+
+- `signature add shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh --suite test_shell --id cbrd27139-gdb-qo-plan-cmp-undefined --text 'Function "qo_plan_cmp" not defined'`, then `check --ci-attempt … --record` recorded it for this run.
+- `note` on cbrd_27139 (test_shell): systematic failure since the testcase was added; independent of the engine.
+- `note` on cbrd_28270 (test_shell): S2 precondition NOK; flakiness suspected.
+- `note` on `cbrd_26659_oos_fk_actions.sql` (test_sql): first failure, core found, unvalidated suite.
+
+Proposed rule (dry run only; needs your approval and preferably a JIRA issue):
+
+```text
+cubrid-tcr rule add --id cbrd27139-gdb-symbol-ci \
+  --signature cbrd27139-gdb-qo-plan-cmp-undefined --expires 2026-12-17 \
+  --not-covered "Any cbrd_27139 NOK whose gdb output reaches the breakpoint (a CASE line exists) or reports a wrong verdict, and any server/csql crash."
+```
+
+## Actions
+
+1. Get validated `test_sql` evidence. The integrity mismatch is in shard 01 (19 PL/CSQL cases missing from JUnit), not in the failing shard 09. Check whether the same mismatch occurs on other runs, and report it to the `cubrid-ci` owner if it is a collector parsing gap.
+2. When develop run 46915165735 finishes, collect the baseline again and compare `cbrd_26659_oos_fk_actions.sql`, cbrd_27139, and cbrd_28270.
+3. A `/run rerun 46882227666` can test whether the OOS FK crash repeats on the same head. It does not fix cbrd_27139, which fails on every run. Do not rerun automatically.
+4. If the OOS FK crash repeats (on this head or on develop), get the core stack and open a CBRD issue.
+5. Approve or reject the proposed cbrd_27139 rule, and tell the testcase owner of CBRD-27139.
+6. Separately: `github-actions: Check TC PRs` is red on this head.
+
+## Evidence files
+
+- Head observation: `…/pr-8895/59128a630c…/observations/20261202T154735.918703620Z-2376763-0/result.json`
+- Head suite summaries: `…/providers/github-actions/runs/46882227666/attempts/1/{test_medium,test_shell,test_sql_by_cci}/summary.json`
+- Shell failure files: `…/test_shell/failures/{shell_06_issues_26_2h_cbrd_27139_cases_cbrd_27139_sh-a09e056b7e,shell_40_guava_cbrd_28270_cases_cbrd_28270_sh-48a72d8e6e}/{message.txt,diff.txt}`
+- Raw SQL: `…/test_sql/raw/collect/{verdict,failed.list}`, `…/test_sql/raw/shards/09/linux_sql_64bit_optdebug.xml`, `…/test_sql/raw/shards/01/summary_info`
+- Baseline observation: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/fc874e82ad819596628c9503d260dfd7b7b0756a/observations/20261202T154918.715402614Z-2391996-0` (run 46915165735, all suites running)
