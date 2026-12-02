@@ -14,7 +14,7 @@ One problem blocks merge. GitHub reports the PR as `CONFLICTING`, and `git merge
 ## Verdict and follow-up
 
 - **Verdict:** `changes-required`. The branch cannot merge until it is rebased, and the answer lines must follow the engine PR's final parameter position. The TC content has no defect.
-- **GitHub review:** `COMMENT`. The required change is a mechanical rebase that depends on the engine PR resolving its own conflict, and GitHub already blocks the merge, so a blocking review adds little. The lead can raise it to `REQUEST_CHANGES` if the bot branch must be explicitly held.
+- **GitHub review:** `REQUEST_CHANGES` (owner decision, 2026-12-02). The required change is a rebase of five `cbrd_26111` answers once the engine PR resolves its own conflict; the review holds the branch explicitly until then.
 - **Follow-up review required:** yes, a light delta review after the rebase: the position of the answer lines, plus a new local release run of `cbrd_26232` on the rebased engine (see N-4).
 
 ## Snapshot
@@ -91,12 +91,12 @@ Evidence: `evidence-merge-and-cachestat.txt` in the PR draft dir.
 
 ## Proposed GitHub review (not posted)
 
-**Event:** `COMMENT`
+**Event:** `REQUEST_CHANGES`
 
 **Body:**
 
 ```
-판정: TC 내용은 정상이지만, develop과 충돌이 있어 이대로는 머지할 수 없습니다. placeholder가 아니라 실제 TC입니다.
+판정: 수정 필요. TC 내용은 정상이지만, develop과 충돌이 있어 이대로는 머지할 수 없습니다. placeholder가 아니라 실제 TC입니다.
 
 주요 발견
 - [P2] cbrd_26111 answer 5개(sc2_both_-C, sc2_both_-S, sc2_exclude_ha, sc5, sc5_both)가 develop과 충돌합니다. 11-26 develop 병합 뒤 develop에 enable_account_policy(#5167), oos_trigger_threshold(#5017)가 같은 위치(mvcc_reevaluate_at_force 뒤)에 추가됐습니다. 엔진 PR #8547도 develop과 충돌 중이라, 엔진에서 temp_writeback_size의 prm_Def 위치(끝에 붙이면 oos_trigger_threshold 뒤)를 정한 뒤 실제 paramdump 순서에 맞춰 이 줄을 다시 넣어 주세요. bug_bts_5423는 `grep size`라 그대로 두어도 됩니다.
