@@ -211,3 +211,20 @@ Run each without `--yes` first and show the output. An issue key (or `--expires`
 - Failure files: `…/test_shell/failures/shell_06_issues_26_2h_cbrd_27139_cases_cbrd_27139_sh-a09e056b7e/{message.txt,diff.txt,metadata.json}` and `…/shell_40_guava_cbrd_28270_cases_cbrd_28270_sh-48a72d8e6e/{message.txt,diff.txt,metadata.json}`
 - Baseline observation: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/fc874e82ad819596628c9503d260dfd7b7b0756a/observations/20261202T173244.243774711Z-1706362-0`
 - Machine summary: `~/.local/state/cubrid-pr-flow/runs/pr-8845-57c6925c23-req-181-analysis-summary.json`
+
+## Update 2026-12-03 (WT#1175 supervision): `test_shell` evidence validated
+
+| Field | Value |
+|---|---|
+| Collector | `cubrid-ci 0.2.0 (fd05d75dc8ab, release)` |
+| Head collection | `test_shell` only, run 46894480396 attempt 1; `cubrid-ci collect` exit 0, `cubrid-ci verify` exit 0, `report_mode` = `full` |
+| Counts | planned 3768, run 3738, passed 3736, failures 2, errors 0, skipped 30 |
+| Other suites (status snapshot) | `build (debug)`, `build (release)`, `test_medium`, `test_sql`, `test_sql_by_cci`: SUCCESS. `Check TC PRs`: FAILURE (TC Merge Gate; the TC PRs stay open until the final merge handoff) |
+| Baseline | `collect-base` exit 3: merge-base develop run 46915165735 at `fc874e82` is still `running`; baseline `unavailable`, comparison `uncomparable` |
+
+The validated failure inventory is the same two cases as above: `cbrd_27139` (gdb cannot resolve `qo_plan_cmp`) and `cbrd_28270` (S2 precondition: busy sessions never attach unevenly).
+
+- Observed: both signatures fail on every develop-based PR in Chronicle (`cbrd_27139` 60 FAIL / 0 PASS since 2026-12-02T05:05Z; `cbrd_28270` 9 FAIL / 0 PASS after the #8740 merge). The PR changes compactdb and heap code only; it changes neither `query_planner.c` nor the connection workers. Neither testcase has a fix on engine or TC develop at this check.
+- Inference: PR relation `unlikely` for both (confidence high from history, not from an exact baseline). Falsifier: the develop run 46915165735 at `fc874e82` passes either case.
+- Decision: hold PR #8845 as `blocked_on_develop_tc`. No rerun, because a rerun repeats both failures. `cubrid-tcr` notes were added to both testcases (actor `claude-cbrd-27924`). No JIRA issue and no `cubrid-tcr` rule were added; those need user approval.
+- Next: when develop fixes either testcase (or develop run 46915165735 shows the cases pass), sync `tc/pr-8845` or rerun as `cubrid-ci-trigger` selects.
