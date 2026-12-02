@@ -1,0 +1,58 @@
+# PE3: which catalog row trips the assertion (debug 11.5.0.3186-7249e2e, gdb on cub_admin compactdb -S, break __assert_fail)
+# frames: 0 __assert_fail / 1 catcls_get_or_value_from_buffer / 2 catcls_get_or_value_from_record / 3 catcls_update_instance (_db_domain row) / 5 catcls_update_instance (_db_attribute row) / 8 catcls_update_catalog_classes("dba.b")
+Breakpoint 1.1, 0x00007ffff7c37840 in __assert_fail () from /lib64/libc.so.6
+#2  0x00007ffff6c6d32f in catcls_get_or_value_from_record (thread_p=0x555555677c20, record_p=0x7ffffffe9950, class_oid_p=0x555556c970d0) at <src>/src/storage/catalog_class.c:3629
+$1 = {
+  pageid = 193,
+  slotid = 8,
+  volid = 0
+}
+$2 = 52
+$3 = 2
+0x555556d4e7a8:	0xa0	0x00	0x00	0x01	0x00	0x00	0x00	0x00
+0x555556d4e7b0:	0x2c	0x2c	0x2c	0x2e	0x00	0x00	0x00	0x00
+0x555556d4e7b8:	0x00	0x00	0x00	0x00	0x00	0x00	0x00	0x00
+0x555556d4e7c0:	0x00	0x00	0x00	0x00	0x00	0x00	0x00	0x05
+0x555556d4e7c8:	0xff	0xff	0xff	0xff	0xff	0xff	0xff	0xff
+0x555556d4e7d0:	0x00	0x00	0x05	0x88	0x00	0x2c	0x00	0x00
+0x555556d4e7d8:	0x7f	0x00	0x00	0x00	0x00	0x00	0x08	0xcc
+0x555556d4e7e0:	0x00	0x00	0x08	0xcc	0x00	0x00	0x08	0xcc
+#1  0x00007ffff6c6ca1f in catcls_get_or_value_from_buffer (thread_p=0x555555677c20, buf_p=0x7ffffffe5160, value_p=0x555556d23210, repr_p=0x55555566a848) at <src>/src/storage/catalog_class.c:3375
+$4 = 1
+$5 = 7
+$6 = 3
+$7 = 0
+$8 = 1
+#3  0x00007ffff6c6ea80 in catcls_update_instance (thread_p=0x555555677c20, value_p=0x555556c970d0, oid_p=0x7ffffffe9c80, class_oid_p=0x555556c970d0, hfid_p=0x55555566a810, scan_p=0x7ffffffe9a40, force
+$9 = {
+  pageid = 1605,
+  slotid = 30,
+  volid = 0
+}
+$10 = {
+  pageid = 193,
+  slotid = 8,
+  volid = 0
+}
+#5  0x00007ffff6c6eef3 in catcls_update_instance (thread_p=0x555555677c20, value_p=0x55555636f4f8, oid_p=0x7ffffffee800, class_oid_p=0x55555636f4a0, hfid_p=0x55555566a2d0, scan_p=0x7ffffffee5c0, force
+$11 = {
+  pageid = 1416,
+  slotid = 44,
+  volid = 0
+}
+$12 = {
+  pageid = 193,
+  slotid = 7,
+  volid = 0
+}
+
+# Interpretation: $8 offset_size = 1 (OR_BYTE_SIZE). frame 3 class OID 0|193|8 is the class of the old row 0|1605|30, a _db_domain row that frame 5's _db_attribute row 0|1416|44 lists.
+
+# compactdb -S -v on the release build (09a34bf), same fixture: pass 1 rewrites one _db_domain row and one dba.b row
+16-Class _db_domain
+17:Updating object.
+18-877 instances.
+--
+123-Class dba.b
+124:Updating object.
+125-1 instances.

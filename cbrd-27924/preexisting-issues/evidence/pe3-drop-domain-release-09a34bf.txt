@@ -1,0 +1,15 @@
+# 2026-12-03 04:42:50 KST  (11.5.0.3197-09a34bf) (64bit release build for Linux)
+$ evidence/repro-pe3-drop-domain.sh fpe3
+compactdb_rc=0
+-- after compactdb
+            k  o                     v1                  
+=========================================================
+            1  NULL                  X'aa'               
+  attr_name             data_type             domain_class_name   
+==================================================================
+  'k'                   'INTEGER'             NULL                
+  'o'                   'OBJECT'              NULL                
+  'v1'                  'VARBIT'              NULL                
+checkdb_rc=0
+compactdb_second_rc=0
+script_rc=0

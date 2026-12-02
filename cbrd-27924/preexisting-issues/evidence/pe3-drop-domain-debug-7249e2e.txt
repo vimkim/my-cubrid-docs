@@ -1,0 +1,16 @@
+# 2026-12-03 04:43:56 KST  (11.5.0.3186-7249e2e) (64bit debug build for Linux)
+$ evidence/repro-pe3-drop-domain.sh gpe3
+compactdb_rc=254
+cubrid: <src>/src/storage/catalog_class.c:3375: int catcls_get_or_value_from_buffer(THREAD_ENTRY*, OR_BUF*, OR_VALUE*, DISK_REPR*): Assertion `offset_size == BIG_VAR_OFFSET_SIZE || offset_size == SHORT_VAR_OFFSET_SIZE' failed.
+-- after compactdb
+            k  o                     v1                  
+=========================================================
+            1  NULL                  X'aa'               
+  attr_name             data_type             domain_class_name   
+==================================================================
+  'k'                   'INTEGER'             NULL                
+  'o'                   'OBJECT'              NULL                
+  'v1'                  'VARBIT'              NULL                
+checkdb_rc=0
+compactdb_second_rc=254
+script_rc=0

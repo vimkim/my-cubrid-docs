@@ -1,0 +1,13 @@
+# 2026-12-03 04:44:13 KST  (11.5.0.3186-7249e2e) (64bit debug build for Linux)
+$ evidence/repro-pe5-page-reclaim-only.sh gpe5
+compactdb_page_reclaim_only=0 cubrid_compactdb_rc=0
+Pass 3
+
+compactdb_page_reclaim_only=0 cub_admin_rc=0
+compactdb_page_reclaim_only=1 cubrid_compactdb_rc=254
+repro-pe5-page-reclaim-only.sh: line 7: 2210403 Segmentation fault         (core dumped) CUBRID_CONF_FILE=$conf cub_admin compactdb -S "$DB" > "$DB-pe5-$n-cub_admin.out" 2>&1
+compactdb_page_reclaim_only=1 cub_admin_rc=139
+compactdb_page_reclaim_only=2 cubrid_compactdb_rc=254
+repro-pe5-page-reclaim-only.sh: line 7: 2211881 Segmentation fault         (core dumped) CUBRID_CONF_FILE=$conf cub_admin compactdb -S "$DB" > "$DB-pe5-$n-cub_admin.out" 2>&1
+compactdb_page_reclaim_only=2 cub_admin_rc=139
+script_rc=0

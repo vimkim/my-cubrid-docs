@@ -1,0 +1,26 @@
+# 2026-12-03 04:43:21 KST  (11.5.0.3186-7249e2e) (64bit debug build for Linux)
+$ evidence/repro-pe1-shared-ref.sh gpe1
+-- before delete
+           id        so_id
+==========================
+            1            2
+        co_id
+=============
+            2
+-- after delete (expected: so_id NULL, co_id NULL)
+           id        so_id
+==========================
+            1         NULL
+        co_id
+=============
+         NULL
+compactdb_rc=0
+-- after compactdb + insert 4..7 (expected: so_id NULL, co_id NULL)
+           id        so_id
+==========================
+            1            4
+        co_id
+=============
+            4
+checkdb_rc=0
+script_rc=0
