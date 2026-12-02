@@ -1,0 +1,1 @@
+CREATE TABLE t_err (r t_err, a BIT(129600)) DONT_REUSE_OID;
