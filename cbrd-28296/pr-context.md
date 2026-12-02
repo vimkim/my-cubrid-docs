@@ -20,4 +20,11 @@
 
 ## Results
 
-(recorded after publication)
+- 2026-12-02 13:23Z: pushed vimkim/cubrid `CBRD-28296` = 8fbb3ce3c57b952809de61fbd04defa76b0fe7d1; created draft PR https://github.com/CUBRID/cubrid/pull/8896 (assignee vimkim). Body matches `pr-body.md` (GitHub strips trailing newline).
+- TC Branch Sync run 46890989710 success: private-ex#5364 and cubrid-testcases#4650 (draft) on `tc/pr-8896`.
+- Private `tc/pr-8896` = b6569e169bb6f86ff8822cc82d4c5c7aabb5e3fd (#5083 commits cherry-picked onto init commit a0ac9e181a; `.sh` identical to #5083 head; answer kept at develop incl. #5241 Count change).
+- `cubrid-pr-tc-base-check --pr 8896`: PASS (public TC-only=1 init only, 0 files; private TC-only=3).
+- private-ex#5364: title/body from `tc-pr-body.md`, ready for review, reviewer hornetmj requested.
+- private-ex#5083: closed 13:26:52Z with migration comment; head branch kept.
+- `/run all` posted 13:27:13Z (https://github.com/CUBRID/cubrid/pull/8896#issuecomment-7346903826); gha-ci run 46891636351 attempt 1; cubrid-ci-watch request 179.
+- Lifecycle: merge #5364 first (approval gate), then close #8896 without merging. Never close #8896 earlier.
