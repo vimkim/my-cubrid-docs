@@ -9,6 +9,7 @@
     workspace/copy-area path, and the REC_BIGONE rejection uses the same predicate
   - `044f2db45e` Phase 1 fix: `heap_prepare_oos_record` no longer copies MVCC flags onto a row of an
     MVCC-disabled class
+  - `e543516e47` HA: `CUBRID_POC_SERIAL_INLINE=1` also keeps `_db_serial` out of OOS
 
 ## Phase 0 result (2026-12-01): REC_BIGONE writes outside the root class
 
@@ -215,10 +216,46 @@ about 4 KB, above the 1024 B comment limit). Needs an HA test before the product
 Not explained yet: a full read of an OOS value costs about 1 more fetch per value at 16 KiB and 3 at 4 KiB.
 It is not specific to catalog rows; follow up with the per-value OOS read cost (CBRD-28064) if it matters.
 
+## HA result (2026-12-03): `_db_serial` must stay inline
+
+Setup: two podman containers (`ha1` master, `ha2` slave, UBI 9) on one host, each with its own copy of the
+`debug_gcc` install, 4 KiB data and log pages, `ha_copy_sync_mode=sync:sync`. Scripts: [`ha/`](ha/). `run.sh`
+creates both databases, starts heartbeat, runs `gen.sh`'s workload on the master, waits until the slave has
+applied the copied log, compares `verify.sql` output (values and md5) between the nodes, and runs `checkdb` and
+the Phase 0/3 detectors on both.
+
+Workload: four serials (three with 1,020–1,024 B random comments, one cached), 30 inserts that call
+`NEXT_VALUE` on three serials, `ALTER SERIAL ... COMMENT`, `DROP SERIAL`, a 21 KB view (create + alter), a 20 KB
+trigger, a 251-column table with 1,000 B column comments (create + ADD COLUMN), a 2,000-value list partition,
+`UPDATE STATISTICS`.
+
+| Run | Toggles | Slave apply | Master = slave | checkdb | Non-root REC_BIGONE (master / slave) |
+|---|---|---|---|---|---|
+| run0 | off (control) | caught up | yes | 0 / 0 | 7 writes, 34 / 31 MVCC hits |
+| run1, run3 | `SYSCLASS_OOS=1` | stops | no | 0 / 0 | 0 / 0 |
+| run2 | `SYSCLASS_OOS=1`, `SERIAL_INLINE=1` | caught up | yes | 0 / 0 | 0 / 0 |
+
+run1 and run3 fail the same way: the applier stops at the first `NEXT_VALUE` of a serial whose row holds an OOS
+stub, with `HA generic: missing OOS OID while applying replicated heap record`, and retries forever (151 times
+in 20 min in run3). The slave keeps `s1` at its start value and `t` empty. The master is unaffected.
+
+Cause: `serial.c` updates the `_db_serial` row with `heap_attrinfo_transform_to_disk_keep_form`, so the row keeps
+its OOS stub, and logs it with `repl_log_insert_serial_issue`, which ships the row image but no OOS OIDs. The
+replica's `locator_fixup_oos_oids_in_recdes` (`locator_sr.c`) rejects a stub without a shipped OID. The comments
+at `serial.c` (`keep this node's storage form ...`) already assume a `_db_serial` row is inline.
+
+Keeping `_db_serial` inline does not break the invariant: the parser limits a comment to 1,024 bytes
+(`comment_value` in `csql_grammar.y`), identifiers are at most 255 bytes, so the row stays near 2.2 KB (estimate),
+under the 3,948 B heap limit of a 4 KiB page. Phase 0's max-length serial comment case wrote no REC_BIGONE.
+
+Also seen: in run1, `cubrid heartbeat stop` on the stuck slave did not return for hours; the containers were
+removed by force. Not investigated further.
+
 ## Next
 
 - Product change (CBRD-28567): drop the toggle, narrow `oid_is_oos_excluded_class` to the root class, keep the
   MVCC-disabled header fix and the catcls preparation, enforce the invariant with an assert at the six REC_BIGONE
   write sites, replace the MVCC/vacuum REC_BIGONE branches with asserts, bump the storage format revision.
-- HA test with a 4 KiB OOS `_db_serial` row; QA regression.
+  Keep `_db_serial` out of OOS as well (HA result above), pending the decision recorded in CBRD-28567.
+- QA regression, including HA.
 - POC subtask: CBRD-28567 (`my-cubrid-jira/issues/CBRD-28567-oos-poc-sysclass-bigone-removal.md`).
