@@ -1,0 +1,160 @@
+[0mdirenv: loading ~/gh/cb/CBRD-27874-pr-8838/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27874-pr-8838/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27874-pr-8838/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc
+UpdateCTestConfiguration  from :/home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/DartConfiguration.tcl
+Test project /home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test oos_setup_db required by fixture OOS_DB
+Added cleanup test oos_cleanup_db required by fixture OOS_DB
+Added 2 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 2
+    Start  2: oos_setup_db
+
+2: Test command: /usr/bin/cmake "-E" "env" "CUBRID=/home/vimkim/.cub/install/CBRD-27874-pr-8838/debug_gcc" "CUBRID_DATABASES=/home/vimkim/gh/cb/CBRD-27874-pr-8838/.cub-workenv/databases" "PATH=/home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/vm/jdk8/bin:/home/vimkim/gh/ctp/develop/CTP/bin:/home/vimkim/gh/ctp/develop/CTP/common/script:/home/vimkim/.local/opt/bison-3.0.5/bin:/home/vimkim/.cub/install/CBRD-27874-pr-8838/debug_gcc/bin:/home/vimkim/.local/bin:/home/vimkim/my-cubrid/bin:/home/vimkim/.local/bin:/home/vimkim/.config/my-scripts/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/home/vimkim/.local/share/mise/shims:/home/vimkim/.local/bin:/home/vimkim/.cargo/bin:/home/vimkim/.local/bin:/usr/share/Modules/bin:/usr/lib64/ccache:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin" "bash" "/home/vimkim/gh/cb/CBRD-27874-pr-8838/unit_tests/oos/scripts/setup_unittestdb.sh"
+2: Working Directory: /home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/unit_tests/oos
+2: Environment variables: 
+2:  CUBRID_CALL_STACK_DUMP_ON_ERROR=no
+2:  CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null
+2: Test timeout computed to be: 60
+2: Creating database with 128.0M size using locale en_US.utf8. The total amount of disk space needed is 168.0M.
+2: 
+2: CUBRID 11.5.0 (11.5.0.3198) (64 debug build)
+2: 
+1/3 Test  #2: oos_setup_db .....................   Passed    4.31 sec
+test 40
+    Start 40: test_oos_server
+
+40: Test command: /home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/bin/test_oos_server
+40: Working Directory: /home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/unit_tests/oos
+40: Environment variables: 
+40:  CUBRID_CALL_STACK_DUMP_ON_ERROR=no
+40:  CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null
+40: Test timeout computed to be: 60
+40: [==========] Running 44 tests from 1 test suite.
+40: [----------] Global test environment set-up.
+40: ##### Starting SERVER_MODE Server For OOS Vacuum Testing #####
+40: SERVER_MODE server booted successfully (tran_index=1)
+40: [----------] 44 tests from OosServerTest
+40: [ RUN      ] OosServerTest.OosOwnerDescriptorSupportsDiagnosticsAndProtectedIteration
+40: [       OK ] OosServerTest.OosOwnerDescriptorSupportsDiagnosticsAndProtectedIteration (13 ms)
+40: [ RUN      ] OosServerTest.OosPublicationBeginClearsOidAndLsaTogether
+40: [       OK ] OosServerTest.OosPublicationBeginClearsOidAndLsaTogether (0 ms)
+40: [ RUN      ] OosServerTest.OosPublicationBeginMissingTdesLeavesBothSidesUntouched
+40: [       OK ] OosServerTest.OosPublicationBeginMissingTdesLeavesBothSidesUntouched (6640 ms)
+40: [ RUN      ] OosServerTest.OosLogicalPreparationFailureSeesCleanPublicationState
+40: [       OK ] OosServerTest.OosLogicalPreparationFailureSeesCleanPublicationState (0 ms)
+40: [ RUN      ] OosServerTest.OosClassLookupFailureSeesCleanPublicationState
+40: [       OK ] OosServerTest.OosClassLookupFailureSeesCleanPublicationState (0 ms)
+40: [ RUN      ] OosServerTest.OosVfidLookupFailureSeesCleanPublicationState
+40: [       OK ] OosServerTest.OosVfidLookupFailureSeesCleanPublicationState (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyPartialPublicationFailureClearsBothSides
+40: [       OK ] OosServerTest.OosInsertManyPartialPublicationFailureClearsBothSides (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyPublicationAllocationFailureIsConvertedAndCleared
+40: [       OK ] OosServerTest.OosInsertManyPublicationAllocationFailureIsConvertedAndCleared (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyValidationFailureDoesNotClaimPublicationStart
+40: [       OK ] OosServerTest.OosInsertManyValidationFailureDoesNotClaimPublicationStart (0 ms)
+40: [ RUN      ] OosServerTest.OosSuccessfulPublicationWithoutReplicationTrackingKeepsOidOnly
+40: [       OK ] OosServerTest.OosSuccessfulPublicationWithoutReplicationTrackingKeepsOidOnly (0 ms)
+40: [ RUN      ] OosServerTest.OosTrackedSingleChunkBatchKeepsPairedPublication
+40: [       OK ] OosServerTest.OosTrackedSingleChunkBatchKeepsPairedPublication (0 ms)
+40: [ RUN      ] OosServerTest.OosTrackedMixedBatchPreservesDummyAndHeadPairing
+40: [       OK ] OosServerTest.OosTrackedMixedBatchPreservesDummyAndHeadPairing (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaOosItemsAccumulateAndFixupConsumesInOrder
+40: [       OK ] OosServerTest.ReplicaOosItemsAccumulateAndFixupConsumesInOrder (1 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupRejectsTruncatedStub
+40: [       OK ] OosServerTest.ReplicaFixupRejectsTruncatedStub (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupRejectsShortFieldBeforeAnotherAttribute
+40: [       OK ] OosServerTest.ReplicaFixupRejectsShortFieldBeforeAnotherAttribute (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupRejectsTruncatedVariableOffsetTable
+40: [       OK ] OosServerTest.ReplicaFixupRejectsTruncatedVariableOffsetTable (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupHandlesFourByteVariableOffsetTable
+40: [       OK ] OosServerTest.ReplicaFixupHandlesFourByteVariableOffsetTable (0 ms)
+40: [ RUN      ] OosServerTest.MidxkeyOosExtraSizeChecksVariableOffsetTableBounds
+40: [       OK ] OosServerTest.MidxkeyOosExtraSizeChecksVariableOffsetTableBounds (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaIncompleteOosGroupRollsBackAndUnwinds
+40: [       OK ] OosServerTest.ReplicaIncompleteOosGroupRollsBackAndUnwinds (2 ms)
+40: [ RUN      ] OosServerTest.ReplicaRowFailureRollsBackItsAppliedOosItem
+40: [       OK ] OosServerTest.ReplicaRowFailureRollsBackItsAppliedOosItem (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupRejectsInsufficientOids
+40: [       OK ] OosServerTest.ReplicaFixupRejectsInsufficientOids (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupRejectsExtraOids
+40: [       OK ] OosServerTest.ReplicaFixupRejectsExtraOids (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupTakesReusedStubFromPreviousVersion
+40: [       OK ] OosServerTest.ReplicaFixupTakesReusedStubFromPreviousVersion (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaFixupRejectsReusedColumnTheReplicaCannotName
+40: [       OK ] OosServerTest.ReplicaFixupRejectsReusedColumnTheReplicaCannotName (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaReusedOosMarkerWithoutItsRowFailsTheForce
+40: [       OK ] OosServerTest.ReplicaReusedOosMarkerWithoutItsRowFailsTheForce (0 ms)
+40: [ RUN      ] OosServerTest.ReplicaScalarPublicationAllocationFailureInvalidatesAccumulator
+40: [       OK ] OosServerTest.ReplicaScalarPublicationAllocationFailureInvalidatesAccumulator (0 ms)
+40: [ RUN      ] OosServerTest.OosCreateAndDestroy
+40: [       OK ] OosServerTest.OosCreateAndDestroy (0 ms)
+40: [ RUN      ] OosServerTest.OosCreateAndCreateAgain
+40: [       OK ] OosServerTest.OosCreateAndCreateAgain (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertAndRead
+40: [       OK ] OosServerTest.OosInsertAndRead (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyKeepsSinglePageLocalityAndReadManyGroupsHeadPage
+40: [       OK ] OosServerTest.OosInsertManyKeepsSinglePageLocalityAndReadManyGroupsHeadPage (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyReusesOnlyPageThatFitsWholeBatch
+40: [       OK ] OosServerTest.OosInsertManyReusesOnlyPageThatFitsWholeBatch (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyAllocatesFreshPageInsteadOfScatteringBatch
+40: [       OK ] OosServerTest.OosInsertManyAllocatesFreshPageInsteadOfScatteringBatch (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManySplitsOversizedSingleChunkRun
+40: [       OK ] OosServerTest.OosInsertManySplitsOversizedSingleChunkRun (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertManyPreservesMixedSingleAndMultiChunkPublicationOrder
+40: [       OK ] OosServerTest.OosInsertManyPreservesMixedSingleAndMultiChunkPublicationOrder (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertLargerThanPageSize
+40: [       OK ] OosServerTest.OosInsertLargerThanPageSize (0 ms)
+40: [ RUN      ] OosServerTest.OosInsertLarge160KBString
+40: [       OK ] OosServerTest.OosInsertLarge160KBString (11 ms)
+40: [ RUN      ] OosServerTest.OosInsertAndRead100LargeStringsAroundMaxOosChunkSize
+40: [       OK ] OosServerTest.OosInsertAndRead100LargeStringsAroundMaxOosChunkSize (63 ms)
+40: [ RUN      ] OosServerTest.ShouldInsertIntoSamePage
+40: [       OK ] OosServerTest.ShouldInsertIntoSamePage (0 ms)
+40: [ RUN      ] OosServerTest.OosGetLengthWithinPage
+40: [       OK ] OosServerTest.OosGetLengthWithinPage (0 ms)
+40: [ RUN      ] OosServerTest.OosGetLengthAcrossPages
+40: [       OK ] OosServerTest.OosGetLengthAcrossPages (5 ms)
+40: [ RUN      ] OosServerTest.OosGetLengthAroundMaxChunkSize
+40: [       OK ] OosServerTest.OosGetLengthAroundMaxChunkSize (6 ms)
+40: [ RUN      ] OosServerTest.OosInlineFormatWriteAndReadBack
+40: [       OK ] OosServerTest.OosInlineFormatWriteAndReadBack (0 ms)
+40: [ RUN      ] OosServerTest.OosInlineFormatWithRealOosInsert
+40: [       OK ] OosServerTest.OosInlineFormatWithRealOosInsert (0 ms)
+40: [ RUN      ] OosServerTest.OosInlineLengthMatchesAcrossPages
+40: [       OK ] OosServerTest.OosInlineLengthMatchesAcrossPages (7 ms)
+40: [----------] 44 tests from OosServerTest (6773 ms total)
+40: 
+40: [----------] Global test environment tear-down
+40: ##### Stopping SERVER_MODE Server #####
+40: [==========] 44 tests from 1 test suite ran. (9104 ms total)
+40: [  PASSED  ] 44 tests.
+2/3 Test #40: test_oos_server ..................   Passed    9.86 sec
+test 3
+    Start  3: oos_cleanup_db
+
+3: Test command: /usr/bin/cmake "-E" "env" "CUBRID=/home/vimkim/.cub/install/CBRD-27874-pr-8838/debug_gcc" "CUBRID_DATABASES=/home/vimkim/gh/cb/CBRD-27874-pr-8838/.cub-workenv/databases" "PATH=/home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/vm/jdk8/bin:/home/vimkim/gh/ctp/develop/CTP/bin:/home/vimkim/gh/ctp/develop/CTP/common/script:/home/vimkim/.local/opt/bison-3.0.5/bin:/home/vimkim/.cub/install/CBRD-27874-pr-8838/debug_gcc/bin:/home/vimkim/.local/bin:/home/vimkim/my-cubrid/bin:/home/vimkim/.local/bin:/home/vimkim/.config/my-scripts/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/home/vimkim/.local/share/mise/shims:/home/vimkim/.local/bin:/home/vimkim/.cargo/bin:/home/vimkim/.local/bin:/usr/share/Modules/bin:/usr/lib64/ccache:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin" "bash" "/home/vimkim/gh/cb/CBRD-27874-pr-8838/unit_tests/oos/scripts/cleanup_unittestdb.sh"
+3: Working Directory: /home/vimkim/gh/cb/CBRD-27874-pr-8838/build_preset_debug_gcc/unit_tests/oos
+3: Environment variables: 
+3:  CUBRID_CALL_STACK_DUMP_ON_ERROR=no
+3:  CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null
+3: Test timeout computed to be: 30
+3: @ cubrid server stop: unittestdb
+3: ++ cubrid server 'unittestdb' is not running.
+3/3 Test  #3: oos_cleanup_db ...................   Passed    0.67 sec
+
+The following tests passed:
+	oos_setup_db
+	test_oos_server
+	oos_cleanup_db
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  14.92 sec

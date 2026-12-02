@@ -1,0 +1,30 @@
+$ git range-diff 7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5..0db6b0d5f3ed114230db013c2cd5b416ce5f8b56 fc874e82ad819596628c9503d260dfd7b7b0756a..b486a531436ff6e6edcd4ff77561d288d10ad1e4
+1:  43ad462780 = 1:  7f15c71249 [CBRD-27874] Check variable offset table bounds before OOS checks in midxkey sizing and replica OID fixup
+2:  0db6b0d5f3 = 2:  b486a53143 [CBRD-27874] Test the replica fixup on a 4-byte offset table and fault on reads past truncated records
+
+$ git diff 7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5 0db6b0d5f3ed114230db013c2cd5b416ce5f8b56 | git patch-id --stable
+7de6bcf8f29e99a244e02e4e7c12230e3e790a23 0000000000000000000000000000000000000000
+$ git diff fc874e82ad819596628c9503d260dfd7b7b0756a b486a531436ff6e6edcd4ff77561d288d10ad1e4 | git patch-id --stable
+7de6bcf8f29e99a244e02e4e7c12230e3e790a23 0000000000000000000000000000000000000000
+
+$ cmp <(git diff 7bfcaf7c8c817e663b0e110f45d3857b0c3bf0f5 0db6b0d5f3ed114230db013c2cd5b416ce5f8b56) <(git diff fc874e82ad819596628c9503d260dfd7b7b0756a b486a531436ff6e6edcd4ff77561d288d10ad1e4)  (raw patch, index lines differ only)
+4c4
+< @@ -12685,8 +12685,19 @@ heap_midxkey_get_oos_extra_size (RECDES * recdes, OR_ATTRIBUTE * att, const heap
+---
+> @@ -12822,8 +12822,19 @@ heap_midxkey_get_oos_extra_size (RECDES * recdes, OR_ATTRIBUTE * att, const heap
+25c25
+< @@ -31176,6 +31187,16 @@ bridge_heap_attrvalue_read_oos_inline (RECDES * recdes, int location, RECDES * r
+---
+> @@ -35357,6 +35368,16 @@ bridge_heap_attrvalue_read_oos_inline (RECDES * recdes, int location, RECDES * r
+45c45
+< @@ -17071,8 +17071,8 @@ locator_fixup_oos_oids_in_recdes (THREAD_ENTRY * thread_p, const OID * class_oid
+---
+> @@ -17083,8 +17083,8 @@ locator_fixup_oos_oids_in_recdes (THREAD_ENTRY * thread_p, const OID * class_oid
+56c56
+< @@ -17090,7 +17090,6 @@ locator_fixup_oos_oids_in_recdes (THREAD_ENTRY * thread_p, const OID * class_oid
+---
+> @@ -17102,7 +17102,6 @@ locator_fixup_oos_oids_in_recdes (THREAD_ENTRY * thread_p, const OID * class_oid
+64c64
+< @@ -17101,33 +17100,20 @@ locator_fixup_oos_oids_in_recdes (THREAD_ENTRY * thread_p, const OID * class_oid
+---
+> @@ -17113,33 +17112,20 @@ locator_fixup_oos_oids_in_recdes (THREAD_ENTRY * thread_p, const OID * class_oid
