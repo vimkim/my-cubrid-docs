@@ -1,0 +1,30 @@
+set pagination off
+set debuginfod enabled off
+set breakpoint pending on
+set confirm off
+set print thread-events off
+handle SIGPIPE nostop noprint pass
+break partition_cache_init
+run
+echo \n=== hit partition_cache_init (after log_initialize) ===\n
+print (void *) log_Checkpoint_daemon
+print (void *) pgbuf_Page_flush_daemon
+print (int) boot_Server_status
+return -1
+break log_checkpoint_daemon_destroy
+break pgbuf_daemons_destroy
+break log_final
+continue
+echo \n=== at log_checkpoint_daemon_destroy ===\n
+bt 3
+print (void *) log_Checkpoint_daemon
+continue
+echo \n=== at pgbuf_daemons_destroy ===\n
+print (void *) log_Checkpoint_daemon
+print (void *) pgbuf_Page_flush_daemon
+continue
+echo \n=== at log_final ===\n
+print (void *) pgbuf_Page_flush_daemon
+continue
+echo \n=== process finished ===\n
+info program
