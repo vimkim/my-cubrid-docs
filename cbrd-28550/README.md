@@ -13,5 +13,6 @@ Related PRs: [CUBRID/cubrid#8889](https://github.com/CUBRID/cubrid/pull/8889) (d
 | [pr-8889-review.md](pr-8889-review.md) | Self-review of PR #8889 at head `475cec71b2`: verdict, safety facts, minor findings, checks run | 2026-12-02 | 2026-12-02 | Record the cubrid-pr-flow self-review gate result |
 | [pr-8889-review-coverage.md](pr-8889-review-coverage.md) | Per-path and per-invariant coverage of the PR #8889 review | 2026-12-02 | 2026-12-02 | Show what the self-review checked |
 | [pr-8889-delta-review.md](pr-8889-delta-review.md) | Delta review of PR #8889 from `475cec71b2` to `d8ddca3888` (fetch-area sizing helper, two tests): verdict, safety facts, minor items | 2026-12-02 | 2026-12-02 | Verify the Option-A minor cleanup round |
+| [ci-analysis.md](ci-analysis.md) | gha-ci run 46879264308 on `d8ddca3888`: 104 shell/sql/sql_by_cci failures grouped by cause (develop lag, cascade, flaky/runner), merge-base comparison, rerun decision | 2026-12-03 | 2026-12-03 | Decide between `/run rerun` and a rebase before the next CI run |
 
 Supporting scripts for `measurement.md` are in [bench/](bench/).
