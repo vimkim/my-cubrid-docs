@@ -81,6 +81,8 @@ run_all () {
 mark "server start"
 cubrid server start "$DB" > "$RUN/server.log" 2>&1 || log "server start failed"
 run_all cs -C
+# let vacuum process the deletes and MVCC updates before the server stops (Phase 3)
+sleep "${SETTLE:-0}"
 cubrid server stop "$DB" > /dev/null 2>&1
 
 # ---- SA mode: recreate the database so the same objects are written by the standalone process
@@ -93,6 +95,6 @@ run_all sa -S
 cubrid deletedb "$DB" > /dev/null 2>&1
 
 mark "done"
-log "BIGONE lines: $(grep -c 'BIGONE\]' "$CUBRID_POC_BIGONE_LOG")"
+log "BIGONE lines: $(grep -c ' BIGONE\]' "$CUBRID_POC_BIGONE_LOG"), MVCC-BIGONE lines: $(grep -c 'MVCC-BIGONE\]' "$CUBRID_POC_BIGONE_LOG")"
 
 cubrid master stop > /dev/null 2>&1 || true

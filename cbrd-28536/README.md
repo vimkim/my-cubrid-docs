@@ -171,10 +171,54 @@ Release_gcc with the CBRD-28550 fix, before / Phase 1+fit / Phase 2+fit:
 - ALTER of a large catalog row writes 23-26 % less WAL: REC_BIGONE rewrites every overflow page, OOS writes
   only the new chains.
 
+## Phase 3 result (2026-12-02): MVCC and vacuum REC_BIGONE branches
+
+POC commit `a1f03fc5d5` reports every REC_BIGONE record reached by an MVCC delete (`heap_delete_bigone`, the
+`RVHF_MVCC_DELETE_OVERFLOW` branch), an MVCC update (`heap_update_bigone`), an MVCC header read from an overflow
+page (`heap_get_mvcc_header`) and vacuum (`vacuum_heap_prepare_record`). `phase0.sh` with `SETTLE=40` (vacuum
+runs before the server stops), debug_gcc, CS then SA, distinct processes per line:
+
+| Branch | 16 KiB toggle off | 16 KiB toggle on | 4 KiB off | 4 KiB on |
+|---|---|---|---|---|
+| MVCC delete of REC_BIGONE | 4 (query_spec, trigger, partition, SP code) | 0 | 4 | 0 |
+| MVCC update of REC_BIGONE | 1 (query_spec) | 0 | 3 (query_spec, `_db_class` x2) | 0 |
+| vacuum of REC_BIGONE | 9 | 0 | 13 | 0 |
+| MVCC header read, non-root | 45 (trigger, SP code) | 0 | 48 | 0 |
+| MVCC header read, root class object | 5 processes | 5 | 11 | 11 |
+
+- The toggle-off run is the positive control: the probes fire on catalog rows.
+- With the toggle, MVCC delete/update and vacuum never meet a REC_BIGONE record. Class objects reach only
+  `heap_get_mvcc_header`, which every class object fetch uses (its header has no MVCC fields).
+
+Removal scope this supports, once no database can hold an MVCC REC_BIGONE record:
+
+- Removable (replace with an assert): the MVCC branch of `heap_delete_bigone` and its
+  `RVHF_MVCC_DELETE_OVERFLOW` log/redo; the MVCC branch of `heap_update_bigone`; the vacuum REC_BIGONE cases
+  (`vacuum_heap_prepare_record`, insid removal with `heap_set_mvcc_rec_header_on_overflow`, record removal,
+  `RVVAC_REMOVE_OVF_INSID` and its redo, the REC_BIGONE case of `vacuum_rv_check_at_undo`). Recovery index values
+  stay (they are on disk); their handlers assert.
+- Kept: the REC_BIGONE case of `heap_get_mvcc_header`, non-MVCC overflow insert/update/delete of class objects,
+  and `overflow_file.c` (B-tree, sort, extendible hash).
+- Condition: a database created by a build before the change holds MVCC catalog REC_BIGONE rows, which vacuum
+  would then reach. 11.4 and older are refused by the disk compatibility check (unload/load), so only
+  pre-release 11.5 databases are affected. OOS-ADR-0006 says to bump `DISK_STORAGE_FORMAT_REVISION`
+  (`disk_manager.h:42`, now 1) when an unreleased change makes existing databases unreadable; the change
+  should bump it to 2 (decision for the product change).
+
+HA serial replication (static reading, not run): the applier ships the record image to the replica through
+`ws_add_to_repl_obj_list` like any user-table OOS row (`RVREPL_OOS_REUSE` included), and a value-issuing serial
+write is marked `LOG_REPL_SERIAL_ISSUE_MAGIC`, from which the replica takes only `current_val` and `started`.
+The OOS column of a serial row is its comment, which only DDL changes and DDL replicates as a statement. A
+serial row exceeds the OOS target only on a 4 KiB page with a long comment (988 B target; 16 KiB target is
+about 4 KB, above the 1024 B comment limit). Needs an HA test before the product change.
+
+Not explained yet: a full read of an OOS value costs about 1 more fetch per value at 16 KiB and 3 at 4 KiB.
+It is not specific to catalog rows; follow up with the per-value OOS read cost (CBRD-28064) if it matters.
+
 ## Next
 
-- Phase 3: vacuum and MVCC REC_BIGONE branches unreachable outside the root class (assert), removal scope,
-  the HA serial replication path (`replication.c:600`) with an OOS `_db_serial` row (overlaps CBRD-28292),
-  existing databases with REC_BIGONE catalog rows (OOS-ADR-0006 boot check), and the per-value fetch
-  increase of a full OOS read.
-- Follow-up POC subtask drafted in my-cubrid-jira (`issues/oos-poc-sysclass-bigone-removal.md`).
+- Product change (CBRD-28567): drop the toggle, narrow `oid_is_oos_excluded_class` to the root class, keep the
+  MVCC-disabled header fix and the catcls preparation, enforce the invariant with an assert at the six REC_BIGONE
+  write sites, replace the MVCC/vacuum REC_BIGONE branches with asserts, bump the storage format revision.
+- HA test with a 4 KiB OOS `_db_serial` row; QA regression.
+- POC subtask: CBRD-28567 (`my-cubrid-jira/issues/CBRD-28567-oos-poc-sysclass-bigone-removal.md`).
