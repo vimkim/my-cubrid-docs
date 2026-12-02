@@ -1,0 +1,40 @@
+process info : cub_server xadb 
+
+[38] 0x0000000000736091: er_dump_call_stack_internal(print_output&) at /home/vimkim/gh/cb/CBRD-28275-probe/src/base/stack_dump.c:388
+[37] 0x0000000000736571: er_dump_call_stack(_IO_FILE*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/base/stack_dump.c:520
+[36] 0x00000000006bc06a: er_print_crash_callstack at /home/vimkim/gh/cb/CBRD-28275-probe/src/base/error_manager.c:3444
+[35] 0x00000000000070f0: abort_handler(int, siginfo_t*, void*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/executables/server.c:264
+[34] 0x000000000003ebf0: __restore_rt at ??:?
+[33] 0x000000000008bedc: __pthread_kill_implementation at ??:?
+[32] 0x000000000003eb46: __GI_raise at :?
+[31] 0x0000000000028833: __GI_abort at :?
+[30] 0x000000000002875b: _nl_load_domain.cold at ??:?
+[29] 0x0000000000037886: __assert_fail at ??:?
+[28] 0x0000000000abce0e: scan_next_index_lookup_heap(cubthread::entry*, scan_id_struct*, indx_scan_id*, filter_info*, DB_TRAN_ISOLATION) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/scan_manager.c:8662
+[27] 0x0000000000ab8ba3: scan_next_index_scan(cubthread::entry*, scan_id_struct*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/scan_manager.c:7358
+[26] 0x0000000000ab4534: scan_next_scan_local(cubthread::entry*, scan_id_struct*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/scan_manager.c:5711
+[25] 0x0000000000abe5f1: scan_handle_single_scan(cubthread::entry*, scan_id_struct*, SCAN_CODE (*)(cubthread::entry*, scan_id_struct*)) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/scan_manager.c:9523
+[24] 0x0000000000ac1245: scan_next_scan(cubthread::entry*, scan_id_struct*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/scan_manager.c:10746
+[23] 0x0000000000a18e7d: qexec_next_root_row(cubthread::entry*, xasl_node*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_executor.c:16318
+[22] 0x0000000000a20059: qexec_intprt_fnc(cubthread::entry*, xasl_node*, xasl_state*, qfile_tuple_record*, SCAN_CODE (**)(cubthread::entry*, xasl_node*, xasl_state*, qfile_tuple_record*, void*)) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_executor.c:18523
+[21] 0x0000000000a32a57: qexec_execute_mainblock_internal(cubthread::entry*, xasl_node*, xasl_state*, upddel_class_instances_lock_info*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_executor.c:27047
+[20] 0x0000000000a2f986: qexec_execute_mainblock(cubthread::entry*, xasl_node*, xasl_state*, upddel_class_instances_lock_info*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_executor.c:25794
+[19] 0x0000000000a34177: qexec_execute_query(cubthread::entry*, xasl_node*, int, db_value const*, unsigned long) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_executor.c:27724
+[18] 0x0000000000a5d080: qmgr_process_query(cubthread::entry*, xasl_node*, char*, int, int, db_value const*, int, qmgr_query_entry*, qmgr_tran_entry*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_manager.c:1242
+[17] 0x0000000000a5db00: xqmgr_execute_query(cubthread::entry*, xasl_id const*, unsigned long*, int, void*, int*, cache_time*, cache_time*, int, xasl_cache_ent**) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_manager.c:1608
+[16] 0x0000000000774253: sqmgr_execute_query(cubthread::entry*, unsigned int, char*, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/communication/network_interface_sr.cpp:6597
+[15] 0x00000000007a1d64: net_server_request(cubthread::entry*, unsigned int, int, int, char*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/communication/network_sr.c:1015
+[14] 0x00000000008106ca: css_internal_request_handler(cubthread::entry&, css_conn_entry&) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/server_support.c:565
+[13] 0x0000000000813aa5: css_server_task::execute(cubthread::entry&) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/server_support.c:2206
+[12] 0x0000000000827632: cubthread::worker_pool_impl<(cubthread::stats_t)1>::wrapped_task::execute(cubthread::entry&) at /home/vimkim/gh/cb/CBRD-28275-probe/src/thread/thread_worker_pool_impl.hpp:2100
+[11] 0x000000000082661f: cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::execute_current_task() at /home/vimkim/gh/cb/CBRD-28275-probe/src/thread/thread_worker_pool_impl.hpp:1855
+[10] 0x0000000000825033: cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::run() at /home/vimkim/gh/cb/CBRD-28275-probe/src/thread/thread_worker_pool_impl.hpp:1749 (discriminator 1)
+[09] 0x00000000008238f3: cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::run_in_thread() at /home/vimkim/gh/cb/CBRD-28275-probe/src/thread/thread_worker_pool_impl.hpp:1764
+[08] 0x000000000082ca95: void std::__invoke_impl<void, void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*>(std::__invoke_memfun_deref, void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*&&)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*&&) at /usr/include/c++/11/bits/invoke.h:74 (discriminator 4)
+[07] 0x000000000082c3dd: std::__invoke_result<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*>::type std::__invoke<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*>(void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*&&)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*&&) at /usr/include/c++/11/bits/invoke.h:97
+[06] 0x000000000082bbe3: void std::thread::_Invoker<std::tuple<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*> >::_M_invoke<0ul, 1ul>(std::_Index_tuple<0ul, 1ul>) at /usr/include/c++/11/bits/std_thread.h:259
+[05] 0x000000000082a84e: std::thread::_Invoker<std::tuple<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*> >::operator()() at /usr/include/c++/11/bits/std_thread.h:266
+[04] 0x000000000082866e: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*> > >::_M_run() at /usr/include/c++/11/bits/std_thread.h:211
+[03] 0x00000000015710e4: execute_native_thread_routine at thread.o:?
+[02] 0x000000000008a19a: start_thread at ??:?
+[01] 0x000000000010f210: __clone3 at :?

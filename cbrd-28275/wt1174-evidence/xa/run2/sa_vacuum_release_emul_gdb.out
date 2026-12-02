@@ -1,0 +1,71 @@
+No symbol table is loaded.  Use the "file" command.
+Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]
+Warning: 'set logging on', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled on'.
+
+Warning: 'set logging off', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled off'.
+
+Function "xvacuum" not defined.
+Breakpoint 1 (xvacuum) pending.
+No source file named vacuum.c.
+Breakpoint 2 (vacuum.c:3721) pending.
+Function "btree_vacuum_object" not defined.
+Breakpoint 3 (btree_vacuum_object) pending.
+Function "btree_vacuum_insert_mvccid" not defined.
+Breakpoint 4 (btree_vacuum_insert_mvccid) pending.
+Function "vacuum_heap_record" not defined.
+Breakpoint 5 (vacuum_heap_record) pending.
+Download failed: No route to host.  Continuing without separate debug info for system-supplied DSO at 0x7ffff7fc5000.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libm.so.6.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libgcc_s.so.1.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libc.so.6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+== xvacuum: global_oldest_visible=5 mvcc_next_id=6
+== skip debug check: mvccid=5 threshold=5 rcvindex=83
+== btree_vacuum_insert_mvccid: btid=0|4800 oid=0|4737|5 insert_mvccid=5
+== skip debug check: mvccid=5 threshold=5 rcvindex=83
+== btree_vacuum_insert_mvccid: btid=0|4672 oid=0|4737|5 insert_mvccid=5
+== skip debug check: mvccid=5 threshold=5 rcvindex=43
+== skip debug check: mvccid=5 threshold=5 rcvindex=83
+== btree_vacuum_insert_mvccid: btid=0|4800 oid=0|4737|2 insert_mvccid=5
+== skip debug check: mvccid=5 threshold=5 rcvindex=77
+== btree_vacuum_object: btid=0|4800 oid=0|4737|2 delete_mvccid=5
+== skip debug check: mvccid=5 threshold=5 rcvindex=49
+== skip debug check: mvccid=5 threshold=5 rcvindex=77
+== btree_vacuum_object: btid=0|4800 oid=0|4737|1 delete_mvccid=5
+== skip debug check: mvccid=5 threshold=5 rcvindex=77
+== btree_vacuum_object: btid=0|4672 oid=0|4737|1 delete_mvccid=5
+== skip debug check: mvccid=5 threshold=5 rcvindex=44
+== btree_vacuum_insert_mvccid: btid=0|4800 oid=0|4737|4 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4672 oid=0|4737|4 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4800 oid=0|4737|3 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4672 oid=0|4737|3 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4800 oid=0|4737|2 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4672 oid=0|4737|2 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4800 oid=0|4737|1 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|4672 oid=0|4737|1 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|2368 oid=0|2433|33 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|2304 oid=0|2433|33 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|2496 oid=0|2561|45 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1216 oid=0|1284|1 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1152 oid=0|1284|1 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1088 oid=0|1284|1 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|2368 oid=0|2433|32 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|2304 oid=0|2433|32 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|2496 oid=0|2561|44 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1344 oid=0|1416|44 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1536 oid=0|1605|30 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1472 oid=0|1605|30 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1344 oid=0|1416|43 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1536 oid=0|1605|29 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1472 oid=0|1605|29 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1344 oid=0|1417|1 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1536 oid=0|1605|28 insert_mvccid=4
+== btree_vacuum_insert_mvccid: btid=0|1472 oid=0|1605|28 insert_mvccid=4
+cub_admin: /home/vimkim/gh/cb/CBRD-28275-probe/src/query/vacuum.c:7916: DISK_ISVALID vacuum_check_not_vacuumed_rec_header(THREAD_ENTRY*, OID*, OID*, MVCC_REC_HEADER*, int): Assertion `false' failed.
+
+Program received signal SIGABRT, Aborted.
+0x00007ffff7c8bedc in __pthread_kill_implementation () from /lib64/libc.so.6
+== process exited

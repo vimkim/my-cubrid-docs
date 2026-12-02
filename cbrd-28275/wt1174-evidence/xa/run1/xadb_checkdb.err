@@ -1,0 +1,80 @@
+
+Time: 12/03/26 04:54:47.338 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/boot_cl.c, line 1171
+boot_restart_client: register client { type 7 db xadb user DBA password **** program checkdb login vimkim host dev2 pid 2725288 }
+
+Time: 12/03/26 04:54:47.371 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/storage/file_io.c, line 1953
+Created volume /home/vimkim/gh/cb/CBRD-28275-probe/.cub-workenv/databases/xadb/xadb_dwb
+
+Time: 12/03/26 04:54:47.373 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_manager.c, line 1115
+LOG INITIALIZE
+	db_fullname = /home/vimkim/gh/cb/CBRD-28275-probe/.cub-workenv/databases/xadb/xadb 
+	logpath = /home/vimkim/gh/cb/CBRD-28275-probe/.cub-workenv/databases/xadb 
+	prefix_logname = xadb 
+	ismedia_crash = 0 
+
+Time: 12/03/26 04:54:47.384 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 811
+RECOVERY: start with 170|2096 and stop at -1
+Time: 12/03/26 04:54:47.384 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 856  CODE = -1128, Tran = -1, EID = 1
+Log recovery is started.
+
+Time: 12/03/26 04:54:47.384 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 860  CODE = -1296, Tran = -1, EID = 2
+Log recovery: ANALYSIS Phase is started.
+
+Time: 12/03/26 04:54:47.384 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 2813
+log_recovery_analysis: log page 170, checksum 489030596
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 865  CODE = -1300, Tran = -1, EID = 3
+Log recovery: ANALYSIS Phase is finished.
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 901  CODE = -1297, Tran = -1, EID = 4
+Log recovery: REDO Phase is started. Log pages to redo: 1, Log records to redo: 0.
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 4330  CODE = -1299, Tran = -1, EID = 5
+Log recovery: REDO Phase is being finished up.
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 906  CODE = -1300, Tran = -1, EID = 6
+Log recovery: REDO Phase is finished.
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 4939  CODE = -1298, Tran = -1, EID = 7
+Log recovery: UNDO Phase is started. Log pages to undo: 0, transactions to undo: 0.
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 5397  CODE = -1299, Tran = -1, EID = 8
+Log recovery: UNDO Phase is being finished up.
+
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 919  CODE = -1300, Tran = -1, EID = 9
+Log recovery: UNDO Phase is finished.
+
+Time: 12/03/26 04:54:47.385 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/storage/heap_file.c, line 5025
+heap_bestspace_rv_finish: 0 entries, 0 heaps, 0 sectors pending, 0 classes gone, 0 not known
+Time: 12/03/26 04:54:47.385 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_page_buffer.c, line 7436  CODE = -977, Tran = -1, EID = 10
+Checkpoint started (previous checkpoint page id: 170, previous redo page id: 170).
+
+Time: 12/03/26 04:54:47.385 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_page_buffer.c, line 7438
+start checkpoint
+
+Time: 12/03/26 04:54:47.386 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/storage/page_buffer.c, line 11754
+flushing page 0|0 to disk without logging.
+
+Time: 12/03/26 04:54:47.388 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_page_buffer.c, line 7894  CODE = -978, Tran = -1, EID = 11
+Checkpoint finished (checkpoint page id: 170, checkpoint redo page id: 170, flushed page count: 0).
+
+Time: 12/03/26 04:54:47.388 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_page_buffer.c, line 7896
+end checkpoint
+
+Time: 12/03/26 04:54:47.392 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_recovery.c, line 1009  CODE = -1129, Tran = -1, EID = 12
+Log recovery is finished.
+
+Time: 12/03/26 04:54:47.392 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/storage/file_io.c, line 2435
+Destroyed volume /home/vimkim/gh/cb/CBRD-28275-probe/.cub-workenv/databases/xadb/xadb_lgar_t
+
+Time: 12/03/26 04:54:47.392 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/storage/file_io.c, line 1953
+Created volume /home/vimkim/gh/cb/CBRD-28275-probe/.cub-workenv/databases/xadb/xadb_lgar_t
+
+Time: 12/03/26 04:54:47.396 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/log_manager.c, line 1677
+log_initialize_internal: end of log initializaton, append_lsa = (170|2512) 
+
+Time: 12/03/26 04:54:47.420 - NOTIFICATION *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/query/vacuum.c, line 1015  CODE = -1190, Tran = -1, EID = 13
+Stand-alone vacuum execution is started.
+
+Time: 12/03/26 04:54:47.420 - DEBUG *** file /home/vimkim/gh/cb/CBRD-28275-probe/src/query/vacuum.c, line 1016
+Stand-alone vacuum start.

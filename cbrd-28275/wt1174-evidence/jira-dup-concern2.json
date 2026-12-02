@@ -1,0 +1,619 @@
+{
+ "schema": "cubrid-jira-dup/candidates/1",
+ "query": {
+  "source": "title",
+  "key": null,
+  "title": "SA vacuum processes log records of an in-doubt 2PC prepared transaction and corrupts b-tree entries",
+  "time": "2026-12-03T05:00:08.801436+09:00",
+  "time_reference": "now"
+ },
+ "k": 20,
+ "started_at": "2026-12-03T05:00:08.801436+09:00",
+ "finished_at": "2026-12-03T05:00:13.328163+09:00",
+ "complete": true,
+ "errors": [],
+ "index": {
+  "path": "/home/vimkim/.cache/cubrid-jira-dup",
+  "issues": 8582,
+  "synced_at": "2026-12-02T20:00:08.832623+00:00",
+  "last_sync_attempt": "2026-12-02T20:00:08.832623+00:00",
+  "complete": true
+ },
+ "method": {
+  "name": "hybrid",
+  "config": {
+   "name": "hybrid",
+   "weights": {
+    "L": 2,
+    "D": 1,
+    "T": 1,
+    "TD": 1,
+    "S": 4
+   },
+   "recency": 0.0,
+   "rrf_k": 10,
+   "depth": 200,
+   "recency_days": 7.0,
+   "stack_frames": 2,
+   "model": "intfloat/multilingual-e5-small",
+   "lexical": "lucene bm25 as in bm25s, k1 1.5, b 0.75, text.tokenize tokens, repeated query tokens count",
+   "fusion": "sum(w / (rrf_k + rank)) + recency / (1 + age_days / recency_days) / (rrf_k + 1)"
+  }
+ },
+ "timings_ms": {
+  "sync": 1885.2,
+  "load": 258.8,
+  "model_load": 2077.3,
+  "embed": 168.9,
+  "search": 136.5,
+  "total": 4526.7
+ },
+ "candidates": [
+  {
+   "rank": 1,
+   "key": "CBRD-28263",
+   "url": "https://jira.cubrid.org/browse/CBRD-28263",
+   "summary": "Vacuum removes the record and the index key of a row deleted by an in-doubt 2PC transaction after a restart",
+   "issuetype": "Correct Error",
+   "status": "Open",
+   "resolution": null,
+   "fix_versions": [],
+   "parent_key": null,
+   "components": [
+    "Log/Recovery",
+    "MVCC"
+   ],
+   "created": "2026-11-19T17:32:53+09:00",
+   "signals": {
+    "lexical_rank": 5,
+    "semantic_rank": 16,
+    "title_rank": 1,
+    "title_semantic_rank": 1,
+    "stack_rank": null,
+    "created_days_before": 13.5,
+    "shared_identifiers": [
+     "vacuum_process_log_block",
+     "btree_vacuum_object"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 2,
+   "key": "CBRD-28198",
+   "url": "https://jira.cubrid.org/browse/CBRD-28198",
+   "summary": "Standalone boot removes the index key of a row that an in-doubt 2PC transaction deleted",
+   "issuetype": "Correct Error",
+   "status": "Open",
+   "resolution": null,
+   "fix_versions": [],
+   "parent_key": null,
+   "components": [
+    "Log/Recovery",
+    "MVCC"
+   ],
+   "created": "2026-11-18T21:15:27+09:00",
+   "signals": {
+    "lexical_rank": 3,
+    "semantic_rank": 9,
+    "title_rank": 2,
+    "title_semantic_rank": 56,
+    "stack_rank": null,
+    "created_days_before": 14.3,
+    "shared_identifiers": [
+     "vacuum_process_log_block",
+     "btree_vacuum_object",
+     "btree_vacuum_insert_mvccid"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 3,
+   "key": "CBRD-27079",
+   "url": "https://jira.cubrid.org/browse/CBRD-27079",
+   "summary": "[bugfix] Unique/FK checks proceed against in-doubt 2PC inserts after restart",
+   "issuetype": "Correct Error",
+   "status": "Resolved",
+   "resolution": "Done",
+   "fix_versions": [
+    "guava"
+   ],
+   "parent_key": null,
+   "components": [
+    "Lock",
+    "Log/Recovery",
+    "MVCC"
+   ],
+   "created": "2026-07-16T17:29:08+09:00",
+   "signals": {
+    "lexical_rank": 1,
+    "semantic_rank": 27,
+    "title_rank": 10,
+    "title_semantic_rank": 126,
+    "stack_rank": null,
+    "created_days_before": 139.5,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 4,
+   "key": "CBRD-31",
+   "url": "https://jira.cubrid.org/browse/CBRD-31",
+   "summary": "[MVCC] VACUUM",
+   "issuetype": "Sub-task",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "10.0"
+   ],
+   "parent_key": "CBRD-2",
+   "components": [
+    "Performance"
+   ],
+   "created": "2013-07-22T05:12:13+09:00",
+   "signals": {
+    "lexical_rank": 2,
+    "semantic_rank": 1,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 4882.0,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 5,
+   "key": "CBRD-116",
+   "url": "https://jira.cubrid.org/browse/CBRD-116",
+   "summary": "[MVCC] Fix regression bugs/crashes for new vacuum implementation",
+   "issuetype": "Sub-task",
+   "status": "Closed",
+   "resolution": "Completed",
+   "fix_versions": [
+    "10.0"
+   ],
+   "parent_key": "CBRD-2",
+   "components": [
+    "MVCC"
+   ],
+   "created": "2014-05-19T17:19:42+09:00",
+   "signals": {
+    "lexical_rank": 6,
+    "semantic_rank": 2,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 4580.5,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 6,
+   "key": "CBRD-20144",
+   "url": "https://jira.cubrid.org/browse/CBRD-20144",
+   "summary": "[VACUUM] Transaction based vacuum jobs",
+   "issuetype": "Improve Function/Performance",
+   "status": "Closed",
+   "resolution": "By Design",
+   "fix_versions": [
+    "10.1"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID",
+    "MVCC"
+   ],
+   "created": "2016-03-21T19:03:48+09:00",
+   "signals": {
+    "lexical_rank": 7,
+    "semantic_rank": 7,
+    "title_rank": 37,
+    "title_semantic_rank": 135,
+    "stack_rank": null,
+    "created_days_before": 3908.4,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 7,
+   "key": "CBRD-99",
+   "url": "https://jira.cubrid.org/browse/CBRD-99",
+   "summary": "[MVCC] Vacuum dynamic b-tree MVCC information",
+   "issuetype": "Sub-task",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "10.0"
+   ],
+   "parent_key": "CBRD-2",
+   "components": [
+    "MVCC",
+    "Performance"
+   ],
+   "created": "2014-03-20T20:55:51+09:00",
+   "signals": {
+    "lexical_rank": 11,
+    "semantic_rank": 81,
+    "title_rank": 8,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 4640.3,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 8,
+   "key": "CBRD-22137",
+   "url": "https://jira.cubrid.org/browse/CBRD-22137",
+   "summary": "Core dumped in vacuum_check_not_vacuumed_rec_header at src/query/vacuum.c:7301",
+   "issuetype": "Correct Error",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "cherry",
+    "10.1 Patch 3"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID"
+   ],
+   "created": "2018-06-11T11:35:46+09:00",
+   "signals": {
+    "lexical_rank": 12,
+    "semantic_rank": 5,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 3096.7,
+    "shared_identifiers": [
+     "newest_mvccid"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 9,
+   "key": "CBRD-22345",
+   "url": "https://jira.cubrid.org/browse/CBRD-22345",
+   "summary": "Core dumped in vacuum_consume_buffer_log_blocks at src/query/vacuum.c:5092",
+   "issuetype": "Correct Error",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "cherry",
+    "10.1 Patch 3"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID"
+   ],
+   "created": "2018-09-26T13:11:42+09:00",
+   "signals": {
+    "lexical_rank": 57,
+    "semantic_rank": 4,
+    "title_rank": 72,
+    "title_semantic_rank": 24,
+    "stack_rank": null,
+    "created_days_before": 2989.7,
+    "shared_identifiers": [
+     "newest_mvccid"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 10,
+   "key": "CBRD-26942",
+   "url": "https://jira.cubrid.org/browse/CBRD-26942",
+   "summary": "Lock: Decouple INSERT from per-row locking to remove lock-table accumulation (transaction-keyed unique/FK wait)",
+   "issuetype": "Improve Function/Performance",
+   "status": "Resolved",
+   "resolution": "Done",
+   "fix_versions": [
+    "guava"
+   ],
+   "parent_key": null,
+   "components": [
+    "Lock",
+    "MVCC"
+   ],
+   "created": "2026-06-16T19:56:25+09:00",
+   "signals": {
+    "lexical_rank": 4,
+    "semantic_rank": null,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 169.4,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 11,
+   "key": "CBRD-20012",
+   "url": "https://jira.cubrid.org/browse/CBRD-20012",
+   "summary": "[Regression][banana]checkdb cause \"Found not vacuumed entries in heap.\"",
+   "issuetype": "Correct Error",
+   "status": "Open",
+   "resolution": null,
+   "fix_versions": [],
+   "parent_key": null,
+   "components": [
+    "CUBRID",
+    "Regression"
+   ],
+   "created": "2016-03-08T15:47:59+09:00",
+   "signals": {
+    "lexical_rank": 15,
+    "semantic_rank": 13,
+    "title_rank": 142,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 3921.6,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 12,
+   "key": "CBRD-98",
+   "url": "https://jira.cubrid.org/browse/CBRD-98",
+   "summary": "[MVCC] Dropped classes/indexes for vacuum",
+   "issuetype": "Sub-task",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "10.0"
+   ],
+   "parent_key": "CBRD-2",
+   "components": [
+    "MVCC",
+    "Performance",
+    "SM"
+   ],
+   "created": "2014-03-20T20:47:28+09:00",
+   "signals": {
+    "lexical_rank": 9,
+    "semantic_rank": 32,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 4640.3,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 13,
+   "key": "CBRD-23226",
+   "url": "https://jira.cubrid.org/browse/CBRD-23226",
+   "summary": "Separate process vacuum data logic for SA and server modes",
+   "issuetype": "Refactoring",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "cherry"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID"
+   ],
+   "created": "2019-09-02T21:19:15+09:00",
+   "signals": {
+    "lexical_rank": 197,
+    "semantic_rank": null,
+    "title_rank": 20,
+    "title_semantic_rank": 2,
+    "stack_rank": null,
+    "created_days_before": 2648.3,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 14,
+   "key": "CBRD-20143",
+   "url": "https://jira.cubrid.org/browse/CBRD-20143",
+   "summary": "[VACUUM] Page-based vacuum data storage",
+   "issuetype": "Improve Function/Performance",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "10.1"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID",
+    "MVCC"
+   ],
+   "created": "2016-03-21T18:59:51+09:00",
+   "signals": {
+    "lexical_rank": 8,
+    "semantic_rank": 77,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 3908.4,
+    "shared_identifiers": [
+     "newest_mvccid"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 15,
+   "key": "CBRD-20289",
+   "url": "https://jira.cubrid.org/browse/CBRD-20289",
+   "summary": "[Regression][shell] core is dumped by cub_server in vacuum_verify_vacuum_data_debug at ../../src/query/vacuum.c:6644",
+   "issuetype": "Correct Error",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "10.1"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID",
+    "Regression"
+   ],
+   "created": "2016-06-01T16:18:17+09:00",
+   "signals": {
+    "lexical_rank": 10,
+    "semantic_rank": 39,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 3836.5,
+    "shared_identifiers": [
+     "newest_mvccid",
+     "vacuum_process_log_block"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 16,
+   "key": "CBRD-124",
+   "url": "https://jira.cubrid.org/browse/CBRD-124",
+   "summary": "[Vacuum] Optimize b-tree vacuuming",
+   "issuetype": "Sub-task",
+   "status": "Closed",
+   "resolution": "Completed",
+   "fix_versions": [
+    "10.0"
+   ],
+   "parent_key": "CBRD-2",
+   "components": [
+    "MVCC",
+    "SM"
+   ],
+   "created": "2014-05-19T18:57:36+09:00",
+   "signals": {
+    "lexical_rank": 42,
+    "semantic_rank": null,
+    "title_rank": 5,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 4580.4,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 17,
+   "key": "CBRD-21506",
+   "url": "https://jira.cubrid.org/browse/CBRD-21506",
+   "summary": "loading an index without blocking updates",
+   "issuetype": "Improve Function/Performance",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "cherry"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID"
+   ],
+   "created": "2017-08-01T17:52:10+09:00",
+   "signals": {
+    "lexical_rank": 13,
+    "semantic_rank": 62,
+    "title_rank": null,
+    "title_semantic_rank": null,
+    "stack_rank": null,
+    "created_days_before": 3410.5,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 18,
+   "key": "CBRD-23384",
+   "url": "https://jira.cubrid.org/browse/CBRD-23384",
+   "summary": "Core dumped in vacuum_produce_log_block_data at src/query/vacuum.c:2779",
+   "issuetype": "Correct Error",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "cherry"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID"
+   ],
+   "created": "2019-10-08T14:36:23+09:00",
+   "signals": {
+    "lexical_rank": null,
+    "semantic_rank": 55,
+    "title_rank": 73,
+    "title_semantic_rank": 4,
+    "stack_rank": null,
+    "created_days_before": 2612.6,
+    "shared_identifiers": [
+     "newest_mvccid"
+    ],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 19,
+   "key": "CBRD-22338",
+   "url": "https://jira.cubrid.org/browse/CBRD-22338",
+   "summary": "Core dumped in vacuum_data_load_and_recover at src/query/vacuum.c:4168",
+   "issuetype": "Correct Error",
+   "status": "Closed",
+   "resolution": "Fixed",
+   "fix_versions": [
+    "cherry"
+   ],
+   "parent_key": null,
+   "components": [
+    "CUBRID"
+   ],
+   "created": "2018-09-21T18:59:26+09:00",
+   "signals": {
+    "lexical_rank": 66,
+    "semantic_rank": 10,
+    "title_rank": 98,
+    "title_semantic_rank": 74,
+    "stack_rank": null,
+    "created_days_before": 2994.4,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  },
+  {
+   "rank": 20,
+   "key": "CBRD-28199",
+   "url": "https://jira.cubrid.org/browse/CBRD-28199",
+   "summary": "Standalone mode stops at exit on a database that holds an in-doubt 2PC transaction",
+   "issuetype": "Correct Error",
+   "status": "Open",
+   "resolution": null,
+   "fix_versions": [],
+   "parent_key": null,
+   "components": [
+    "Log/Recovery",
+    "Transaction"
+   ],
+   "created": "2026-11-18T21:15:33+09:00",
+   "signals": {
+    "lexical_rank": 135,
+    "semantic_rank": null,
+    "title_rank": 3,
+    "title_semantic_rank": 148,
+    "stack_rank": null,
+    "created_days_before": 14.3,
+    "shared_identifiers": [],
+    "shared_error_codes": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+No symbol table is loaded.  Use the "file" command.
+Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]
+Warning: 'set logging on', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled on'.
+
+Warning: 'set logging off', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled off'.
+
+Function "log_recovery_2pc_reactivate_mvccids" not defined.
+Breakpoint 1 (log_recovery_2pc_reactivate_mvccids) pending.
+Function "xvacuum" not defined.
+Breakpoint 2 (xvacuum) pending.
+No source file named vacuum.c.
+Breakpoint 3 (vacuum.c:3721) pending.
+Download failed: No route to host.  Continuing without separate debug info for system-supplied DSO at 0x7ffff7fc5000.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libm.so.6.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libgcc_s.so.1.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libc.so.6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+== reactivate: before: lowest_active=6
+== xvacuum: global_oldest_visible=5 lowest_active=5 mvcc_next_id=6
+== in-block record: mvccid=5 threshold=5 rcvindex=83 block{oldest=4 newest=5} start_lsa=170|1240 sa_partial=1
+#0  vacuum_process_log_block (thread_p=0x555555674fa0, data=0x7fffffff8970, sa_mode_partial_block=true) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/vacuum.c:3721
+#1  0x00007ffff68889e2 in vacuum_sa_run_job (thread_p=0x555555674fa0, data_entry=..., is_partial=true, perf_tracker=...) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/vacuum.c:971
+#2  0x00007ffff6888f9c in xvacuum (thread_p=0x555555674fa0) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/vacuum.c:1093
+#3  0x00007ffff6ae07a0 in boot_restart_server (thread_p=0x555555674fa0, print_restart=false, db_name=0x7fffffffb258 "xadb", from_backup=false, check_coll_and_timezone=0x7fffffffaece, r_args=0x0, skip_vacuum=false) at /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/boot_sr.c:2721
+#4  0x00007ffff6ae1681 in xboot_register_client (thread_p=0x0, client_credential=0x7fffffffb170, client_lock_wait=-1, client_isolation=TRAN_READ_COMMITTED, tran_state=0x7fffffffb0cc, server_credential=0x7ffff79a25e0 <boot_Server_credential>) at /home/vimkim/gh/cb/CBRD-28275-probe/src/transaction/boot_sr.c:3325
+#5  0x00007ffff637b01a in boot_register_client (client_credential=0x7fffffffb170, client_lock_wait=-1, client_isolation=TRAN_READ_COMMITTED, tran_state=0x7fffffffb0cc, server_credential=0x7ffff79a25e0 <boot_Server_credential>) at /home/vimkim/gh/cb/CBRD-28275-probe/src/communication/network_interface_cl.c:4048
+Kill the program being debugged? (y or n) [answered Y; input not from terminal]
+[Inferior 1 (process 2753285) killed]
+Are you sure you want to quit? (y or n)

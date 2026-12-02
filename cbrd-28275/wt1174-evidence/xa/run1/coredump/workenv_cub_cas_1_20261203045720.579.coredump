@@ -1,0 +1,32 @@
+process info : workenv_cub_cas_1 
+
+[30] 0x000000000068b7ab: er_dump_call_stack_internal(print_output&) at /home/vimkim/gh/cb/CBRD-28275-probe/src/base/stack_dump.c:388
+[29] 0x000000000068bc6a: er_dump_call_stack(_IO_FILE*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/base/stack_dump.c:520
+[28] 0x0000000000644f28: er_print_crash_callstack at /home/vimkim/gh/cb/CBRD-28275-probe/src/base/error_manager.c:3444
+[27] 0x00005625e49fceee: unknown function at workenv_cub_cas_1
+[26] 0x000000000003ebf0: __restore_rt at ??:?
+[25] 0x0000000000101fa7: __libc_poll at :?
+[24] 0x00000000006dc28f: css_readn(int, char*, int, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/connection_support.cpp:479
+[23] 0x00000000006dc67f: css_net_recv(css_conn_entry*, char*, int*, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/connection_support.cpp:652
+[22] 0x00000000006dd19e: css_net_read_header(css_conn_entry*, char*, int*, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/connection_support.cpp:1465
+[21] 0x00000000006d831b: connection_cl::css_receive_data(css_conn_entry*, unsigned short, char**, int*, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/connection_cl.cpp:559
+[20] 0x00000000006dbb03: client_support::css_receive_data_from_server_with_timeout(unsigned int, char**, int*, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/client_support.cpp:693
+[19] 0x00000000006dba7a: client_support::css_receive_data_from_server(unsigned int, char**, int*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/connection/client_support.cpp:669
+[18] 0x00000000006d16d2: net_client_request_with_callback(int, char*, int, char*, int, char*, int, char*, int, char**, int*, char**, int*, char**, int*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/communication/network_cl.c:1215
+[17] 0x00000000006c4ca6: qmgr_execute_query(xasl_id const*, unsigned long*, int, db_value const*, int, cache_time*, cache_time*, int) at /home/vimkim/gh/cb/CBRD-28275-probe/src/communication/network_interface_cl.c:7935
+[16] 0x0000000000b6a793: execute_query(xasl_id const*, unsigned long*, int, db_value const*, qfile_list_id**, int, cache_time*, cache_time*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/query_cl.c:200
+[15] 0x0000000000b3b5fd: do_execute_select(parser_context*, parser_node*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/execute_statement.c:17644
+[14] 0x0000000000b21d82: do_execute_statement(parser_context*, parser_node*) at /home/vimkim/gh/cb/CBRD-28275-probe/src/query/execute_statement.c:4660
+[13] 0x0000000000629487: db_do_statement_with_savepoint(parser_context*, parser_node*, int (*)(parser_context*, parser_node*)) at /home/vimkim/gh/cb/CBRD-28275-probe/src/compat/db_vdb.c:3230
+[12] 0x000000000062a14f: db_execute_and_keep_statement_local(db_session*, int, db_query_result**) at /home/vimkim/gh/cb/CBRD-28275-probe/src/compat/db_vdb.c:3612
+[11] 0x000000000062ec2d: db_execute_and_keep_statement at /home/vimkim/gh/cb/CBRD-28275-probe/src/compat/db_vdb.c:5639
+[10] 0x00005625e49d7697: unknown function at workenv_cub_cas_1
+[09] 0x00005625e49cef22: unknown function at workenv_cub_cas_1
+[08] 0x00005625e49ce3ae: unknown function at workenv_cub_cas_1
+[07] 0x00005625e49cc46a: unknown function at workenv_cub_cas_1
+[06] 0x00005625e49fc9fd: unknown function at workenv_cub_cas_1
+[05] 0x00005625e49ca831: unknown function at workenv_cub_cas_1
+[04] 0x00005625e49ca79e: unknown function at workenv_cub_cas_1
+[03] 0x00000000000295d0: __libc_start_call_main at ??:?
+[02] 0x0000000000029680: __libc_start_main_alias_2 at :?
+[01] 0x00005625e49ca605: unknown function at workenv_cub_cas_1

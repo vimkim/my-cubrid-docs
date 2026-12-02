@@ -1,0 +1,16 @@
++ java -cp /mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-28275/11a03683-3d88-4594-a90e-4faf824110a7/scratchpad/cls:/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-28275/11a03683-3d88-4594-a90e-4faf824110a7/scratchpad/cubrid_jdbc.jar XaProbe 41101 xadb select
+Q: select a, b, length(c) from t order by a
+  1 10 40000 
+  2 20 40000 
+  3 30 40000 
+  4 40 40000 
+Q: select /*+ index_ss */ a, b from t where a >= 0 using index pk_t_a order by a
+  1 10 
+  2 20 
+  3 30 
+  4 40 
+Q: select a, b from t where b >= 0 using index t_b order by b
+  1 10 
+  2 20 
+  3 30 
+  4 40 

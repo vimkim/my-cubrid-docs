@@ -1,0 +1,15 @@
++ java -cp /mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-28275/11a03683-3d88-4594-a90e-4faf824110a7/scratchpad/cls:/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-28275/11a03683-3d88-4594-a90e-4faf824110a7/scratchpad/cubrid_jdbc.jar XaProbe 41101 xadb select
+Q: select a, b, length(c) from t order by a
+Exception in thread "main" cubrid.jdbc.driver.CUBRIDException: Semantic: System error (info) in /home/vimkim/gh/cb/CBRD-28275-probe/src/optimizer/query_graph.c (line: 6075) select [dba.t].[a], [dba.t].[b],  char_length([dba.t].[c]) from [dba.t] [dba.t] order by 1?193="en_US";194="en_US";249="Asia/Seoul";user=0|833|1;bind_var_cnt=0[CAS INFO-localhost:41101,1,2782730],[SESSION-4],[URL-jdbc:cubrid:localhost:41101:xadb:dba:********:].
+	at cubrid.jdbc.jci.UConnection.createJciException(UConnection.java:2008)
+	at cubrid.jdbc.jci.UInputBuffer.<init>(UInputBuffer.java:172)
+	at cubrid.jdbc.jci.UConnection.receive(UConnection.java:1916)
+	at cubrid.jdbc.jci.UConnection.send_recv_msg(UConnection.java:1898)
+	at cubrid.jdbc.jci.UConnection.send_recv_msg(UConnection.java:1910)
+	at cubrid.jdbc.jci.UConnection.prepareInternal(UConnection.java:1336)
+	at cubrid.jdbc.jci.UConnection.prepare(UConnection.java:837)
+	at cubrid.jdbc.jci.UConnection.prepare(UConnection.java:819)
+	at cubrid.jdbc.driver.CUBRIDConnection.prepare(CUBRIDConnection.java:645)
+	at cubrid.jdbc.driver.CUBRIDStatement.prepare(CUBRIDStatement.java:1093)
+	at cubrid.jdbc.driver.CUBRIDStatement.executeQuery(CUBRIDStatement.java:221)
+	at XaProbe.main(XaProbe.java:79)
