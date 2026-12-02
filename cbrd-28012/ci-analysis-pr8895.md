@@ -51,6 +51,30 @@ All three failures are still `unlikely` to be caused by this PR, because the PR 
 
 Evidence: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8895/59128a630c51e095cbcdfc2c92d6227592c34fde/observations/20261202T163048.042948986Z-3649395-0/result.json`. The job log excerpt is from `gh run view 46882227666 --job 143466302033 --log`, line 1174.
 
+## Update: local reproduction and CI stack (2026-12-03 02:48 KST)
+
+**Not reproduced locally. The CI stack was found in the CTP `.err` file.** No CBRD issue was filed, no rule was approved, and no rerun was started. Those actions wait for the user's decision.
+
+- **Asserting stack (observed, CI `ctp_log.tgz`, `cbrd_26659_oos_fk_actions.err`, from core `core.1060`; the core itself was not archived):**
+  `pgbuf_fix_debug (fetch_mode=NEW_PAGE)` ← `file_alloc` (`file_manager.c:5453`, the `f_init` NEW_PAGE fix) ← `oos_file_alloc_new` (`oos_file.cpp:3157`) ← `oos_alloc_page_with_reclaim` ← `oos_find_best_page` (`OOS_FINDSPACE_NOTFOUND`, rec_length 5144) ← `oos_insert_single_page_batch` ← `oos_insert_many` ← `heap_oos_insert_serialized_values` ← `heap_oos_finalize_record` ← `locator_finalize_oos_record` ← `locator_insert_force` ← `qexec_execute_insert`.
+- **Page:** VPID {8514, 0}, the first data page of the new OOS file VFID {8512, 0} (header 8512, OOS stats page 8513). The worker decoded it from the `undo_log_data_buf` of frame #9.
+- **Meaning (code reading):** The assertion fires only on a buffer hit whose BCB still holds a typed page with a permanent LSA. Page 8514 was still in the buffer pool from an earlier life when `file_alloc` gave it to the new OOS file.
+- **Hypothesis (untested, low–medium confidence):** Since CBRD-27151 (`063d84e537`, #7785), dropping a permanent file discards its buffered pages in bulk with `pgbuf_discard_pages_of_sectors()` (`page_buffer.c:3705`). That function requires that no one can fix those pages concurrently, and its pool-scan branch reads `bufptr->vpid` without the BCB mutex. A page that survives the discard (for example, one held by vacuum, a flush, or a fixer the unlocked scan misses), and whose sector is then reserved again, would hit this assertion. This ties the crash to file destroy and sector reuse, not to the FK logic.
+- **Falsifier:** A stack or trace that shows page 8514 was never in the buffer before this allocation, or a reproduction on an engine without `063d84e537`.
+- **Local reproduction (observed):** Worktree `CBRD-28012` (`src/` identical to `fc874e82`), `debug_gcc` (-O0), native cubrid-testkit, testcase SHA `a86a99543dc`. 78 executions of the case, all OK, about 65 minutes:
+  - 41 iterations of the whole `cbrd_26659/cases` directory, fresh DB and reused DB
+  - the CI shard 09 prefix (cases 1..323) in one DB
+  - 30 single-file runs in a reused DB
+  - 6 single-file runs, each on a fresh DB
+- **Limitations:**
+  - CI used an `optdebug` build, the CTP runner, and CI hardware. Locally I used -O0 with gdb attached, which changes timing.
+  - Host core capture is broken: systemd-coredump rejects dumps with `Failed to parse dumpable field`, and fixing it needs root. The worker used a gdb watcher (`watch-gdb.sh`) instead.
+- **Evidence:** `/home/vimkim/cubrid-repro/CBRD-28012-oos-fk-assert/` (`summary.md`, `run-log.md`, `core-bt-ci.txt`, `ci-core-bt-from-ctp-err.txt`, `ci-artifacts/`). Attempt artifacts are in `/home/vimkim/tk/f28012/a0*` (6.8 GB, kept).
+- **Options for the user:**
+  - (a) Repeat with an `optdebug` build and the gdb watcher.
+  - (b) Review or stress-test `pgbuf_discard_pages_of_sectors` against concurrent fixers (vacuum on dropped heap or OOS files, flush, the unlocked pool scan). A stress test would drop an OOS table while vacuum is busy, then create a new table and insert OOS values at once.
+  - (c) File a CBRD issue now, using the CI stack.
+
 ## Result
 
 | Item | Value |
