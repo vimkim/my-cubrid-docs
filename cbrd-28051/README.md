@@ -11,6 +11,7 @@ rows with STORAGE FORCE_INLINE values unable to fit.
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [ci-analysis.md](ci-analysis.md) | CI warning report for PR #8844 head fe04a2e1a4 (run 46458978180): test_shell cbrd_20145_1 histogram gains HEAP_GET_MAXSLOTTED_RECLENGTH row from the PR; test_sql collection integrity failure | 2026-12-01 | 2026-12-01 | cubrid-ci-analyze for cubrid-ci-watch request 164 |
+| [ci-analysis-run46946208832.md](ci-analysis-run46946208832.md) | CI warning report for PR #8844 head 492c574637 (run 46946208832): test_shell cbrd_27139 and cbrd_28270 also fail at merge base fc874e82 (CBRD-28579, CBRD-28580); test_sql collection integrity failure | 2026-12-03 | 2026-12-03 | cubrid-ci-analyze for cubrid-ci-watch request 187 |
 | [code-review-pr8844-42671ec/report.md](code-review-pr8844-42671ec/report.md) | Code review of PR #8844 at head 42671ec188: verdict, findings F-C1..F-C4 (P3), safety facts, replays | 2026-11-30 | 2026-11-30 | cubrid-pr-flow self-review gate |
 | [code-review-pr8844-42671ec/coverage.md](code-review-pr8844-42671ec/coverage.md) | Coverage table per path and invariant | 2026-11-30 | 2026-11-30 | Review coverage record |
 | [code-review-pr8844-42671ec/manifest.md](code-review-pr8844-42671ec/manifest.md) | Pinned SHAs, budget, agents | 2026-11-30 | 2026-11-30 | Review identity record |
