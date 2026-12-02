@@ -35,4 +35,4 @@ Standing instruction from the Herdr Commander kickoff (user vimkim, 2026-11-30, 
 ## Revision 3 (2026-12-02)
 
 - Source commit: `495191f6e1634496f2b01f7323f01decf0dcac10` (H2SU review fix 2e55885ff7 + merge of develop, which brings CBRD-28103 #8748).
-- Operation: update the existing PR #8845 body only (draft state kept, title unchanged), approved by the user on 2026-12-02 together with the review replies.
+- Operation: update the existing PR #8845 body only (ready-for-review state unchanged, title unchanged), approved by the user on 2026-12-02 together with the review replies.
