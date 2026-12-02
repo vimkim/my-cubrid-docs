@@ -1,0 +1,87 @@
+pgbuf_timed_sleep (THREAD_ENTRY * thread_p, PGBUF_BCB * bufptr)
+{
+  int r;
+  struct timespec to;
+  int wait_msecs;
+  int old_wait_msecs;
+  int save_request_latch_mode;
+  const char *client_prog_name;	/* Client program name for trans */
+  const char *client_user_name;	/* Client user name for tran */
+  const char *client_host_name;	/* Client host for tran */
+  int client_pid;		/* Client process identifier for tran */
+
+  /* After holding the mutex associated with conditional variable, release the bufptr->mutex. */
+  thread_lock_entry (thread_p);
+  PGBUF_BCB_UNLOCK (bufptr);
+
+  old_wait_msecs = wait_msecs = pgbuf_find_current_wait_msecs (thread_p);
+
+  assert (wait_msecs == LK_INFINITE_WAIT || wait_msecs == LK_ZERO_WAIT || wait_msecs == LK_FORCE_ZERO_WAIT
+	  || wait_msecs > 0);
+
+  if (wait_msecs == LK_ZERO_WAIT || wait_msecs == LK_FORCE_ZERO_WAIT)
+    {
+      wait_msecs = 0;
+    }
+  else
+    {
+      wait_msecs = pgbuf_latch_timeout_msecs;
+    }
+
+try_again:
+  pgbuf_make_latch_timeout (&to, wait_msecs);
+
+  thread_p->resume_status = THREAD_PGBUF_SUSPENDED;
+  r = thread_suspend_timeout_wakeup_and_unlock_entry (thread_p, &to, THREAD_PGBUF_SUSPENDED);
+
+  if (r == NO_ERROR)
+    {
+      thread_lock_entry (thread_p);
+      /* someone wakes up me */
+      if (thread_p->resume_status == THREAD_PGBUF_RESUMED)
+	{
+	  thread_unlock_entry (thread_p);
+	  return NO_ERROR;
+	}
+
+      /* interrupt operation */
+      thread_p->request_latch_mode = PGBUF_NO_LATCH;
+      thread_unlock_entry (thread_p);
+
+      if (pgbuf_timed_sleep_error_handling (thread_p, bufptr) == NO_ERROR)
+	{
+	  PGBUF_BCB_UNLOCK (bufptr);
+	}
+
+      er_set (ER_ERROR_SEVERITY, ARG_FILE_LINE, ER_INTERRUPTED, 0);
+      return ER_FAILED;
+    }
+  else if (r == ER_CSS_PTHREAD_COND_TIMEDOUT)
+    {
+      /* The wait returns without the entry lock. Take it again before the check below: pgbuf_wakeup_reader_writer ()
+       * grants the latch under this lock, so the check and giving up the request must be one step. */
+      thread_lock_entry (thread_p);
+
+      /* rollback operation, postpone operation, etc. */
+      if (thread_p->resume_status == THREAD_PGBUF_RESUMED)
+	{
+	  thread_unlock_entry (thread_p);
+	  return NO_ERROR;
+	}
+
+      if (logtb_is_current_active (thread_p) == false)
+	{
+	  /* wait again, with the entry lock held as for the first wait */
+	  goto try_again;
+	}
+
+      /* buffer page deadlock victim by timeout */
+      /* following order of execution is important. */
+      /* request_latch_mode == PGBUF_NO_LATCH means that the thread has waken up by timeout. This value must be set
+       * before release the mutex. */
+      save_request_latch_mode = thread_p->request_latch_mode;
+      thread_p->request_latch_mode = PGBUF_NO_LATCH;
+      thread_unlock_entry (thread_p);
+
+      if (pgbuf_timed_sleep_error_handling (thread_p, bufptr) == NO_ERROR)
+	{

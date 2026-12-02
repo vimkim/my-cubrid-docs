@@ -1,0 +1,92 @@
+pgbuf_wakeup_reader_writer (THREAD_ENTRY * thread_p, PGBUF_BCB * bufptr)
+{
+  THREAD_ENTRY *thrd_entry = NULL;
+  THREAD_ENTRY *prev_thrd_entry = NULL;
+  THREAD_ENTRY *next_thrd_entry = NULL;
+  PGBUF_ATOMIC_LATCH_IMPL impl = get_impl (&bufptr->atomic_latch), impl_new;
+  bool can_grant = false, should_stop = false;
+
+  /* the caller is holding bufptr->mutex */
+#if !defined (NDEBUG)
+
+  assert (impl.impl.latch_mode == PGBUF_NO_LATCH && impl.impl.fcnt == 0);
+#endif
+  /* fcnt == 0, bufptr->latch_mode == PGBUF_NO_LATCH */
+
+  /* how it works:
+   *
+   * we can have here multiple types of waiters:
+   * 1. PGBUF_NO_LATCH - thread gave up waiting for bcb (interrupted or timed out). just remove it from list.
+   * 2. PGBUF_LATCH_FLUSH - thread is waiting for bcb to be flushed. this is not actually a latch and thread is not
+   *    awaken here. bcb must be either marked to be flushed asynchronously or is currently in process of being flushed.
+   * 3. PGBUF_LATCH_READ - multiple threads can be waked at once (all readers at the head of the list).
+   * 4. PGBUF_LATCH_WRITE - only first waiter is waked.
+   */
+
+  for (thrd_entry = bufptr->next_wait_thrd; thrd_entry != NULL; thrd_entry = next_thrd_entry)
+    {
+      next_thrd_entry = thrd_entry->next_wait_thrd;
+
+      /* if thrd_entry->request_latch_mode is PGBUF_NO_LATCH, it means the corresponding thread has been waken up
+       * by timeout. */
+      if (thrd_entry->request_latch_mode == PGBUF_NO_LATCH)
+	{
+	  if (prev_thrd_entry == NULL)
+	    {
+	      bufptr->next_wait_thrd = next_thrd_entry;
+	    }
+	  else
+	    {
+	      prev_thrd_entry->next_wait_thrd = next_thrd_entry;
+	    }
+	  thrd_entry->next_wait_thrd = NULL;
+	  continue;
+	}
+
+      if (thrd_entry->request_latch_mode == PGBUF_LATCH_FLUSH)
+	{
+	  /* must wait for flush. we do not wake it until flush is executed. */
+	  assert (pgbuf_bcb_is_async_flush_request (bufptr) || pgbuf_bcb_is_flushing (bufptr));
+
+	  /* leave it in the wait list */
+	  prev_thrd_entry = thrd_entry;
+	  continue;
+	}
+
+      do
+	{
+	  can_grant = false;
+	  impl = get_impl (&bufptr->atomic_latch);
+	  impl_new = impl;
+	  if (impl.impl.latch_mode == PGBUF_NO_LATCH
+	      || (impl.impl.latch_mode == PGBUF_LATCH_READ && thrd_entry->request_latch_mode == PGBUF_LATCH_READ))
+	    {
+	      thread_lock_entry (thrd_entry);
+	      if (thrd_entry->request_latch_mode == PGBUF_NO_LATCH)
+		{
+		  can_grant = false;
+		  if (prev_thrd_entry == NULL)
+		    {
+		      bufptr->next_wait_thrd = next_thrd_entry;
+		    }
+		  else
+		    {
+		      prev_thrd_entry->next_wait_thrd = next_thrd_entry;
+		    }
+		  thrd_entry->next_wait_thrd = NULL;
+		  thread_unlock_entry (thrd_entry);
+		  break;
+		}
+	      can_grant = true;
+	      impl_new.impl.fcnt += thrd_entry->request_fix_count;
+	      impl_new.impl.latch_mode = (PGBUF_LATCH_MODE) (uint16_t) thrd_entry->request_latch_mode;
+	      assert_release (impl_new.impl.latch_mode == PGBUF_NO_LATCH || impl_new.impl.latch_mode == PGBUF_LATCH_READ
+			      || impl_new.impl.latch_mode == PGBUF_LATCH_WRITE
+			      || impl_new.impl.latch_mode == PGBUF_LATCH_FLUSH);
+	    }
+	  else if (impl.impl.latch_mode == PGBUF_LATCH_READ)
+	    {
+	      /* Look for other readers. */
+	      prev_thrd_entry = thrd_entry;
+	      break;
+	    }

@@ -1,0 +1,88 @@
++--------------------------------------------------------------------------------------+
+PR #8814 [CBRD-28171] Release the debug fix-tracker records of a page when latch promotion gives the page up and fails
+OPEN | ready | review: APPROVED | mergeability: MERGEABLE
+https://github.com/CUBRID/cubrid/pull/8814
+PR head: b651e4eda737f245f7928f866eeceddad9af3f0c | fetched 2026-12-02T10:49:06+00:00
+failed: 1 | pending: 0 | passed: 16 | missing: 6 | other: 3
++--------------------------------------------------------------------------------------+
+
+GitHub Actions
+  [!] FAILURE        github-actions: Check TC PRs                                   | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:53:25Z
+      https://github.com/CUBRID/cubrid/actions/runs/46343605567/job/141600700486
+  [+] SUCCESS        gha-ci: build (debug)                                          | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:01:23Z
+      https://github.com/CUBRID/cubrid/actions/runs/46338026460
+  [+] SUCCESS        gha-ci: build (release)                                        | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:01:22Z
+      https://github.com/CUBRID/cubrid/actions/runs/46338026460
+  [+] SUCCESS        gha-ci: test_medium                                            | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:07:20Z
+      https://github.com/CUBRID/cubrid/actions/runs/46338026460
+  [+] SUCCESS        gha-ci: test_shell                                             | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:46:41Z
+      https://github.com/CUBRID/cubrid/actions/runs/46338026460
+  [+] SUCCESS        gha-ci: test_sql                                               | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:25:20Z
+      https://github.com/CUBRID/cubrid/actions/runs/46338026460
+  [+] SUCCESS        gha-ci: test_sql_by_cci                                        | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:14:49Z
+      https://github.com/CUBRID/cubrid/actions/runs/46338026460
+  [-] SKIPPED        github-actions: Comment Revert PR Links                        | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:43:51Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623667/job/141559401006
+  [+] SUCCESS        github-actions: Comment on Engine PR                           | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:45:45Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623667/job/141559918609
+  [+] SUCCESS        github-actions: Create TC Branch (cubrid-testcases)            | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:44:10Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623667/job/141559399272
+  [+] SUCCESS        github-actions: Create TC Branch (cubrid-testcases-private-ex) | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:45:31Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623667/job/141559399265
+  [+] SUCCESS        github-actions: Detect PR Type                                 | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:43:51Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623667/job/141559361279
+  [-] SKIPPED        github-actions: Re-check stale verdicts                        | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:53:12Z
+      https://github.com/CUBRID/cubrid/actions/runs/46343605567/job/141600701859
+  [-] SKIPPED        github-actions: Revert TC (${{ matrix.tc-repo }})              | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:43:51Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623667/job/141559401116
+  [+] SUCCESS        github-actions: code-style                                     | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:44:35Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623596/job/141559360920
+  [+] SUCCESS        github-actions: cppcheck                                       | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:45:00Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623596/job/141559360677
+  [+] SUCCESS        github-actions: license                                        | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:43:57Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623596/job/141559360956
+  [+] SUCCESS        github-actions: memory-monitor-check                           | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:43:56Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623596/job/141559360929
+  [+] SUCCESS        github-actions: pr-style                                       | current b651e4eda737
+      2d ago | reported: 2026-11-30T00:43:54Z
+      https://github.com/CUBRID/cubrid/actions/runs/46330623596/job/141559360905
+
+CircleCI
+  [?] NOT OBSERVED   ci/circleci: build          | current b651e4eda737
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: build_debug    | current b651e4eda737
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: download-build | current b651e4eda737
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: test_medium    | current b651e4eda737
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: test_shell     | current b651e4eda737
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: test_sql       | current b651e4eda737
+      No previous result in searched history.
+
+Other checks
+  [+] SUCCESS        greptile-apps: Greptile Review | current b651e4eda737
+      2d ago | reported: 2026-11-30T02:55:11Z
+      https://app.greptile.com/-/switch-tenant?tenant=cubrid-org-2&next=%2FCUBRID%2Fcubrid%2Fpull%2F8814
+
+History: searched 0 of 0 previous PR commits; limit 5. Force-pushed-away commits are unavailable.
+Freshness = reported for PR head, not CI workflow revision. NOT OBSERVED is not queued or passed.

@@ -1,0 +1,24 @@
+ *   return:
+ *   thread_p(in/out):
+ *   resume_reason:
+ */
+static void
+thread_wakeup_internal (cubthread::entry *thread_p, thread_resume_suspend_status resume_reason, bool had_mutex)
+{
+  if (had_mutex == false)
+    {
+      thread_lock_entry (thread_p);
+    }
+
+  pthread_cond_signal (&thread_p->wakeup_cond);
+  thread_p->resume_status = resume_reason;
+
+  if (had_mutex == false)
+    {
+----
+#endif
+	      exec_yielded = logtb_exec_yield (thread_p);
+	      while (true)
+		{
+		  thread_sleep (10);	/* sleep 10 msec */
+		  logtb_wakeup_thread_with_tran_index (entry_ptr->tran_index, THREAD_RESUME_DUE_TO_INTERRUPT);

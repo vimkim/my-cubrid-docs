@@ -1,0 +1,34 @@
+    }
+
+  /* Call the logging function if any */
+  if (severity <= prm_get_integer_value (PRM_ID_ER_LOG_LEVEL)
+      && !(prm_get_bool_value (PRM_ID_ER_LOG_WARNING) == false && severity == ER_WARNING_SEVERITY)
+      && er_Fnlog[severity] != NULL)
+    {
+      // *INDENT-OFF*
+      // protect log file mutex
+      std::unique_lock<std::mutex> log_file_lock (er_Log_file_mutex); // mutex is released on destructor
+      // *INDENT-ON*
+      (*er_Fnlog[severity]) (err_id);
+
+      /* call stack dump */
+      er_call_stack_dump_on_error (severity, err_id);
+
+      /* event handler */
+      er_notify_event_on_error (err_id);
+
+      if (fp != NULL)
+	{
+	  /* print file contents */
+	  if (fseek (fp, 0L, SEEK_SET) == 0)
+	    {
+	      char buf[MAX_LINE];
+	      while (fgets (buf, MAX_LINE, fp) != NULL)
+		{
+		  fprintf (er_Msglog_fh, "%s", buf);
+		}
+	      (void) fflush (er_Msglog_fh);
+	    }
+	}
+
+no setvbuf/setbuf in error_manager.c (exit 1)
