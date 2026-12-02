@@ -1,0 +1,120 @@
+
+In the command from line 2,
+
+ERROR: Cannot define class dba.t_self because its fixed-length columns alone make every record at least 16244 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+Execute OK. (0.005220 sec) Committed. (0.000352 sec) 
+1 row affected. (0.001497 sec) Committed. (0.000178 sec) 
+1 row affected. (0.001641 sec) Committed. (0.000165 sec) 
+
+=== <Result of SELECT Command in Line 6> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.000944 sec) Committed. (0.000018 sec) 
+Execute OK. (0.002665 sec) Committed. (0.000334 sec) 
+
+In the command from line 9,
+
+ERROR: Cannot define class dba.t_alt because its fixed-length columns alone make every record at least 16244 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+
+=== <Result of SELECT Command in Line 10> ===
+
+  attr_name           
+======================
+  'a'                 
+
+1 row selected. (0.023299 sec) Committed. (0.000178 sec) 
+Execute OK. (0.003394 sec) Committed. (0.000350 sec) 
+Execute OK. (0.003882 sec) Committed. (0.000579 sec) 
+
+In the command from line 14,
+
+ERROR: Cannot define class dba.c_sr because its fixed-length columns alone make every record at least 16240 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+
+=== <Result of SELECT Command in Line 15> ===
+
+  attr_name           
+======================
+  'a'                 
+
+1 row selected. (0.013505 sec) Committed. (0.000142 sec) 
+Execute OK. (0.003116 sec) Committed. (0.000350 sec) 
+Execute OK. (0.002673 sec) Committed. (0.000410 sec) 
+Execute OK. (0.009951 sec) Committed. (0.007686 sec) 
+1 row affected. (0.000812 sec) Committed. (0.000178 sec) 
+Execute OK. (0.002355 sec) Committed. (0.001365 sec) 
+1 row affected. (0.000648 sec) Committed. (0.000163 sec) 
+
+In the command from line 23,
+
+ERROR: Cannot define class dba.c_sub because its fixed-length columns alone make every record at least 16241 bytes, which exceeds the maximum record size (16236 bytes). A record must fit in one page, and fixed-length columns take their full size even when NULL and cannot move to out-of-row storage (OOS). Reduce the size or number of fixed-length columns.
+
+
+=== <Result of SELECT Command in Line 24> ===
+
+  class_name          
+======================
+  'a_sup'             
+  'b_sup'             
+  'c_sub'             
+
+3 rows selected. (0.015200 sec) Committed. (0.000115 sec) 
+
+=== <Result of SELECT Command in Line 25> ===
+
+  attr_name             data_type                    prec  from_class_name     
+===============================================================================
+  'x'                   'BIT'                           8  'a_sup'             
+
+1 row selected. (0.019614 sec) Committed. (0.000218 sec) 
+
+=== <Result of SELECT Command in Line 26> ===
+
+              count(*)
+======================
+                     1
+
+1 row selected. (0.000981 sec) Committed. (0.000026 sec) 
+
+=== <Result of SELECT Command in Line 27> ===
+
+  index_name          
+======================
+  'i_a'               
+
+1 row selected. (0.017463 sec) Committed. (0.000159 sec) 
+1 row affected. (0.000485 sec) Committed. (0.000213 sec) 
+
+=== <Result of SELECT Command in Line 29> ===
+
+              count(*)
+======================
+                     2
+
+1 row selected. (0.000768 sec) Committed. (0.000020 sec) 
+Execute OK. (0.009383 sec) Committed. (0.001109 sec) 
+Execute OK. (0.007783 sec) Committed. (0.000882 sec) 
+
+=== <Result of SELECT Command in Line 32> ===
+
+  class_name          
+======================
+  'c_sub'             
+
+1 row selected. (0.010805 sec) Committed. (0.000114 sec) 
+Execute OK. (0.004035 sec) Committed. (0.000345 sec) 
+Execute OK. (0.006082 sec) Committed. (0.000527 sec) 
+Execute OK. (0.005556 sec) Committed. (0.000592 sec) 
+
+=== <Result of SELECT Command in Line 38> ===
+
+  attr_name           
+======================
+  'b'                 
+
+1 row selected. (0.013791 sec) Committed. (0.000138 sec) 

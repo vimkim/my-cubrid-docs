@@ -1,0 +1,15 @@
+32a33,34
+> In the command from line 39,
+> ERROR: The record cannot be stored because its size (16360 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+36,39c38
+<   'A5_COLS'             'x'                          1600  'ai_b'              
+<   'A5_COLS'             'z'                            10  NULL                
+< In the command from line 41,
+< ERROR: The record cannot be stored because its size (16360 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+---
+>   'A5_COLS'             'x'                             8  'ai_a'              
+43,44c42
+<   'A5_V'                          0
+< EXIT=0
+---
+>   'A5_V'                          1

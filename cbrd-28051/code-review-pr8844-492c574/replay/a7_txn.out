@@ -1,0 +1,48 @@
+Execute OK. (0.012431 sec) 
+Execute OK. (0.018114 sec) 
+Execute OK. (0.039911 sec) 
+1 row affected. (0.003528 sec) 
+Execute OK. (0.031863 sec) 
+1 row affected. (0.001172 sec) 
+
+In the command from line 8,
+
+ERROR: The record cannot be stored because its size (16360 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+
+=== <Result of SELECT Command in Line 9> ===
+
+  'T7_ROWS_BEFORE_COMMIT'              count(*)
+============================================
+  'T7_ROWS_BEFORE_COMMIT'                     2
+
+1 row selected. (0.003178 sec) 
+Execute OK. (0.033051 sec) 
+
+=== <Result of SELECT Command in Line 11> ===
+
+  'T7_ROWS_AFTER_COMMIT'              count(*)
+============================================
+  'T7_ROWS_AFTER_COMMIT'                     2
+
+1 row selected. (0.001689 sec) 
+
+=== <Result of SELECT Command in Line 12> ===
+
+  'T7_COLS'             attr_name                    prec  from_class_name     
+===============================================================================
+  'T7_COLS'             'x'                             8  't7_a'              
+
+1 row selected. (0.044625 sec) 
+2 rows affected. (0.001974 sec) 
+Execute OK. (0.017652 sec) 
+
+=== <Result of SELECT Command in Line 15> ===
+
+  'T7_V'                         id            v
+================================================
+  'T7_V'                          1            1
+  'T7_V'                          2            1
+
+2 rows selected. (0.001863 sec) 
+EXIT=0

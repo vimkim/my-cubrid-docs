@@ -1,0 +1,99 @@
+Execute OK. (0.006483 sec) Committed. (0.000496 sec) 
+1 row affected. (0.001645 sec) Committed. (0.000254 sec) 
+Execute OK. (0.008404 sec) Committed. (0.000428 sec) 
+
+=== <Result of SELECT Command in Line 5> ===
+
+  'D6_LEFT'                         count(*)
+============================================
+  'D6_LEFT'                                0
+
+1 row selected. (0.013037 sec) Committed. (0.000090 sec) 
+Execute OK. (0.002753 sec) Committed. (0.000320 sec) 
+Execute OK. (0.004007 sec) Committed. (0.000534 sec) 
+1 row affected. (0.001059 sec) Committed. (0.000167 sec) 
+Execute OK. (0.008451 sec) Committed. (0.000733 sec) 
+
+=== <Result of SELECT Command in Line 11> ===
+
+  'D7_LEFT'                         count(*)
+============================================
+  'D7_LEFT'                                0
+
+1 row selected. (0.012526 sec) Committed. (0.000130 sec) 
+Execute OK. (0.019921 sec) Committed. (0.000897 sec) 
+2 rows affected. (0.001854 sec) Committed. (0.000268 sec) 
+Execute OK. (0.014885 sec) Committed. (0.001139 sec) 
+
+=== <Result of SELECT Command in Line 16> ===
+
+  'D8_LEFT'                         count(*)
+============================================
+  'D8_LEFT'                                0
+
+1 row selected. (0.012561 sec) Committed. (0.000123 sec) 
+Execute OK. (0.002878 sec) Committed. (0.000339 sec) 
+Execute OK. (0.001602 sec) Committed. (0.000368 sec) 
+Execute OK. (0.003409 sec) Committed. (0.000310 sec) 
+Execute OK. (0.000106 sec) Committed. (0.000134 sec) 
+
+In line 22, column 28,
+
+ERROR: before ' ; '
+Unknown class "dba.no_such_table_a5".
+
+
+=== <Result of SELECT Command in Line 23> ===
+
+  'D9_LEFT'                         count(*)
+============================================
+  'D9_LEFT'                                1
+
+1 row selected. (0.014310 sec) Committed. (0.000114 sec) 
+Execute OK. (0.002978 sec) Committed. (0.000349 sec) 
+Execute OK. (0.002601 sec) Committed. (0.000310 sec) 
+Execute OK. (0.005846 sec) Committed. (0.000647 sec) 
+1 row affected. (0.001105 sec) Committed. (0.000162 sec) 
+Execute OK. (0.002724 sec) Committed. (0.000321 sec) 
+1 row affected. (0.000473 sec) Committed. (0.000151 sec) 
+
+In the command from line 31,
+
+ERROR: The record cannot be stored because its size (16356 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+
+=== <Result of SELECT Command in Line 32> ===
+
+  'D10_LEFT'            class_name          
+============================================
+  'D10_LEFT'            'dm_a'              
+  'D10_LEFT'            'dm_b'              
+  'D10_LEFT'            'dm_c'              
+  'D10_LEFT'            'dm_other'          
+
+4 rows selected. (0.015207 sec) Committed. (0.000121 sec) 
+
+=== <Result of SELECT Command in Line 33> ===
+
+  'D10_OTHER'                     q
+===================================
+  'D10_OTHER'                     7
+
+1 row selected. (0.000741 sec) Committed. (0.000019 sec) 
+
+=== <Result of SELECT Command in Line 34> ===
+
+  'D10_X'                      prec  from_class_name     
+=========================================================
+  'D10_X'                         8  'dm_a'              
+
+1 row selected. (0.019727 sec) Committed. (0.000154 sec) 
+1 row affected. (0.001060 sec) Committed. (0.000313 sec) 
+
+=== <Result of SELECT Command in Line 36> ===
+
+  'D10_V'                         v
+===================================
+  'D10_V'                         1
+
+1 row selected. (0.000595 sec) Committed. (0.000019 sec) 

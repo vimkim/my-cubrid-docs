@@ -1,0 +1,49 @@
+Execute OK. (0.000090 sec) Committed. (0.000055 sec) 
+Execute OK. (0.004695 sec) Committed. (0.000413 sec) 
+Execute OK. (0.002647 sec) Committed. (0.000355 sec) 
+Execute OK. (0.005392 sec) Committed. (0.000588 sec) 
+1 row affected. (0.000943 sec) Committed. (0.000158 sec) 
+Execute OK. (0.004823 sec) Committed. (0.000308 sec) 
+
+=== <Result of SELECT Command in Line 8> ===
+
+  'A6_ROW'                       id           nn
+================================================
+  'A6_ROW'                        1            0
+
+1 row selected. (0.000660 sec) Committed. (0.000017 sec) 
+
+=== <Result of SELECT Command in Line 9> ===
+
+  'A6_X'                       prec  from_class_name     
+=========================================================
+  'A6_X'                         64  'h6_b'              
+
+1 row selected. (0.020004 sec) Committed. (0.000132 sec) 
+Execute OK. (0.002633 sec) Committed. (0.000364 sec) 
+Execute OK. (0.002443 sec) Committed. (0.000331 sec) 
+Execute OK. (0.005823 sec) Committed. (0.000722 sec) 
+1 row affected. (0.001203 sec) Committed. (0.000246 sec) 
+
+In the command from line 15,
+
+ERROR: The record cannot be stored because its size (16360 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+
+=== <Result of SELECT Command in Line 16> ===
+
+  'H7_COLS'             attr_name                    prec  from_class_name     
+===============================================================================
+  'H7_COLS'             'x'                             8  'h7_a'              
+
+1 row selected. (0.021062 sec) Committed. (0.000191 sec) 
+1 row affected. (0.001328 sec) Committed. (0.000374 sec) 
+
+=== <Result of SELECT Command in Line 18> ===
+
+  'H7_V'                          v
+===================================
+  'H7_V'                          1
+
+1 row selected. (0.000595 sec) Committed. (0.000018 sec) 
+EXIT=0
