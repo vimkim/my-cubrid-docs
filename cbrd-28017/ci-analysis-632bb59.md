@@ -158,3 +158,11 @@ The baseline gives no comparison. A missing baseline is not a baseline pass and 
 - Failures: `.../runs/46894622520/attempts/1/test_shell/failures/{shell_06_issues_26_2h_cbrd_27139_cases_cbrd_27139_sh-a09e056b7e,shell_40_guava_cbrd_28270_cases_cbrd_28270_sh-48a72d8e6e,shell_06_issues_12_2h_bug_bts_6428_cases_bug_bts_6428_sh-f47e2a60d6}/`
 - Raw JUnit for shard 18: `.../test_shell/raw/shards/18/linux_shell_64bit_optdebug.xml`
 - tcr check: `tcr-shell.json`; tcc history: `hist-*.json`; jira-dup: `dup-*.json` (same temporary directory)
+
+## Addendum (2026-12-03, CBRD-28017 Space, Commander request)
+
+- **Classification for the overnight CI goal:** `blocked_on_develop_tc`. No PR defect was found. The red `test_shell` result comes from the two develop-wide testcases `cbrd_27139` and `cbrd_28270`, plus one `bug_bts_6428` harness timeout. A rerun is not useful until `develop` fixes `cbrd_27139` and `cbrd_28270`.
+- **Extra evidence:** PR #8896 (head `8fbb3ce3c5`) changes 0 engine files: it is a CI carrier for a TC-only fix on `develop`. It fails both `cbrd_27139` and `cbrd_28270` with the same TC branch content as `develop`. This makes an engine-change cause in other PRs very unlikely.
+- **Independent re-collection:** an independent `cubrid-ci collect`/`verify` of the same head gave the same assessment (incomplete only for `test_sql`) and the same three `test_shell` failures. A second `collect-base` at 2026-12-02T17:27:18Z still found all merge-base suites running.
+- **tcr write from this Space:** one more `cubrid-tcr note` on `bug_bts_6428`, with the same content as note #44. It duplicates #44.
+- No JIRA issue or tcr rule was created, as the Commander instructed.
