@@ -35,3 +35,9 @@
 
 - Source commit: `fe04a2e1a40196a048a062b4a98bcfada99a3d64`. Fix: free `template_` when the subclass check rejects DROP (F-D1, Greptile PRRT_kwDOAxqu7869kt5X).
 - Body: one Remarks line on the DROP rejection message. No new engine gtest: the SQL TCs cover self-reference, DROP of a superclass and the FORCE_INLINE ADD COLUMN cases.
+
+## Revision 5 (second develop sync)
+
+- Source commit: `0b5698b5d8879a8e337459a10ea0557e98e01232` (non-force merge of `origin/develop`). Develop took -1426 and -1427, so the new code is -1428 and `ER_LAST_ERROR` -1429. Public `tc/pr-8844` `4fbb39bb6`, private `tc/pr-8844` `6167d3f4c`.
+- TC: -1428 answers; `cbrd_26659_oos_bigone` adapted (CREATE rejected, DROP IF EXISTS); private `cbrd_20145_1/histogram.answer` gains the `HEAP_GET_MAXSLOTTED_RECLENGTH` row.
+- Develop's `test_oos_vacuum_server.cpp` and `test_oos_real_vacuum_server.cpp` do not compile against the new `heap_alloc_new_pages` signature (CBRD-27761). Local build used an uncommitted patch that passes NULL; not part of this PR.
