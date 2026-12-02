@@ -31,3 +31,8 @@ Standing instruction from the Herdr Commander kickoff (user vimkim, 2026-11-30, 
 - Source commit: `24d9de4fde4b58e5eb0412c5f9eea17adae2940a` (review fix: not_check_fk, per-row sysop, per-class failure count, ref_class_oid init).
 - Operation: update the existing PR #8845 body only (draft state kept, title unchanged), requested by the cubrid-pr-flow blocking-fix instruction.
 - Reviewer decision 3 of revision 1 (no per-row savepoint) is replaced: each row is written in one system operation, aborted on failure.
+
+## Revision 3 (2026-12-02)
+
+- Source commit: `495191f6e1634496f2b01f7323f01decf0dcac10` (H2SU review fix 2e55885ff7 + merge of develop, which brings CBRD-28103 #8748).
+- Operation: update the existing PR #8845 body only (draft state kept, title unchanged), approved by the user on 2026-12-02 together with the review replies.
