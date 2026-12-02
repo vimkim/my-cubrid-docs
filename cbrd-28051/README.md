@@ -42,3 +42,5 @@ rows with STORAGE FORCE_INLINE values unable to fit.
 | [code-review-pr8844-171a499/manifest.md](code-review-pr8844-171a499/manifest.md) | Pinned SHAs and budget for attempt 5 | 2026-12-03 | 2026-12-03 | Review identity record |
 | [code-review-pr8844-171a499/handoff.md](code-review-pr8844-171a499/handoff.md) | Handoff for the F-E1 fix and delta review | 2026-12-03 | 2026-12-03 | Follow-up required |
 | [code-review-pr8844-171a499/replay/](code-review-pr8844-171a499/replay/) | Attempt-5 replays: D-1 clauses, ADD ... INHERIT, DROP and transaction edge cases, regression replays, checkdb, ctest | 2026-12-03 | 2026-12-03 | Execution evidence |
+| [code-review-pr8844-171a499-a6/report.md](code-review-pr8844-171a499-a6/report.md) | Code review attempt 6 of PR #8844 at the unchanged head 171a4991d1 (re-dispatch after Greptile timeout): F-E1 (P2) re-confirmed, changes-required | 2026-12-03 | 2026-12-03 | cubrid-pr-flow review gate, attempt 6 |
+| [code-review-pr8844-171a499-a6/replay/](code-review-pr8844-171a499-a6/replay/) | F-E1 re-check replay and control | 2026-12-03 | 2026-12-03 | Execution evidence |
