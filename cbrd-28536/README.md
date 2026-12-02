@@ -131,8 +131,50 @@ Page fetches (release_gcc). "fit" adds `CUBRID_POC_OOS_EARLY_FIT=1`, the CBRD-28
 - WAL of a create is unchanged within 3 KB; repeated-update WAL was measured for `_db_histogram` in
   CBRD-28537 (37-58 % less).
 
+## Phase 2 result (2026-12-02): catcls rows in OOS
+
+POC commit `55b9e5c6a7`. `catcls_insert_instance`, `catcls_update_instance` and `catcls_update_class_stats`
+pass the row `catcls_put_or_value_into_record` built through `heap_prepare_oos_record` and
+`heap_oos_finalize_record` before `heap_update_logical` (same toggle). Index maintenance keeps the built row.
+The catcls readers of an existing row use `HEAP_RECDES_CONSUME_RAW_BYTES`, so they receive expanded values;
+the in-place heap update already reclaims the old row's OOS chains.
+
+- Detector (debug_gcc, CS and SA, 16 and 4 KiB): 0 REC_BIGONE writes outside the root class.
+- Correctness (`phase0/p2check.sh`, 16 and 4 KiB): view length, `_db_query_spec.spec`, partition pruning,
+  `_db_partition.pvalues` and 1000 B column comments are right after create, `ALTER VIEW`/`ADD COLUMN`/
+  `UPDATE STATISTICS`, and a server restart; after DROP, `cubrid checkdb -S` passes (it does not yet check
+  OOS references, CBRD-28275).
+
+Release_gcc with the CBRD-28550 fix, before / Phase 1+fit / Phase 2+fit:
+
+| Measure | 16 KiB | 4 KiB |
+|---|---|---|
+| WAL per `ALTER VIEW` (KB) | 145 / 145 / 107 | 147 / 147 / 113 |
+| WAL of `ADD COLUMN` on 250 columns (KB) | 1763 / 1763 / 1761 | 1822 / 1822 / 1732 |
+| WAL per view / partition create (KB) | 86, 186 / same / 86, 187 | 90, 212 / same / 91, 215 |
+| `COUNT(class_of)` over `_db_query_spec`, warm | 42 / 42 / 12 | 97 / 97 / 21 |
+| `SUM(LENGTH(spec))`, warm | 39 / 39 / 49 | 92 / 92 / 126 |
+| `SUM(LENGTH(spec))`, cold I/O reads | 32 / 32 / 32 | 83 / 83 / 83 |
+| `COUNT(pname)` over `_db_partition`, warm | 21 / 21 / 5 | 54 / 54 / 8 |
+| same, cold I/O reads | 17 / 17 / 5 | 50 / 50 / 8 |
+| pruned query on 3 partitioned tables, warm | 27 / 27 / 27 | 36 / 36 / 36 |
+| `COUNT(class_name)` over `_db_class`, warm | 9 / 9 / 9 | 27 / 27 / 24 |
+| heap + OOS pages of `_db_query_spec` | 25 / 25 / 5 + 21 | 73 / 73 / 9 + 65 |
+| heap + OOS pages of `_db_partition` | 13 / 13 / 1 + 13 | 43 / 43 / 1 + 46 |
+
+- The Phase 0 observation (`_db_query_spec` scan without the value costs as much as the full scan) is
+  explained: a heap scan assembles a REC_BIGONE record and reads every overflow page. In OOS it reads the
+  heap pages only.
+- A full read of an OOS value costs about 1 fetch more per value at 16 KiB and 3 at 4 KiB, like the trigger
+  action in Phase 1. Cold reads are the same. Cause not yet confirmed (chunk-wise reads suspected). View
+  definitions for compilation come from the class object, so only catalog queries pay it.
+- ALTER of a large catalog row writes 23-26 % less WAL: REC_BIGONE rewrites every overflow page, OOS writes
+  only the new chains.
+
 ## Next
 
-- Phase 2: catcls rows (`_db_query_spec`, `_db_partition`, `_db_class`) through the OOS preparation.
-- Phase 3: vacuum REC_BIGONE branches unreachable, removal scope, and the HA serial replication path
-  (`replication.c:600`) with an OOS `_db_serial` row.
+- Phase 3: vacuum and MVCC REC_BIGONE branches unreachable outside the root class (assert), removal scope,
+  the HA serial replication path (`replication.c:600`) with an OOS `_db_serial` row (overlaps CBRD-28292),
+  existing databases with REC_BIGONE catalog rows (OOS-ADR-0006 boot check), and the per-value fetch
+  increase of a full OOS read.
+- Follow-up POC subtask drafted in my-cubrid-jira (`issues/oos-poc-sysclass-bigone-removal.md`).
