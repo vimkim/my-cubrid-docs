@@ -1,0 +1,11 @@
+create table t (id int, v int, c1 char(2048), c2 char(2048), c3 char(2048), c4 char(2048), c5 char(2048), c6 char(2048), c7 char(2048), c8 char(2048), c9 char(2048), c10 char(2048)) partition by range (id) (partition p0 values less than (100));
+insert into t (id, v, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10) select rownum, rownum * 100, 'a','b','c','d','e','f','g','h','i','j' from db_class limit 5;
+commit;
+alter table t drop column c1, c2, c3, c4, c5, c6, c7, c8, c9, c10;
+commit;
+create table f (a int, b varchar(100));
+insert into f select rownum, md5(to_char(rownum)) || md5(to_char(rownum + 7)) from db_class a, db_class b, db_class c limit 100000;
+commit;
+delete from f;
+commit;
+select id, v from t order by id;

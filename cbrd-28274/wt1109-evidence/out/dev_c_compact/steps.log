@@ -1,0 +1,43 @@
+### install=/home/vimkim/.cub/install/CBRD-28274-r2-develop-repro/debug_gcc_nounit version=CUBRID 11.5.0 (11.5.0.3197-09a34bf) (64bit debug build for Linux) (Dec  3 2026 04:48:59)
+### createdb: cubrid createdb -F /home/vimkim/temp/cbrd-28274-r2/run/dev_c_compact/db -L /home/vimkim/temp/cbrd-28274-r2/run/dev_c_compact/db --db-volume-size=64M --log-volume-size=32M r1109 en_US.utf8
+createdb exit=0
+### master_start: setsid -w cubrid service start
+master_start exit=0
+### server_start: setsid -w cubrid server start r1109
+server_start exit=0
+### setup: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/c_compact_setup.sql r1109
+setup exit=0
+### mid_sa_server_stop: cubrid server stop r1109
+mid_sa_server_stop exit=0
+### mid_sa: bash -c cubrid compactdb -S -v r1109 dba.t dba.t__p__p0
+mid_sa exit=0
+### mid_sa_server_start: setsid -w cubrid server start r1109
+mid_sa_server_start exit=0
+### pre_server_stop: cubrid server stop r1109
+pre_server_stop exit=0
+### sa_gdb_pre: gdb -batch -x /home/vimkim/temp/cbrd-28274-r2/probe/hdr_develop.gdb --args csql -S --skip-vacuum -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/hdr_c.sql r1109
+sa_gdb_pre exit=1
+### pre_server_start: setsid -w cubrid server start r1109
+pre_server_start exit=0
+### crash: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/reorg.sql r1109
+crash exit=0
+### pre: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/check_c.sql r1109
+pre exit=0
+### kill -9 server pid=2713642
+kill exit=0
+### sa_gdb_restart: gdb -batch -x /home/vimkim/temp/cbrd-28274-r2/probe/hdr_develop.gdb --args csql -S --skip-vacuum -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/hdr_c.sql r1109
+sa_gdb_restart exit=0
+### server_restart: setsid -w cubrid server start r1109
+server_restart exit=1
+### post: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/check_c.sql r1109
+post exit=1
+### checkdb: cubrid checkdb -C r1109
+checkdb exit=1
+PRE_POST_DIFFER
+### sleep 15
+### sa_gdb_after: gdb -batch -x /home/vimkim/temp/cbrd-28274-r2/probe/hdr_develop.gdb --args csql -S --skip-vacuum -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/hdr_c.sql r1109
+sa_gdb_after exit=0
+### sa_checkdb: cubrid checkdb -S r1109
+sa_checkdb exit=254
+### master_stop: cubrid service stop
+master_stop exit=0

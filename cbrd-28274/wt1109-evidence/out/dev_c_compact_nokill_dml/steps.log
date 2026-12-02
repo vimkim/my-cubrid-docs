@@ -1,0 +1,12 @@
+### master_start: setsid -w cubrid service start
+master_start exit=0
+### server_start: setsid -w cubrid server start r1109
+server_start exit=0
+### dml: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/dml_after.sql r1109
+dml exit=0
+### checkdb: cubrid checkdb -C r1109
+checkdb exit=0
+### server_stop: cubrid server stop r1109
+server_stop exit=0
+### master_stop: cubrid service stop
+master_stop exit=0

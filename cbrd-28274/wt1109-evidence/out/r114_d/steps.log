@@ -1,0 +1,41 @@
+### install=/home/vimkim/.cub/install/CBRD-28274-d2b-114-repro/debug_gcc version=CUBRID 11.4.7 (11.4.7.2008-d2048f7) (64bit debug build for Linux) (Dec  3 2026 04:49:12)
+### createdb: cubrid createdb -F /home/vimkim/temp/cbrd-28274-r2/run/r114_d/db -L /home/vimkim/temp/cbrd-28274-r2/run/r114_d/db --db-volume-size=64M --log-volume-size=32M r1109 en_US.utf8
+createdb exit=0
+### master_start: setsid -w cubrid service start
+master_start exit=0
+### server_start: setsid -w cubrid server start r1109
+server_start exit=0
+### setup: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/d114_setup.sql r1109
+setup exit=0
+### sleep 20
+### mid: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/d114_change.sql r1109
+mid exit=0
+### pre_server_stop: cubrid server stop r1109
+pre_server_stop exit=0
+### sa_gdb_pre: gdb -batch -x /home/vimkim/temp/cbrd-28274-r2/probe/hdr_114.gdb --args csql -S --skip-vacuum -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/hdr_d114.sql r1109
+sa_gdb_pre exit=1
+### pre_server_start: setsid -w cubrid server start r1109
+pre_server_start exit=0
+### crash: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/d_reorg_fill.sql r1109
+crash exit=0
+### sleep 20
+### pre: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/check_d114.sql r1109
+pre exit=0
+### kill -9 server pid=3032166
+kill exit=0
+### sa_gdb_restart: gdb -batch -x /home/vimkim/temp/cbrd-28274-r2/probe/hdr_114.gdb --args csql -S --skip-vacuum -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/hdr_d114.sql r1109
+sa_gdb_restart exit=1
+### server_restart: setsid -w cubrid server start r1109
+server_restart exit=0
+### post: csql -C -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/check_d114.sql r1109
+post exit=0
+### checkdb: cubrid checkdb -C r1109
+checkdb exit=254
+PRE_POST_IDENTICAL
+### sleep 15
+### sa_gdb_after: gdb -batch -x /home/vimkim/temp/cbrd-28274-r2/probe/hdr_114.gdb --args csql -S --skip-vacuum -u dba -i /home/vimkim/temp/cbrd-28274-r2/probe/hdr_d114.sql r1109
+sa_gdb_after exit=1
+### sa_checkdb: cubrid checkdb -S r1109
+sa_checkdb exit=254
+### master_stop: cubrid service stop
+master_stop exit=0

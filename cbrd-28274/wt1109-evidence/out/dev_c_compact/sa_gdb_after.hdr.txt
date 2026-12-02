@@ -1,0 +1,8 @@
+#0  0x00007ffff7c8bedc in __pthread_kill_implementation () from /lib64/libc.so.6
+#1  0x00007ffff7c3eb46 in raise () from /lib64/libc.so.6
+#2  0x00007ffff7c28833 in abort () from /lib64/libc.so.6
+#3  0x00007ffff7c2875b in __assert_fail_base.cold () from /lib64/libc.so.6
+#4  0x00007ffff7c37886 in __assert_fail () from /lib64/libc.so.6
+#5  0x00007ffff6d0d43c in heap_rv_mvcc_redo_insert (thread_p=0x555555670bb0, rcv=0x7fffffff5be0) at /home/vimkim/gh/cb/CBRD-28274-r2-develop-repro/src/storage/heap_file.c:23454
+#6  0x00007ffff6b843a0 in log_rv_redo_record_sync<log_rec_mvcc_undoredo> (thread_p=0x555555670bb0, redo_context=..., record_info=..., rcv_vpid=...) at /home/vimkim/gh/cb/CBRD-28274-r2-develop-repro/src/transaction/log_recovery_redo.hpp:673
+#7  0x00007ffff6b831f5 in log_rv_redo_record_sync_or_dispatch_async<log_rec_mvcc_undoredo> (thread_p=0x555555670bb0, redo_context=..., record_info=..., parallel_recovery_redo=..., a_reusable_jobs=..., a_rcv_redo_perf_stat=...) at /home/vimkim/gh/cb/CBRD-28274-r2-develop-repro/src/transaction/log_recovery_redo_parallel.hpp:416
