@@ -37,3 +37,8 @@ rows with STORAGE FORCE_INLINE values unable to fit.
 | [code-review-pr8844-0b5698b/manifest.md](code-review-pr8844-0b5698b/manifest.md) | Pinned SHAs and budget for attempt 4 | 2026-12-02 | 2026-12-02 | Review identity record |
 | [code-review-pr8844-0b5698b/handoff.md](code-review-pr8844-0b5698b/handoff.md) | Handoff for the D-1 decision and the delta review that follows | 2026-12-02 | 2026-12-02 | Follow-up required |
 | [code-review-pr8844-0b5698b/replay/](code-review-pr8844-0b5698b/replay/) | D-1 replays, regression replays, threshold differential, checkdb, ctest summary | 2026-12-02 | 2026-12-02 | Execution evidence |
+| [code-review-pr8844-171a499/report.md](code-review-pr8844-171a499/report.md) | Code review attempt 5 of PR #8844 at head 171a4991d1: D-1 resolved by option A (inheritance DDL now runs the FORCE_INLINE row check); F-E1 (P2) ADD ... INHERIT still bypasses it | 2026-12-03 | 2026-12-03 | cubrid-pr-flow review gate, attempt 5 |
+| [code-review-pr8844-171a499/coverage.md](code-review-pr8844-171a499/coverage.md) | Coverage table for the attempt-5 delta | 2026-12-03 | 2026-12-03 | Review coverage record |
+| [code-review-pr8844-171a499/manifest.md](code-review-pr8844-171a499/manifest.md) | Pinned SHAs and budget for attempt 5 | 2026-12-03 | 2026-12-03 | Review identity record |
+| [code-review-pr8844-171a499/handoff.md](code-review-pr8844-171a499/handoff.md) | Handoff for the F-E1 fix and delta review | 2026-12-03 | 2026-12-03 | Follow-up required |
+| [code-review-pr8844-171a499/replay/](code-review-pr8844-171a499/replay/) | Attempt-5 replays: D-1 clauses, ADD ... INHERIT, DROP and transaction edge cases, regression replays, checkdb, ctest | 2026-12-03 | 2026-12-03 | Execution evidence |

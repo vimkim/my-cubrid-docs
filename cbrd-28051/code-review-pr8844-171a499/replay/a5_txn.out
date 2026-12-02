@@ -1,0 +1,60 @@
+Execute OK. (0.008684 sec) 
+1 row affected. (0.002097 sec) 
+Execute OK. (0.004002 sec) 
+Execute OK. (0.000714 sec) 
+1 row affected. (0.000544 sec) 
+
+In the command from line 7,
+
+ERROR: The record cannot be stored because its size (16356 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+
+=== <Result of SELECT Command in Line 8> ===
+
+  'T11_ROWS_BEFORE_COMMIT'              count(*)
+============================================
+  'T11_ROWS_BEFORE_COMMIT'                     2
+
+1 row selected. (0.001369 sec) 
+
+=== <Result of SELECT Command in Line 9> ===
+
+  'T11_SUPERS'                      count(*)
+============================================
+  'T11_SUPERS'                             0
+
+1 row selected. (0.019026 sec) 
+1 row affected. (0.001194 sec) 
+Execute OK. (0.000669 sec) 
+
+=== <Result of SELECT Command in Line 12> ===
+
+  'T11_ROWS_AFTER_COMMIT'              count(*)
+============================================
+  'T11_ROWS_AFTER_COMMIT'                     2
+
+1 row selected. (0.000727 sec) 
+
+=== <Result of SELECT Command in Line 13> ===
+
+  'T11_V'                        id            v
+================================================
+  'T11_V'                         1            1
+  'T11_V'                         2            0
+
+2 rows selected. (0.000623 sec) 
+
+In the command from line 14,
+
+ERROR: The record cannot be stored because its size (16356 bytes) exceeds the maximum record size (16236 bytes) after moving eligible variable-length columns to out-of-row storage (OOS). A record must fit in one page. Reduce the size of fixed-length, small variable-length, or STORAGE FORCE_INLINE columns.
+
+Execute OK. (0.000262 sec) 
+
+=== <Result of SELECT Command in Line 16> ===
+
+  'T11_SUPERS_END'                  count(*)
+============================================
+  'T11_SUPERS_END'                         0
+
+1 row selected. (0.016340 sec) 
+EXIT=0
