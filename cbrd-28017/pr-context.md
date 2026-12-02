@@ -43,3 +43,11 @@ Excluded by the same instruction: ready-for-review, reviewer requests, JIRA tran
 - 2026-11-30: TC Branch Sync created `tc/pr-8837` (public TC PR CUBRID/cubrid-testcases#4575); `cubrid-pr-tc-base-check` PASS for both repositories.
 - 2026-11-30T10:13:53Z: posted `/run all` (https://github.com/CUBRID/cubrid/pull/8837#issuecomment-7275308097); picked up by gha-ci run 46398041134 attempt 1; cubrid-ci-watch request #145.
 - No TC changes required (unit tests only); TC PRs stay open until the final merge handoff.
+
+## Revision 2 (2026-12-02)
+
+- Source commit: `9d4dd29372b6a82b43d0546e68a2d2a298ae9e0c` (adds re-fix tests and the M2 error set on top of `9316071c5f`).
+- Authorization: user reply on 2026-12-02 via Commander, "A안(권장)대로 진행해 주세요. ... 로컬 검증 후 commit/push, cubrid-pr-flow start 실행, Greptile 스레드 답글·resolve, PR 본문 M1 문장 보완까지 모두 승인합니다."
+- Body changes: M1 sentence (`lock_timeout = 0` → `ER_LK_PAGE_TIMEOUT`), M2 sentence, the re-fix test description, and the mutation result in the Test Plan. The previous body is in git history.
+- Operation: body update only on PR #8837 (no title change, draft kept).
+- Local evidence: `ctest-step3-mutation-red.log` (exit 8, re-fix latch timeout test returns 0 instead of -836), `ctest-step3-green-headerfix.log` (exit 0, 5/5), `ctest-step3-oos-all.log` (exit 0, 73/73).
