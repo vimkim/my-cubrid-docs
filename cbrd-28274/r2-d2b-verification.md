@@ -10,10 +10,10 @@
 
 | Suspicion | Verdict | Where | Issue |
 |---|---|---|---|
-| **R-2.** develop `heap_prepare_oos_record` copies a `REC_BIGONE` row's MVCC header unchanged, so a row that becomes `REC_HOME` keeps `OR_MVCC_FLAG_VALID_DELID` and crash redo trips `heap_rv_mvcc_redo_insert` | **Confirmed** on develop `09a34bf50c` (debug and release builds). It needs a user-class `REC_BIGONE` source row. Normal SQL writes cannot make one on develop, but SA `compactdb` can (CBRD-27924, Confirmed, unfixed). | develop (guava) only | New issue draft: [issue-draft-oos-redistribute-bigone-header.md](issue-draft-oos-redistribute-bigone-header.md) |
-| **D-2b.** A `REC_HOME` row with `OR_MVCC_FLAG_VALID_INSID` and `INSID == MVCCID_ALL_VISIBLE` is redistributed; crash redo sets INSID to the DDL transaction's MVCCID, which vacuum never revisits → checkdb "not vacuumed" | **Confirmed** on release/11.4 `d2048f7c` (debug). **Confirmed** on develop `09a34bf50c` (debug), again only with a `compactdb` `REC_BIGONE` source. | release/11.4, develop | **Duplicate of [CBRD-28463](https://jira.cubrid.org/browse/CBRD-28463)** (Open, filed 2026-11-27). Its "develop is not affected" statement is incomplete: proposed comment in [cbrd-28463-comment-draft.md](cbrd-28463-comment-draft.md) |
+| **R-2.** develop `heap_prepare_oos_record` copies a `REC_BIGONE` row's MVCC header unchanged, so a row that becomes `REC_HOME` keeps `OR_MVCC_FLAG_VALID_DELID` and crash redo trips `heap_rv_mvcc_redo_insert` | **Confirmed** on develop `09a34bf50c` (debug and release builds). It needs a user-class `REC_BIGONE` source row. Normal SQL writes cannot make one on develop, but SA `compactdb` can (CBRD-27924, Confirmed, unfixed). | develop (guava) only | Folded into [CBRD-27924](https://jira.cubrid.org/browse/CBRD-27924) by owner decision (2026-12-03): [cbrd-27924-comment.md](cbrd-27924-comment.md) |
+| **D-2b.** A `REC_HOME` row with `OR_MVCC_FLAG_VALID_INSID` and `INSID == MVCCID_ALL_VISIBLE` is redistributed; crash redo sets INSID to the DDL transaction's MVCCID, which vacuum never revisits → checkdb "not vacuumed" | **Confirmed** on release/11.4 `d2048f7c` (debug). **Confirmed** on develop `09a34bf50c` (debug), again only with a `compactdb` `REC_BIGONE` source. | release/11.4, develop | **Duplicate of [CBRD-28463](https://jira.cubrid.org/browse/CBRD-28463)** (Open, filed 2026-11-27). Its "develop is not affected" statement is incomplete: comment in [cbrd-28463-comment.md](cbrd-28463-comment.md) |
 
-Nothing was posted to JIRA or GitHub.
+The verification itself posted nothing. On 2026-12-03 the owner decided to fold R-2 into CBRD-27924 and to comment on CBRD-28463. The posted comment bodies are the two files linked above.
 
 ## Source revisions and builds
 
@@ -22,7 +22,7 @@ Nothing was posted to JIRA or GitHub.
 | develop | `09a34bf50ca317cba348ee11144a18094b6ddddf` | `debug_gcc_nounit` (CUBRID 11.5.0.3197) and `release_gcc_nounit` | `~/.cub/install/CBRD-28274-r2-develop-repro/{debug_gcc_nounit,release_gcc_nounit}` |
 | release/11.4 | `d2048f7c` (11.4.7.2008) | `debug_gcc` | `~/.cub/install/CBRD-28274-d2b-114-repro/debug_gcc` |
 
-Worktrees: `~/gh/cb/CBRD-28274-r2-develop-repro`, `~/gh/cb/CBRD-28274-d2b-114-repro` (both unmodified). The ordinary `debug_gcc` preset does not build on develop `09a34bf50c`: `unit_tests/oos/test_oos_vacuum_server.cpp:1243` calls `heap_alloc_new_pages` with five arguments, and the function now takes six. The engine was built with unit tests off.
+Worktrees: `~/gh/cb/CBRD-28274-r2-develop-repro`, `~/gh/cb/CBRD-28274-d2b-114-repro` (both unmodified, removed after the comments were posted; recreate from the commits above). The ordinary `debug_gcc` preset does not build on develop `09a34bf50c`: `unit_tests/oos/test_oos_vacuum_server.cpp:1243` calls `heap_alloc_new_pages` with five arguments, and the function now takes six. The engine was built with unit tests off.
 
 ## How the defect works (develop `09a34bf50c`)
 
