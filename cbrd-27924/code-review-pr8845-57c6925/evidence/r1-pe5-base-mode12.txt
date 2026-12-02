@@ -1,0 +1,13 @@
+(11.5.0.3186-7249e2e) (64bit debug build for Linux) (Dec  2 2026 19:46:30)
+createdb_rc=0
+base page_reclaim_only=2 compact_rc=254
+base page_reclaim_only=1 compact_rc=254
+Program received signal SIGSEGV, Segmentation fault.
+#0  0x00007ffff6d70312 in cubthread::entry::get_pgbuf_tracker (this=0x0) at <scratchpad>/base-7249e2e/src/thread/thread_entry.hpp:418
+#1  0x00007ffff6d5912e in pgbuf_fix_debug (thread_p=0x0, vpid=0x7fffffffc750, fetch_mode=OLD_PAGE, request_mode=PGBUF_LATCH_READ, condition=PGBUF_UNCONDITIONAL_LATCH, caller_file=0x7ffff74cea30 "/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-27924-pr-8845/1b720a19-f4eb-4034-84ce-f5702"..., caller_line=3309, caller_func=0x7ffff74d0b39 "disk_get_volheader_internal") at <scratchpad>/base-7249e2e/src/storage/page_buffer.c:2583
+#2  0x00007ffff6c7b069 in disk_get_volheader_internal (thread_p=0x0, volid=0, latch_mode=PGBUF_LATCH_READ, page_volheader_out=0x7fffffffc7a8, volheader_out=0x7fffffffc7a0, file=0x7ffff74cea30 "/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-27924-pr-8845/1b720a19-f4eb-4034-84ce-f5702"..., line=4336) at <scratchpad>/base-7249e2e/src/storage/disk_manager.c:3309
+#3  0x00007ffff6c7d624 in disk_is_page_sector_reserved_with_debug_crash (thread_p=0x0, volid=0, pageid=576, debug_crash=true) at <scratchpad>/base-7249e2e/src/storage/disk_manager.c:4336
+#4  0x00007ffff6d65921 in pgbuf_is_valid_page (thread_p=0x0, vpid=0x7fffffffc950, no_error=false) at <scratchpad>/base-7249e2e/src/storage/page_buffer.c:11974
+#5  0x00007ffff6d58842 in pgbuf_fix_debug (thread_p=0x0, vpid=0x7fffffffc950, fetch_mode=OLD_PAGE, request_mode=PGBUF_LATCH_READ, condition=PGBUF_UNCONDITIONAL_LATCH, caller_file=0x7ffff74ded30 "/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-gh-cb-CBRD-27924-pr-8845/1b720a19-f4eb-4034-84ce-f5702"..., caller_line=6915, caller_func=0x7ffff74e515c "file_get_num_user_pages") at <scratchpad>/base-7249e2e/src/storage/page_buffer.c:2316
+#6  0x00007ffff6cc7aa8 in file_get_num_user_pages (thread_p=0x0, vfid=0x7ffff7bd01a0 <catalog_Id>, n_user_pages_out=0x7fffffffc99c) at <scratchpad>/base-7249e2e/src/storage/file_manager.c:6915
+#7  0x00007ffff6d917b9 in catalog_reclaim_space (thread_p=0x0) at <scratchpad>/base-7249e2e/src/storage/system_catalog.c:2774

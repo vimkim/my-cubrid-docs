@@ -1,0 +1,40 @@
+--- p rows before delete (id, oid)
+           id  p                   
+===================================
+            1  dba.p               
+            2  dba.p               
+            3  dba.p               
+--- b before compact
+            k  o                   
+===================================
+            1  NULL                
+            2  NULL                
+--- compactdb -S -v (ctl)
+compact_rc=0
+CTL failed_objects=1 -> 0
+Pass 1
+Couldn't update object
+oid:  0|4737|1,
+2121 objects processed.
+Pass 2
+Pass 3
+--- insert 3000 new p rows (would reuse reclaimed slots first)
+--- b rows: o / s after
+            k  o                   
+===================================
+            1  dba.p               
+            2  NULL                
+--- joins that would find a repointed reference (expect none when safe)
+            k           id
+==========================
+            1          101
+            k           id
+==========================
+            1          101
+--- p rows: did any new row take the OID of old id 2 or 3? (compare with 'before')
+           id  p                   
+===================================
+            1  dba.p               
+          101  dba.p               
+          102  dba.p               
+checkdb_rc=0

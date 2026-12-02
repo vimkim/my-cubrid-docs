@@ -1,0 +1,32 @@
+--- drop table p
+--- before compact
+            k  o                   
+===================================
+            1  NULL                
+            2  NULL                
+heap files before compact: 35
+--- compactdb -S -v
+compact_rc=1
+Pass 1
+Couldn't update object
+oid:  0|4737|1,
+Only 2116 out of 2117 objects processed successfully.
+Reclaiming of OIDs and pages skipped.
+Pass 3
+heap files after compact: 35
+--- after compact: create z reusing freed pages
+            k  o                   
+===================================
+            1  NULL                
+            2  NULL                
+            k  x                   
+===================================
+            1  NULL                
+            2  NULL                
+There are no results.
+There are no results.
+--- OIDs
+In line 1, column 33,
+ERROR: before '  from z where id=1) z_id1 from b order by 1;'
+Incompatible operands: min(object).
+checkdb_rc=0

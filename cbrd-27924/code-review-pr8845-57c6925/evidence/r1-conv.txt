@@ -1,0 +1,59 @@
+=== probe r1sconv conv  inst=inst-57c6925  (11.5.0.3204-57c6925)
+            k  o                     oq                  
+=========================================================
+            1  dba.p                 dba.q               
+            2  dba.p                 NULL                
+--- delete q#2, drop table p
+heap files (before compact): 36
+--- compactdb -S -v  []
+compact_rc=1
+      1 Couldn't update object
+      1 oid:  0|4801|1,
+      1 Only 2123 out of 2124 objects processed successfully.
+      1 Pass 1
+      1 Pass 3
+      1 Reclaiming of OIDs and pages skipped.
+      2 Updating object.
+heap files (after run 1): 36
+--- compactdb -S -v  []
+compact_rc=1
+      1 Couldn't update object
+      1 oid:  0|4801|1,
+      1 Only 2123 out of 2124 objects processed successfully.
+      1 Pass 1
+      1 Pass 3
+      1 Reclaiming of OIDs and pages skipped.
+      1 Updating object.
+heap files (after run 2 (no change)): 36
+--- fix row k=1
+--- compactdb -S -v  []
+compact_rc=0
+      1 2124 objects processed.
+      1 Pass 1
+      1 Pass 2
+      1 Pass 3
+      1 Updating object.
+heap files (after run 3 (fixed row)): 35
+--- create z (dont_reuse_oid), insert 3000 z and 3000 q rows
+heap files (after create z): 36
+--- b refs
+            k  o                     oq                  
+=========================================================
+            1  NULL                  NULL                
+            2  NULL                  NULL                
+--- set elems
+            k  x                   
+===================================
+            1  NULL                
+            2  NULL                
+--- b.o = z (expect none)
+There are no results.
+--- set elem = z (expect none)
+There are no results.
+--- b.oq = q (expect none)
+There are no results.
+checkdb_rc=0
+
+real	0m45.626s
+user	0m4.377s
+sys	0m8.658s
