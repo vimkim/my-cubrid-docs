@@ -3,6 +3,54 @@
 > **Warning: this snapshot does not support a regression or root-cause conclusion.**
 > `cubrid-ci verify` rejected the `test_sql` suite (the shard 01 JUnit count does not match its `summary_info`). The observation is `incomplete`, and `report_mode.py` permits only a `warning` report. The exact merge-base baseline is `unavailable` because the develop run for the merge base was still running.
 
+## Update: second snapshot (2026-12-02T16:30Z, Herdr Space Lead)
+
+**Decision: no `/run rerun 46882227666`.** The failures are not all known or verified flaky:
+
+- cbrd_27139 fails on every PR (53 FAIL, 0 PASS since 2026-12-02T05:05Z). A rerun cannot make `test_shell` pass.
+- The `test_sql` failure is an unexplained `cub_server` assertion with a core. The `cubrid-ci-trigger` rule for unexplained new failures requires analysis before a rerun.
+
+All three failures are still `unlikely` to be caused by this PR, because the PR changes only `unit_tests/oos/`.
+
+| Item | New observation |
+| --- | --- |
+| Head collection | `cubrid-ci collect --suite test_sql --suite test_shell` exit 4, `verify` exit 3. Observation `20261202T163048.042948986Z-3649395-0`, `incomplete`. `test_shell` is `validated` (same 2 failures). `test_sql` is still `collection_failed`, now with a new integrity error: `immutable evidence already exists with different content: …/test_sql/raw/github/collect.log`. The first collection wrote the raw files of the rejected suite, so a second collection of the same run cannot succeed. This is a `cubrid-ci` defect, not a CI result. |
+| Shard 01 mismatch (cause found) | `summary_info` has a per-case line for 19 `sql/_05_plcsql/_01_testspec/_05_bug_fix/` cases. Its `total:` line (3543) and the JUnit (3543 `<testcase>`) both leave them out. The suite passed in all three sources. The mismatch is in the CI or collector reporting, not a test failure. |
+| Report mode | `warning` (unchanged) |
+| Baseline | `collect-base` exit 3, `baseline: unavailable`. Develop run 46915165735 at `fc874e82` still has `test_shell` and `test_sql` `running` (observed 2026-12-02T16:32:46Z). |
+
+### `test_sql` crash: assertion found in the job log (unvalidated raw evidence)
+
+- **Observed** (job `sql / shard sql 09`, id 143466302033, log line 1174, 2026-12-02T14:53:58Z):
+  `cub_server: …/src/storage/page_buffer.c:2633: pgbuf_fix_debug(…): Assertion 'fetch_mode != NEW_PAGE || pgbuf_is_lsa_temporary (pgptr)' failed.`
+  It fired during `cbrd_26659_oos_fk_actions.sql` (case 323/635), at the first `INSERT` of two rows with 5107-byte OOS `BIT VARYING` keys into `t_fk_parent`. The JDBC client then reported `-21019` (connection lost) and `-922` (`ER_FK_INVALID`, the parent rows are missing). The next case (`cbrd_26659_oos_insert_select.sql`) ran after the server restarted. The preceding OOS cases in the same shard (`oos_alt_*`, `oos_bigone`, `oos_chunk_boundaries`, `oos_constraints`, `oos_delete`, `oos_dml_forms`) were OK.
+- **Observed:** The assertion is in the branch where the page was already in the buffer pool: a page fixed as `NEW_PAGE` still had a real, non-temporary LSA. At `59128a630c`, the code paths that fix pages as `NEW_PAGE` are in `file_manager.c` (file header, page table, and `file_alloc` page init), `disk_manager.c`, and the OOS page init that logs `RVPGBUF_NEW_PAGE` (`oos_file.cpp:3327`).
+- **Observed:** Chronicle shows that the engines of PR #8868 (`bcb153670b`) and PR #8754 (`64edeb1904`) contain `fc874e82`. Both passed the case after this run. The case had 153 passes before and 1 failure (this run). The crash is intermittent.
+- **Inference (hypothesis, low confidence):** The allocator returned a page that still had a live buffer image with a real LSA (a reuse, double-allocation, or deallocation-reset gap). It may be related to the recently merged page-allocation changes (`f4c1a82107` #8251, bestspace map; `db2840352a` #8841, OOS reclaim at commit). No stack exists, so this hypothesis has no direct support.
+- **Falsifier:** A core stack that shows a `NEW_PAGE` caller whose page was freshly allocated from disk, or a reproduction of the assertion on an engine without #8251 and #8841.
+- **Duplicates:** `cubrid-jira-dup candidate-find` found no matching issue. The nearest candidates are CBRD-20064 and CBRD-21019 (old `pgbuf_fix_debug` assertions with other conditions) and CBRD-27801 (OOS HA applylogdb).
+- **Classification:** `new_bug_candidate`, PR relation `unlikely`. It is in the OOS/page-allocation area that this ticket owns.
+
+### `test_shell` history now
+
+- cbrd_27139: 53 FAIL, 0 PASS, about 30 PRs, all since 2026-12-02T05:05Z. Each failure prints `PROBE ERROR Couldn't write extended state status: Bad address` before `Function "qo_plan_cmp" not defined`. The CI runner's gdb cannot debug the process, so the failure is in the testcase or CI environment. The proposed rule above is still not approved.
+- cbrd_28270: 2 FAIL, 4 PASS. The S2 NOK also occurred on PR #8868 (run 46883533814). The only failures are on runs after #8740 merged that are not on PR 8740 itself. Flakiness is still not verified.
+
+### Registry writes in this snapshot
+
+- `cubrid-tcr note` on `cbrd_26659_oos_fk_actions.sql` (sql): the assertion text and the intermittency evidence.
+- `cubrid-tcr note` on `cbrd_28270.sh` (shell): the second failure on PR #8868.
+
+### Next actions (updated)
+
+1. Reproduce `cbrd_26659_oos_fk_actions.sql` locally on a debug build of `fc874e82` (`cubrid-test-sql-run`), in a loop, to get a core stack. If it reproduces, file a CBRD issue (`new_bug_candidate`, OOS/page allocation).
+2. Approve or reject the cbrd_27139 rule, and tell the owner of CBRD-27139 TC #5205 about the gdb `PROBE ERROR` environment failure. Until then, every `test_shell` run is red.
+3. After develop run 46915165735 finishes, compare the baseline for cbrd_28270 and the OOS FK case.
+4. Report the `cubrid-ci` re-collection defect (immutable `raw/github/collect.log` conflict) and the shard 01 `summary_info` count gap to the collector owner.
+5. Decide on a rerun after steps 1–2. A rerun now can only show again whether the OOS crash repeats, and `test_shell` stays red.
+
+Evidence: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8895/59128a630c51e095cbcdfc2c92d6227592c34fde/observations/20261202T163048.042948986Z-3649395-0/result.json`. The job log excerpt is from `gh run view 46882227666 --job 143466302033 --log`, line 1174.
+
 ## Result
 
 | Item | Value |
