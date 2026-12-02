@@ -1,0 +1,13 @@
+# Delta Coverage Table — CUBRID/cubrid#8868 (`CBRD-28429`)
+
+Pinned comparison: `fc874e82ad819596628c9503d260dfd7b7b0756a..bcb153670b898425a66e42205f089f94ed426cad` (prior baseline review: [`2b54dce630`](../code-review-pr8868-2b54dce/coverage.md))
+
+## Per-File & Subsystem Delta Coverage
+
+| Subsystem / Invariant | Delta Owner | Changed Paths (`74ef49ad0` & merge `bcb153670b`) | Verification Executed | Result / Disposition | Remaining Action |
+|---|---|---|---|---|---|
+| Heap page copy lifecycle, `heap_page_collect_let_go`, `heap_page_collect_visible`, vacuum & MVCC safety | Inherited from [`2b54dce630`](../code-review-pr8868-2b54dce/coverage.md) | No code diff vs `2b54dce630` in `src/storage/heap_file.{h,c}` (`7249e2e4b4..fc874e82ad` had 0 commits on `heap_file.{h,c}`) | Delta diff check + `cubrid-static-check` (`lizard` CCN `64->70`) + `debug_gcc_nounit` / `release_gcc` builds | **Complete / Clean** (0 defects) | None |
+| Scan batch & parallel worker copy isolation | Inherited + Delta audit | No code diff vs `2b54dce630` in `scan_manager.{h,c}`, `px_scan_task.cpp`, `query_executor.c`; 4 orthogonal `develop` commits verified conflict-free | `git log 7249e2e4b4..fc874e82ad` inspection + `cbrd_28429` native SQL testkit run | **Complete / Clean** (`[HCV-01-delta]` and `[HCV-02]` retained as non-blocking `P3` notes; pre-existing `[HCV-03]` separate) | None |
+| `[QEB-1]` Fix: `EXPR_RUNS_LINKED_QUERY` + `expr_arith_takes_lock(T_INDEX_CARDINALITY)` & `eb_build_filter` decline | Coordinator delta review | `src/query/expr_compile.c` (`3955-3959`, `4012`), `src/query/expr_batch.c` (`2255`) | Commit `74ef49ad0` inspection + live `debug_gcc_nounit` replay (`LIMIT 1`, `ROWNUM <= 1`, `EXISTS`, literal `'dba.t2_qeb1'`, `cubrid lockdb`, `SCH_M_LOCK` contention `0.028s`, `ESTIMATED_TABLE_ROWS` batched control) | **Complete / Fixed & Cleared** (`[QEB-1]` resolved; `ESTIMATED_TABLE_ROWS` remains batched) | None |
+| Builds, static check, native `cubrid-testkit`, live GitHub checks | Coordinator delta review | PR #8868 @ `bcb153670b` + TC PR `#4613` | `debug_gcc_nounit`, `release_gcc`, `cubrid-static-check`, `cbrd_28429` & `cbrd_27567` native testkit, `gh pr checks` as of `2026-12-02T22:17 KST` | **Complete** (`0` cppcheck/clang-tidy/CPD; both SQL TCs pass; `test_medium` + builds + style checks PASS; `test_shell`/`test_sql`/`test_sql_by_cci` pending; `Check TC PRs` fail pre-merge) | Author/CI to complete remaining suites and TC merge gate before merge |
+| Recovery / WAL / HA replication (`not applicable`) | Coordinator | None touched | Diffstat check across all 10 files | **Not applicable** | None |
