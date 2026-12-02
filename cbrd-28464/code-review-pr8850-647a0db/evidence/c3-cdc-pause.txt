@@ -1,0 +1,78 @@
+# cdc_pause_producer / wakeup (log_manager.c 14969-14990)
+cdc_pause_producer ()
+{
+  cdc_log ("cdc_pause_producer : consumer request the producer to pause");
+
+  cdc_Gl.producer.request = CDC_REQUEST_PRODUCER_TO_WAIT;
+
+  while (cdc_Gl.producer.state != CDC_PRODUCER_STATE_WAIT)
+    {
+      sleep (1);
+    }
+
+  cdc_log ("cdc_pause_producer : producer is paused");
+}
+
+void
+cdc_wakeup_producer ()
+{
+  cdc_log ("cdc_wakeup_producer : consumer request the producer to wakeup");
+
+  cdc_Gl.producer.request = CDC_REQUEST_PRODUCER_NONE;
+
+  pthread_cond_signal (&cdc_Gl.producer.wait_cond);
+# consumed_queue spin 16776-16786
+
+  if (cdc_Gl.consumer.request == CDC_REQUEST_CONSUMER_TO_WAIT)
+    {
+      cdc_log ("cdc_make_loginfo : consumer is requested to wait");
+
+      while (cdc_Gl.consumer.consumed_queue_size != 0)
+	{
+	  cdc_wakeup_producer ();
+	}
+    }
+
+# producer loop 11724-11765
+  cdc_Gl.producer.state = CDC_PRODUCER_STATE_RUN;
+
+  while (cdc_Gl.producer.request != CDC_REQUEST_PRODUCER_TO_BE_DEAD)
+    {
+      if (cdc_Gl.producer.request == CDC_REQUEST_PRODUCER_TO_WAIT)
+	{
+	  cdc_log ("cdc_loginfo_producer_execute : cdc_Gl.producer.state is in CDC_PRODUCER_STATE_WAIT ");
+
+	  cdc_Gl.producer.state = CDC_PRODUCER_STATE_WAIT;
+
+	  pthread_mutex_lock (&cdc_Gl.producer.lock);
+	  pthread_cond_wait (&cdc_Gl.producer.wait_cond, &cdc_Gl.producer.lock);
+	  pthread_mutex_unlock (&cdc_Gl.producer.lock);
+
+	  cdc_Gl.producer.state = CDC_PRODUCER_STATE_RUN;
+
+	  cdc_log ("cdc_loginfo_producer_execute : cdc_Gl.producer.state is in CDC_PRODUCER_STATE_RUN ");
+	  continue;
+	}
+
+      if (cdc_Gl.producer.produced_queue_size >= MAX_CDC_LOGINFO_QUEUE_SIZE || cdc_Gl.loginfo_queue->is_full ())
+	{
+	  cdc_log ("cdc_loginfo_producer_execute : produced queue size is over the limit");
+
+	  cdc_Gl.producer.state = CDC_PRODUCER_STATE_WAIT;
+
+	  cdc_pause_consumer ();
+
+	  pthread_mutex_lock (&cdc_Gl.producer.lock);
+	  pthread_cond_wait (&cdc_Gl.producer.wait_cond, &cdc_Gl.producer.lock);
+	  pthread_mutex_unlock (&cdc_Gl.producer.lock);
+
+	  cdc_Gl.producer.state = CDC_PRODUCER_STATE_RUN;
+
+	  cdc_log ("cdc_loginfo_producer_execute : cdc_Gl.producer.state is in CDC_PRODUCER_STATE_RUN ");
+
+	  cdc_Gl.producer.produced_queue_size -= cdc_Gl.consumer.consumed_queue_size;
+	  cdc_Gl.consumer.consumed_queue_size = 0;
+
+	  cdc_wakeup_consumer ();
+
+	  continue;

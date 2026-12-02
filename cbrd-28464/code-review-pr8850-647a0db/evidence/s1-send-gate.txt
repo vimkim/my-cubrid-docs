@@ -1,0 +1,20 @@
+# git show 647a0db69ea0202d9bfd8110df5202081cffa589:src/connection/server_support.c | sed -n 789,792p
+  r = rmutex_lock (NULL, &conn->rmutex);
+  assert (r == NO_ERROR);
+  if ((require_open && conn->status != CONN_OPEN) || (!require_open && conn->status == CONN_CLOSED))
+    {
+
+# log_manager.c 16680-16692
+    {
+      sleep (1);
+
+#if defined (SERVER_MODE)
+      /* A CDC task has no transaction, so closing its connection cannot interrupt it. The connection is not freed
+       * until this task ends (except during server shutdown, when it may already be closed), so stop waiting as soon
+       * as the connection is no longer open; no reply can reach the client. */
+      if (thread_p->conn_entry != NULL && thread_p->conn_entry->status != CONN_OPEN)
+	{
+	  er_set (ER_NOTIFICATION_SEVERITY, ARG_FILE_LINE, ER_INTERRUPTED, 0);
+	  return ER_INTERRUPTED;
+	}
+#endif /* SERVER_MODE */

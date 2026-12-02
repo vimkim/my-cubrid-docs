@@ -1,0 +1,76 @@
+diff --git a/src/communication/network_sr.c b/src/communication/network_sr.c
+index 2a1c79ff1a..a25907116a 100644
+--- a/src/communication/network_sr.c
++++ b/src/communication/network_sr.c
+@@ -1138,9 +1138,13 @@ net_server_active_workers (THREAD_ENTRY * thread_p, void *arg, int tran_index, i
+       return active_workers;
+     }
+ 
+-  if (conn->has_pending_request () && !css_is_shutdowning_server ())
++  /* The thread count above finds workers by (tran_index, client_id) only, so it misses a request of a connection
++   * that has no transaction index (a CDC connection, counted as client id -1) and a request still queued or between
++   * states. The connection must not be freed and reused while any of its requests is queued or running, so wait on
++   * its own counts as well. */
++  if ((conn->has_pending_request () || conn->has_working_task ()) && !css_is_shutdowning_server ())
+     {
+-      /* need to wait for pending request */
++      /* need to wait for pending or running request */
+       /* retry */
+       return 1;
+     }
+diff --git a/src/connection/connection_support.cpp b/src/connection/connection_support.cpp
+index ae3c575636..d3506963dd 100644
+--- a/src/connection/connection_support.cpp
++++ b/src/connection/connection_support.cpp
+@@ -3046,6 +3046,7 @@ css_send_req_with_large_buffer (CSS_CONN_ENTRY *conn, int request, unsigned shor
+  size_t
+  css_conn_entry::end_working_task ()
+  {
++   assert (working_task_count > 0);
+    return --working_task_count;
+  }
+ 
+diff --git a/src/connection/server_support.c b/src/connection/server_support.c
+index ad4b6dd1fc..deaac5365f 100644
+--- a/src/connection/server_support.c
++++ b/src/connection/server_support.c
+@@ -2206,10 +2206,15 @@ css_server_task::execute (context_type &thread_ref)
+   thread_ref.conn_entry = NULL;
+   thread_ref.m_status = cubthread::entry::status::TS_FREE;
+ 
+-  if (m_conn.end_working_task () == 0 && m_conn.status == CONN_CLOSING)
++  /* Ask for the close while this task still holds its count: once the count drops, the connection worker may free
++   * the connection and the next accept may reuse it, so m_conn must not be touched after end_working_task. The close
++   * handler retries until the count is zero. */
++  if (m_conn.status == CONN_CLOSING)
+     {
+       css_request_shutdown_conn (&m_conn, static_cast <uint8_t> (cubconn::connection::ignore_level::DONT_IGNORE), false, 0 /* no wait */);
+     }
++
++  (void) m_conn.end_working_task ();
+ }
+ 
+ void
+diff --git a/src/transaction/log_manager.c b/src/transaction/log_manager.c
+index 439d3307f0..1a24e1a0a5 100644
+--- a/src/transaction/log_manager.c
++++ b/src/transaction/log_manager.c
+@@ -16679,6 +16679,18 @@ cdc_make_loginfo (THREAD_ENTRY * thread_p, LOG_LSA * start_lsa)
+   while (cdc_Gl.loginfo_queue->is_empty ())
+     {
+       sleep (1);
++
++#if defined (SERVER_MODE)
++      /* A CDC task has no transaction, so closing its connection cannot interrupt it. The connection is not freed
++       * until this task ends (except during server shutdown, when it may already be closed), so stop waiting as soon
++       * as the connection is no longer open; no reply can reach the client. */
++      if (thread_p->conn_entry != NULL && thread_p->conn_entry->status != CONN_OPEN)
++	{
++	  er_set (ER_NOTIFICATION_SEVERITY, ARG_FILE_LINE, ER_INTERRUPTED, 0);
++	  return ER_INTERRUPTED;
++	}
++#endif /* SERVER_MODE */
++
+       end = (int) time (NULL);
+       if ((end - begin) >= cdc_Gl.consumer.extraction_timeout)
+ 	{

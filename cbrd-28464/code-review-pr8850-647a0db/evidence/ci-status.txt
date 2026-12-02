@@ -1,0 +1,88 @@
++--------------------------------------------------------------------------------------+
+PR #8850 [CBRD-28464] Keep a connection until its running requests end, so a late request does not release a packet into a reused connection
+OPEN | ready | review: REVIEW_REQUIRED | mergeability: MERGEABLE
+https://github.com/CUBRID/cubrid/pull/8850
+PR head: 647a0db69ea0202d9bfd8110df5202081cffa589 | fetched 2026-12-02T11:13:51+00:00
+failed: 1 | pending: 0 | passed: 12 | missing: 12 | other: 1
++--------------------------------------------------------------------------------------+
+
+GitHub Actions
+  [!] FAILURE        github-actions: Check TC PRs                                   | current 647a0db69ea0
+      1d ago | reported: 2026-12-01T04:08:25Z
+      https://github.com/CUBRID/cubrid/actions/runs/46573536338/job/142390243609
+  [?] NOT OBSERVED   github-actions: Comment Revert PR Links                        | current 647a0db69ea0
+      STALE previous: SKIPPED | d16ee6c8d07c | 1d ago | 2026-11-30T13:35:34Z
+      https://github.com/CUBRID/cubrid/actions/runs/46429904173/job/141886722761
+  [?] NOT OBSERVED   github-actions: Comment on Engine PR                           | current 647a0db69ea0
+      STALE previous: SUCCESS | d16ee6c8d07c | 1d ago | 2026-11-30T13:37:09Z
+      https://github.com/CUBRID/cubrid/actions/runs/46429904173/job/141887495129
+  [?] NOT OBSERVED   github-actions: Create TC Branch (cubrid-testcases)            | current 647a0db69ea0
+      STALE previous: SUCCESS | d16ee6c8d07c | 1d ago | 2026-11-30T13:36:07Z
+      https://github.com/CUBRID/cubrid/actions/runs/46429904173/job/141886722262
+  [?] NOT OBSERVED   github-actions: Create TC Branch (cubrid-testcases-private-ex) | current 647a0db69ea0
+      STALE previous: SUCCESS | d16ee6c8d07c | 1d ago | 2026-11-30T13:36:52Z
+      https://github.com/CUBRID/cubrid/actions/runs/46429904173/job/141886717042
+  [?] NOT OBSERVED   github-actions: Detect PR Type                                 | current 647a0db69ea0
+      STALE previous: SUCCESS | d16ee6c8d07c | 1d ago | 2026-11-30T13:35:34Z
+      https://github.com/CUBRID/cubrid/actions/runs/46429904173/job/141886576230
+  [?] NOT OBSERVED   github-actions: Revert TC (${{ matrix.tc-repo }})              | current 647a0db69ea0
+      STALE previous: SKIPPED | d16ee6c8d07c | 1d ago | 2026-11-30T13:35:34Z
+      https://github.com/CUBRID/cubrid/actions/runs/46429904173/job/141886718823
+  [+] SUCCESS        gha-ci: build (debug)                                          | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T16:06:14Z
+      https://github.com/CUBRID/cubrid/actions/runs/46456705328
+  [+] SUCCESS        gha-ci: build (release)                                        | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T16:06:13Z
+      https://github.com/CUBRID/cubrid/actions/runs/46456705328
+  [+] SUCCESS        gha-ci: test_medium                                            | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T16:12:10Z
+      https://github.com/CUBRID/cubrid/actions/runs/46456705328
+  [+] SUCCESS        gha-ci: test_shell                                             | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T23:50:59Z
+      https://github.com/CUBRID/cubrid/actions/runs/46456705328
+  [+] SUCCESS        gha-ci: test_sql                                               | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T23:24:42Z
+      https://github.com/CUBRID/cubrid/actions/runs/46456705328
+  [+] SUCCESS        gha-ci: test_sql_by_cci                                        | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T23:13:39Z
+      https://github.com/CUBRID/cubrid/actions/runs/46456705328
+  [-] SKIPPED        github-actions: Re-check stale verdicts                        | current 647a0db69ea0
+      1d ago | reported: 2026-12-01T04:08:05Z
+      https://github.com/CUBRID/cubrid/actions/runs/46573536338/job/142390246374
+  [+] SUCCESS        github-actions: code-style                                     | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T15:47:29Z
+      https://github.com/CUBRID/cubrid/actions/runs/46454154498/job/141972408193
+  [+] SUCCESS        github-actions: cppcheck                                       | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T15:47:52Z
+      https://github.com/CUBRID/cubrid/actions/runs/46454154498/job/141972408151
+  [+] SUCCESS        github-actions: license                                        | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T15:46:49Z
+      https://github.com/CUBRID/cubrid/actions/runs/46454154498/job/141972408116
+  [+] SUCCESS        github-actions: memory-monitor-check                           | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T15:46:49Z
+      https://github.com/CUBRID/cubrid/actions/runs/46454154498/job/141972407545
+  [+] SUCCESS        github-actions: pr-style                                       | current 647a0db69ea0
+      1d ago | reported: 2026-11-30T15:46:48Z
+      https://github.com/CUBRID/cubrid/actions/runs/46454154498/job/141972408223
+
+CircleCI
+  [?] NOT OBSERVED   ci/circleci: build          | current 647a0db69ea0
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: build_debug    | current 647a0db69ea0
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: download-build | current 647a0db69ea0
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: test_medium    | current 647a0db69ea0
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: test_shell     | current 647a0db69ea0
+      No previous result in searched history.
+  [?] NOT OBSERVED   ci/circleci: test_sql       | current 647a0db69ea0
+      No previous result in searched history.
+
+Other checks
+  [+] SUCCESS        greptile-apps: Greptile Review | current 647a0db69ea0
+      1d ago | reported: 2026-12-01T04:09:46Z
+      https://app.greptile.com/-/switch-tenant?tenant=cubrid-org-2&next=%2FCUBRID%2Fcubrid%2Fpull%2F8850
+
+History: searched 1 of 1 previous PR commits; limit 5. Force-pushed-away commits are unavailable.
+Freshness = reported for PR head, not CI workflow revision. NOT OBSERVED is not queued or passed.

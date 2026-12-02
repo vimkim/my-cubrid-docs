@@ -1,0 +1,59 @@
+# server_support.c execute tail
+
+  thread_ref.conn_entry = NULL;
+  thread_ref.m_status = cubthread::entry::status::TS_FREE;
+
+  /* Ask for the close while this task still holds its count: once the count drops, the connection worker may free
+   * the connection and the next accept may reuse it, so m_conn must not be touched after end_working_task. The close
+   * handler retries until the count is zero. */
+  if (m_conn.status == CONN_CLOSING)
+    {
+      css_request_shutdown_conn (&m_conn, static_cast <uint8_t> (cubconn::connection::ignore_level::DONT_IGNORE), false, 0 /* no wait */);
+    }
+
+  (void) m_conn.end_working_task ();
+}
+# connection_worker.cpp retry + removed ctx
+  bool worker::retry_connection_close (context *ctx, bool is_retry, std::shared_ptr<message_blocker> handle)
+  {
+    message request;
+
+    er_log_conn (__FILE__, __LINE__, "connection::worker->handle_connection_close: retry fd = %d, ignore = %d, conn = %p\n",
+		 ctx->m_conn ? ctx->m_conn->fd : -1, ctx->m_ignore, ctx->m_conn);
+
+    request.type = message_type::SHUTDOWN_CLIENT;
+    request.conn = ctx->m_conn;
+    request.ctx = ctx;
+    request.id = ctx->m_id;
+    request.ignore = ctx->m_ignore;
+    request.retry = is_retry;
+    request.waiter_handle = handle;
+
+    /* this request must be handled as lazily */
+    this->enqueue (queue_type::LAZY, std::move (request));
+
+    /* a timer handler stops the worker by returning false, which the queue drain never does */
+    return this->eventfd_addtimer (timer_type::QUEUE, timer_latency::LOW_LATENCY, [this] ()
+    {
+      this->handle_message_queue ();
+      return true;
+    });
+  }
+
+  bool worker::handle_connection_close (context *ctx, bool is_retry, std::shared_ptr<message_blocker> handle)
+  {
+    std::chrono::time_point<std::chrono::steady_clock> start, end;
+    std::shared_ptr<message_blocker> transmission_blocker;
+    std::shared_ptr<message_blocker> room;
+    int tran_index, client_id;
+    int status;
+
+    if (ctx->m_removed)
+      {
+	/* wake up the thread blocked until this request is complete */
+	this->wakeup_blocked_worker (handle);
+
+	er_log_conn (__FILE__, __LINE__, "connection::worker->handle_connection_close: already removed context. conn = %p\n",
+		     ctx->m_conn);
+	return true;
+      }

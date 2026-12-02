@@ -1,0 +1,79 @@
+diff --git a/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c
+new file mode 100644
+index 000000000..24db2e644
+--- /dev/null
++++ b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c
+@@ -0,0 +1,18 @@
++/* CBRD-28464: a CDC client is killed while cubrid_log_extract waits for new log */
++#include <stdio.h>
++#include <stdlib.h>
++#include <time.h>
++#include "cubrid_log.h"
++int main (int argc, char *argv[])
++{
++  time_t st = (time_t) atoi (argv[4]); uint64_t lsa = 0; CUBRID_LOG_ITEM *l; int n = 0, ret;
++  if (cubrid_log_set_extraction_timeout (300) != CUBRID_LOG_SUCCESS) return 1;
++  if (cubrid_log_connect_server (argv[1], atoi (argv[2]), argv[3], "dba", "") != CUBRID_LOG_SUCCESS) { printf ("[API ERROR] connect\n"); return 1; }
++  if (cubrid_log_find_lsa (&st, &lsa) != CUBRID_LOG_SUCCESS) { printf ("[API ERROR] find_lsa\n"); return 1; }
++  for (;;)
++    {
++      ret = cubrid_log_extract (&lsa, &l, &n);
++      printf ("extract ret=%d n=%d\n", ret, n); fflush (stdout);
++      if (ret == CUBRID_LOG_SUCCESS) cubrid_log_clear_log_item (NULL);
++    }
++}
+diff --git a/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh
+new file mode 100755
+index 000000000..2e699ffb1
+--- /dev/null
++++ b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh
+@@ -0,0 +1,49 @@
++#!/bin/sh
++# CBRD-28464: when a CDC client is killed while its log extraction waits for new log,
++# the server must stop the extraction promptly (ER_INTERRUPTED notification) and close
++# the connection only after the extraction request ends.
++# Before the fix the extraction kept waiting until the extraction timeout (300s) and the
++# connection was closed while the request was still running.
++. $init_path/init.sh
++init test
++set -x
++db=cbrd28464db; file=cbrd_28464
++rm -rf $db; mkdir $db; cd $db
++cubrid_createdb -r $db --db-volume-size=20M --log-volume-size=20M
++cd ../
++change_db_parameter "supplemental_log=1"
++change_db_parameter "error_log_level=notification"
++rm -f $CUBRID/log/server/${db}_*.err
++cubrid server start $db
++hostip=`hostname -I | awk '{print $1}'`; port=`get_cubrid_port_id`; stime=`date +"%s"`
++sleep 1
++xgcc -lcubridcs -o $file ${file}.c
++
++# kill the CDC client 3 times while cubrid_log_extract waits (extraction timeout 300s)
++for r in 1 2 3; do
++  ./$file $hostip $port $db "$stime" > ${file}_$r.log 2>&1 &
++  pid=$!
++  sleep 8
++  kill -9 $pid
++  sleep 6
++done
++
++# every killed extraction must be interrupted within the 6 seconds after the kill
++cnt=`cat $CUBRID/log/server/${db}_*.err | grep -c "CODE = -4,"`
++if [ "$cnt" -ge 3 ]; then
++  write_ok
++else
++  write_nok "interrupted extraction count $cnt (expected 3)"
++fi
++
++csql -udba $db -c "select 1" > /dev/null
++if [ $? -eq 0 ]; then
++  write_ok
++else
++  write_nok "server does not answer after the CDC clients are killed"
++fi
++
++cubrid server stop $db
++cubrid deletedb $db
++rm -rf $db $file ${file}_*.log
++finish
