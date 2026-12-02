@@ -168,3 +168,22 @@ cubrid-tcr rule add --id cbrd27139-gdb-symbol-ci \
 - baseline 선택: merge base `fc874e82ad`, run `46915165735#1`(실행 중, 검증 요약 없음)
 
 `<evidence>` = `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8838/b486a531436ff6e6edcd4ff77561d288d10ad1e4`
+
+## 11. 추가 관측: `test_shell` 단독 재수집 (Space Lead 재분석)
+
+- 요청: Commander가 run `46888788379`의 `gha-ci: test_shell` 실패 분석을 지시했습니다. 대상 스위트는 `test_shell` 하나입니다.
+- 4개 스위트 재수집(`observations/20261202T164458.991433059Z-3972701-0`)도 `test_sql`에서 같은 무결성 불일치(`collect.log` 내용 불일치)로 `COLLECT_EXIT=4`였습니다. 무결성 실패는 우회하지 않았습니다.
+- `test_shell` 단독 수집(`observations/20261202T164538.255121560Z-3995411-0`): `COLLECT_EXIT=0`, `VERIFY_EXIT=0`, assessment `observation: complete`. `report_mode`는 `full`이지만 baseline이 없어 `regression_conclusions_allowed: false`, `comparison_scope: none`입니다.
+- 실패 목록은 4절과 같습니다(2건, 계획 3,767 / 실행 3,737 / 통과 3,735 / 스킵 30).
+- `cubrid-tcr check --ci-attempt … --record`: 두 건 모두 `no_match`, record `unchanged`. `cubrid-tcr unblock --pr 8838`: `NEEDS ANALYSIS`(미분류 2건). 등록된 blocker 없음.
+- Chronicle(`cubrid-tcc 0.3.0`, run sync 후): `cbrd_27139` FAIL 54 / PASS 0, `cbrd_28270` FAIL 3 / PASS 4(PASS 4회는 모두 PR #8740 자체). 7절과 같습니다.
+- baseline: `cubrid-ci collect-base … --suite test_shell` 결과 `BASE_EXIT=3`, baseline `unavailable`. merge base `fc874e82ad`의 develop run [`46915165735`](https://github.com/CUBRID/cubrid/actions/runs/46915165735)은 확인 시점에 shell 샤드 50개가 모두 `queued`였습니다.
+- **관측**: `qo_plan_cmp`는 `fc874e82ad:src/optimizer/query_planner.c:9124`의 `static` 함수입니다. PR은 `query_planner.c`를 변경하지 않습니다.
+- **추론**: CI 빌드에서 이 `static` 함수가 인라인되거나 심볼로 남지 않아 gdb가 `Function "qo_plan_cmp" not defined`를 출력하는 것으로 보입니다. 반증 조건: 같은 CI 빌드 산출물의 심볼 테이블에 `qo_plan_cmp`가 있으면 이 추론은 틀립니다.
+- JIRA 중복 후보(`cubrid-jira-dup candidate-find`, 읽기 전용): `cbrd_27139` 1순위 후보는 CBRD-27146(Develop, `qo_plan_cmp` 2차 재설계), CBRD-27130(Resolved), CBRD-27139(Tested)입니다. `cbrd_28270` 후보는 CBRD-22369(Closed), CBRD-28270(Resolved)입니다. 이 CI 실패 자체를 다루는 열린 이슈는 찾지 못했습니다. 이슈와 규칙은 등록하지 않았습니다.
+
+### 판정: `blocked_on_develop_tc`
+
+- 두 실패 모두 PR 관련성 `unlikely`(신뢰도 중간~높음). PR 결함이나 develop 뒤처짐의 증거는 없습니다(head는 develop `fc874e82ad` 위로 rebase됨).
+- `cbrd_27139`은 모든 실행에서 결정적으로 실패하므로 재실행은 녹색을 만들 수 없습니다. 재실행하지 않았습니다.
+- 해소 조건: `cbrd_27139` TC 또는 CI 빌드의 심볼 문제 수정, `cbrd_28270` S2 전제조건 문제의 develop/TC 수정. 그 뒤 `/run rerun` 또는 `/run all`을 실행합니다.
