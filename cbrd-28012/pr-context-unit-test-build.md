@@ -22,3 +22,10 @@ Worktree `CBRD-28012`, preset debug_gcc: build-and-install exit 0; full ctest 82
 ## TC
 
 No TC change.
+
+## Publication results (2026-12-02)
+
+- Confirmed by Commander relay 2026-12-02: "승인합니다. 제안하신 1, 2번을 진행해 주세요" (push, draft PR create, hand off to cubrid-pr-flow; no reviewer request or ready).
+- Pushed `CBRD-28012-unit-test-build` to vimkim/cubrid at 59128a630c.
+- Draft PR created: https://github.com/CUBRID/cubrid/pull/8895 (draft, base develop, assignee vimkim). Body sha256 at publication 7a679aa95220e08382a99ef0ed0deadaf0d3c1943e0c7a7c56a75921f0cc96c0; live body matches the file.
+- cubrid-pr-flow start: self-review attempt 1 (Herdr w2WX), Greptile requested, `/run all` posted (issuecomment-7345507427), cubrid-ci-watch request 174.
