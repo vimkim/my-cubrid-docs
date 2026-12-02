@@ -1,0 +1,26 @@
+1:  9316071c5f ! 1:  e793b2788c [CBRD-28017] Return header access errors from oos_find_best_page instead of growing the file
+    @@ src/storage/oos_file.cpp: static std::atomic<bool> oos_Test_throw_bad_alloc_on_n
+      static std::atomic<bool> oos_Test_fail_next_reclaim_read_fix_armed { false };
+     +/* Error the next oos_find_best_page header fix fails with instead of fixing; NO_ERROR when disarmed. */
+     +static std::atomic<int> oos_Test_fail_next_find_best_page_header_fix { NO_ERROR };
+    - /* Chunk deletes the reclaimer still performs before it fails with ER_GENERIC_ERROR; -1 when disarmed. */
+    + /* Chunk deletes the reclaimer still performs before it fails with oos_Test_fail_reclaim_error; -1 when disarmed. */
+      static std::atomic<int> oos_Test_fail_reclaim_after_chunk_deletes { -1 };
+    - /* Files the synthetic-owner oos_create_file overload created and oos_remove_file has not removed. */
+    + static std::atomic<int> oos_Test_fail_reclaim_error { ER_GENERIC_ERROR };
+     @@ src/storage/oos_file.cpp: oos_create_file_internal (THREAD_ENTRY *thread_p, FILE_DESCRIPTORS des, VFID &oo
+          {
+            oos_error ("file_create failed");
+2:  9d4dd29372 ! 2:  632bb59a78 [CBRD-28017] Test the header re-fix error path and set an error for a lost OOS header
+    @@ src/storage/oos_file.cpp: static std::atomic<bool> oos_Test_fail_next_reclaim_wr
+      static std::atomic<int> oos_Test_fail_next_find_best_page_header_fix { NO_ERROR };
+     +/* Header fixes that still succeed before the armed one fails (1 fails the re-fix after the sync scan). */
+     +static std::atomic<int> oos_Test_find_best_page_header_fixes_to_skip { 0 };
+    - /* Chunk deletes the reclaimer still performs before it fails with ER_GENERIC_ERROR; -1 when disarmed. */
+    + /* Chunk deletes the reclaimer still performs before it fails with oos_Test_fail_reclaim_error; -1 when disarmed. */
+      static std::atomic<int> oos_Test_fail_reclaim_after_chunk_deletes { -1 };
+    - /* Files the synthetic-owner oos_create_file overload created and oos_remove_file has not removed. */
+    + static std::atomic<int> oos_Test_fail_reclaim_error { ER_GENERIC_ERROR };
+     @@ src/storage/oos_file.cpp: oos_find_best_page_fix_header (THREAD_ENTRY *thread_p, const VPID &hdr_vpid, PAG
+        oos_hdr = NULL;
+      
