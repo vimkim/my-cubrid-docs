@@ -159,3 +159,84 @@
 - baseline bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/fc874e82ad819596628c9503d260dfd7b7b0756a/`
 - test_sql raw: `.../runs/46976359554/attempts/1/test_sql/raw/collect/failed.list`, `raw/shards/03/linux_sql_64bit_optdebug.xml`
 - 이력: cubrid-tcc 동기화 2026-12-03T04:23Z, 이전 실패 run 46879264308(#8889 cbrd_25619), 47011436532 및 46935939492(cbrd_26403), 45934141047(cbrd_20683)
+
+## 로컬 확인 결과 (2026-12-03, 후속)
+
+사용자 승인(2026-12-03)에 따라 원인과 수치를 로컬에서 확정했다. 원격 push, 외부 메시지, CI 재실행은 하지 않았다.
+
+### 실행 환경
+
+- 실행 방식: native cubrid-testkit 포커스 실행이고, 격리(containment)를 켜고 attempt마다 설치본을 복사해 썼다.
+- PR 빌드: `5928035e35` (debug)
+- 베이스 빌드: `57c6925c23` (debug)
+  - #8845 head이고 이 PR의 부모 커밋이다.
+- testcase:
+  - private-ex `b71c248b71`
+  - cubrid-testcases `a063a482eb`
+  - 둘 다 CI와 같은 리비전이다.
+- 첫 `cbrd_28063` 실행은 두 빌드 모두 JDBC jar가 없어 S3 준비 단계에서 중단됐다(무효). 그래서 `cubrid-jdbc` 서브모듈을 넣어 다시 설치한 뒤 r2로 다시 돌렸다.
+
+| Testcase | 베이스 57c6925 | PR 5928035 | 결론 |
+|---|---|---|---|
+| `cbrd_20683` | PASS (verify 통과) | 2번 NOK, CI와 같음 | **PR 원인 확정**(결정적 재현) |
+| `cbrd_25619` | PASS (verify 통과) | 6, 7번 NOK: FUNC 142/135, 157/150 | **PR 원인 확정**, CI와 같은 수치 |
+| `cbrd_28063` (r2) | PASS (S5 hold `yes 1`) | S5-rc, S5-rr NOK `yes 2`, 나머지 OK | **PR 원인 확정** |
+| `cbrd_27993.sql` | (CI merge-base PASS) | FAIL, 차이 2줄 | **PR 원인 확정** |
+
+### 수치
+
+- **`cbrd_20683` (4K 페이지 DB):** `spacedb` 결과에서 used 크기가 아래처럼 늘었다.
+
+  | 항목 | 기대값 | PR 빌드 |
+  |---|---|---|
+  | volume 0 | 18.8M | 19.0M |
+  | PERMANENT DATA | 20.5M | 20.8M |
+  | 합계 | 21.0M | 21.2M |
+
+  - 이유: 카탈로그 행 가운데 4K 페이지의 OOS 기준(약 1KB)을 넘는 것이 OOS 페이지로 가기 때문이다.
+  - CI 이력에 있던 다른 PR의 같은 모양 실패(15회)는 이번 결정적 실패와 원인이 다르다.
+- **PL/CSQL 함수 코드 행 크기:** PR 빌드에서 `_db_stored_procedure_code.ocode`를 쟀다. 16K 페이지 기준은 약 4KB이다.
+
+  | 함수 | `ocode` 길이 | 저장 위치 |
+  |---|---|---|
+  | `my_len_sql` (`cbrd_25619`) | 5152 | OOS |
+  | `f_nondet` (`cbrd_27993`) | 4520 | OOS |
+  | `f_det` (DETERMINISTIC) | 2400 | inline |
+
+### `cbrd_28063` S5: hold가 2회인 이유 (코드 경로)
+
+- **베이스(REC_BIGONE):**
+  1. 클라이언트 fetch(`locator_return_object` → `locator_get_object(COPY)`)는 copy area로 행을 읽는다.
+  2. version walk 안에서 큰 undo 레코드가 copy area에 들어가지 않으면, fault injection 지점보다 먼저 `S_DOESNT_FIT`으로 나온다(`heap_file.c`, walk loop의 `goto end`).
+  3. copy area를 키운 재시도에서만 walk가 성공하므로 hold는 1회다.
+- **PR(OOS):**
+  1. walk가 읽는 것은 작은 stub 행이라 copy area에 들어간다. 그래서 hold(fault injection 900000)가 먼저 찍힌다.
+  2. 그 다음 OOS 값을 펼치는 `heap_oos_build_record`에서 copy area가 모자라 `S_DOESNT_FIT`이 된다. 이는 `locator_return_object`의 주석이 말하는 grow-and-retry 프로토콜이다.
+  3. 재시도에서 walk가 한 번 더 일어나 hold가 2회가 된다.
+- **정합성:** 읽은 histogram(0.1, 0.1)과 새 세션 결과(0.00111111)는 베이스와 같다.
+- **미확인:** 두 번째 hold의 호출 스택은 gdb로 직접 찍지 않았다. TC 정리 단계에서 서버 로그가 지워져 hold 로그의 LSA도 남지 않았다.
+- **TC 처리 후보:** S5의 전제("histogram 행이 한 페이지보다 큰 overflow record")가 이 PR로 사라진다. 그래서 S5의 기대값을 `yes 1 | yes 2`로 넓히거나, S5의 검사 의도를 다시 정해야 한다. TC 작성자와 합의가 필요하므로 초안을 만들지 않았다.
+
+### 기대값 갱신 초안 (로컬 브랜치, push 안 함)
+
+- **cubrid-testcases** `CBRD-28567-pr8899-answers`: `origin/tc/pr-8899` 기준이다.
+  - `f219a4d0a Revise testcase for cbrd_27993: ...`
+  - Case 7의 trace 2줄(367, 412)에 `(oos time: ?, fetch: ?, ioread: ?)`를 추가했다.
+  - test_sql과 test_sql_by_cci가 같은 `.answer`를 쓴다.
+- **cubrid-testcases-private-ex** `CBRD-28567-pr8899-answers`: `origin/tc/pr-8899` 기준이다.
+  - `05bf92ceb Revise testcase for cbrd_20683: ...`: `volume.answer` 3줄
+  - `dbd897288 Revise testcase for cbrd_25619: ...`: `test6/test7.answer_debug` 각 2줄
+- **검증:** 초안 TC로 PR 빌드에서 세 건 모두 PASS했다(`testkit-focused.py verify` 통과).
+  - attempt: `~/tk/pr8899-draft-27993`, `~/tk/pr8899-draft-20683`, `~/tk/pr8899-draft-25619`
+  - 메시지만 고친 amend 전 커밋에서 실행했고, tree는 위 커밋과 같다(sql `5e0a2133`, private-ex `7fc4c7e4`).
+- `cubrid-tc-rules-check`(SQL)는 PASS했다. 처음 커밋 제목은 경고를 받았고, 지금의 `Revise testcase for` 형식으로 고쳤다.
+- **측정하지 않은 것:**
+  - `cbrd_25619`의 release `.answer`: CI는 debug만 돌리지만 QA의 release 실행에서 값이 바뀔 수 있다.
+  - `cbrd_20683`의 `volume_win.answer` (Windows)
+
+### cubrid-tcr
+
+- 규칙 `cbrd-28580-cbrd28270-s2-never-uneven`을 등록했다(사용자 승인).
+  - signature: `cbrd28270-s2-precondition-never-uneven`
+  - issue: CBRD-28580
+- 이번 run에 `--record`로 다시 검사해 `cbrd_28270`이 `known`으로 바뀐 것을 확인했다.
