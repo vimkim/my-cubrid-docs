@@ -1,6 +1,6 @@
 # Code review: CUBRID/cubrid#8905 (CBRD-28388)
 
-> Reviewed head `0b8dffe63ee6` on 2026-12-03 (Claude Code, `cubrid-code-review`). The `evidence/...` paths below are in the local run directory `/home/vimkim/.local/state/cubrid-code-review/pr-8905-0b8dffe63ee6/` and are not kept in this repository.
+> Reviewed head `0b8dffe63ee6` on 2026-12-03; delta to `10f9ff390099` checked (see [Head moved during review](#head-moved-during-review-delta-to-10f9ff390099)) (Claude Code, `cubrid-code-review`). The `evidence/...` paths below are in the local run directory `/home/vimkim/.local/state/cubrid-code-review/pr-8905-0b8dffe63ee6/` and are not kept in this repository.
 
 **[CBRD-28388] Run every enabled C/C++ unit test under ctest and make the tests report failures** by InChiJun.
 
@@ -134,6 +134,24 @@ Not run:
   - Both exceeded the target, mainly on executed probes.
 - Coordinator usage was not measured. Two builds ran in the background on the shared host.
 - The roles Concurrency, Storage, Recovery and HA were marked not applicable, because the change is test- and doc-only.
+
+
+## Head moved during review: delta to `10f9ff390099`
+
+When the review was finishing, the PR head was `10f9ff390099a914146f0737bf08e526d692f0ca`, no longer `0b8dffe63ee6`. Two commits were added:
+
+- **`1e7c96731e`** merges develop `5fd4f3a5a033` into the branch. The new merge base is `5fd4f3a5a033370c2b7ac39aa7aecb279ec4239e`.
+- **`10f9ff3900`** adds `connection/` to the Catch2 row of the `unit_tests/AGENTS.md` table.
+
+Delta review was source-only. No new build was made.
+
+- **The PR's own diff is unchanged.** The two diffs below are identical except for the `connection/` table row and the CMake hunk offsets:
+  - `git diff 5fd4f3a5a033 10f9ff390099`, the PR's own diff against the new merge base
+  - `git diff 86811ab6d 0b8dffe63ee6`
+- **`connection/` is registered.** The module came in from develop (CBRD-28270, #8740). It is enabled by `UNIT_TEST_CONNECTION` and registered with `add_test(NAME test_connection ...)` at `unit_tests/connection/CMakeLists.txt:50`. It uses Catch2 and sets no TIMEOUT, like the other Catch2 modules registered before this PR. The table row is accurate.
+- **No line moved.** Every file cited in F1, F2 and S1-S5 is byte-identical at both heads, except `unit_tests/AGENTS.md`. Lines 19 and 37 of that file are unchanged. The cited line numbers therefore hold at `10f9ff390099`.
+
+The findings and the verdict carry over to `10f9ff390099`. No further review is required for this delta.
 
 ## Coverage table
 
