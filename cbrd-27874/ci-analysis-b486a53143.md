@@ -187,3 +187,22 @@ cubrid-tcr rule add --id cbrd27139-gdb-symbol-ci \
 - 두 실패 모두 PR 관련성 `unlikely`(신뢰도 중간~높음). PR 결함이나 develop 뒤처짐의 증거는 없습니다(head는 develop `fc874e82ad` 위로 rebase됨).
 - `cbrd_27139`은 모든 실행에서 결정적으로 실패하므로 재실행은 녹색을 만들 수 없습니다. 재실행하지 않았습니다.
 - 해소 조건: `cbrd_27139` TC 또는 CI 빌드의 심볼 문제 수정, `cbrd_28270` S2 전제조건 문제의 develop/TC 수정. 그 뒤 `/run rerun` 또는 `/run all`을 실행합니다.
+
+## 12. 정정과 JIRA 등록 (2026-12-03)
+
+- **cbrd_27139 원인 가설 철회.**
+  - 5절과 11절의 "static 함수 `qo_plan_cmp`가 인라인되었거나 심볼이 노출되지 않았다"는 가설을 철회한다.
+  - `Function "qo_plan_cmp" not defined.` 다음에 `Breakpoint 1 (qo_plan_cmp) pending.`이 나온다. 이것은 TC가 `set breakpoint pending on`을 쓸 때 라이브러리 로드 전에 나오는 정상 출력이다.
+  - CI에서도 중단점은 걸린 것으로 보인다.
+  - 그 뒤 gdb가 `qo_plan_cmp(...)`를 직접 호출했고, 이 호출이 `Couldn't write extended state status: Bad address`로 실패했다(추론).
+  - 원인 후보는 gdb, 커널, CPU, 컨테이너 ptrace 환경이다.
+- **cbrd_28270 보충.**
+  - PR #8740의 마지막 head `b5f1651176`과 merge 결과 `fc874e82ad`에서 `src/connection/` 트리가 같다(`b04e95f1`).
+  - 관측된 TC 리비전에서 TC blob도 같다(`ac385c03`).
+  - 그러므로 통과에서 실패로 바뀐 원인은 배치 코드 변경이 아니다. develop의 다른 변경이나 CI 환경 차이가 원인 후보다.
+- **JIRA 등록(사용자 승인).**
+  - [CBRD-28579](https://jira.cubrid.org/browse/CBRD-28579): cbrd_27139. Relates CBRD-27139.
+  - [CBRD-28580](https://jira.cubrid.org/browse/CBRD-28580): cbrd_28270. Relates CBRD-28270.
+  - 두 testcase를 각 이슈에 tracks로 연결했다.
+  - known-issue 규칙은 제안만 했고 승인하지 않았다.
+- **상태.** PR #8838은 `blocked_on_develop_tc`이다. 사용자 지시에 따라 CBRD-28580 수정이 develop에 반영될 때까지 대기한다. CBRD-28579도 모든 PR의 `test_shell`을 실패시키므로 함께 확인해야 한다.
