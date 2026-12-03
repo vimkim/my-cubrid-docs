@@ -6,3 +6,4 @@ OOS 값을 INSERT하다가 새 OOS 페이지를 할당할 때 `pgbuf_fix` NEW_PA
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Draft PR body for the fix (branch `CBRD-28578`, commit `100f0d65cf`) | 2026-12-03 | 2026-12-03 | Body to upload when the draft PR is created |
 | [pr-context.md](pr-context.md) | Source commit, target, authorization, proposed operations, static check and evidence pointers | 2026-12-03 | 2026-12-03 | Resume and audit metadata for the PR body |
+| [ci-analysis-pr8903.md](ci-analysis-pr8903.md) | Warning-mode CI analysis of PR #8903 run 47034509086: failures explained by a 10-commit engine lag, a cascade after the cbrd_28394 crash, and develop-wide known/flaky shell cases; cbrd_26659 OOS cases 28/28 pass | 2026-12-03 | 2026-12-03 | cubrid-ci-watch #190 terminal failure |
