@@ -3,6 +3,32 @@
 > **Warning: this snapshot does not support a regression or root-cause conclusion.**
 > `cubrid-ci verify` rejected the `test_sql` suite (the shard 01 JUnit count does not match its `summary_info`). The observation is `incomplete`, and `report_mode.py` permits only a `warning` report. The exact merge-base baseline is `unavailable` because the develop run for the merge base was still running.
 
+## Update: test_sql attribution and ticket mapping (2026-12-03 15:00 KST)
+
+**Conclusion: the `test_sql` failure of run 46882227666 is a develop defect (CBRD-28578), not caused by PR #8895.**
+
+| Item | Observation |
+| --- | --- |
+| Failing case | `sql/_36_guava/cbrd_26659/cases/cbrd_26659_oos_fk_actions.sql` (shard 09, the only `test_sql` failure; `failed.list` raw evidence) |
+| Root cause | CBRD-28578: a stale OOS bestspace hint of a dropped OOS file, reused through VFID reuse, makes `file_alloc` fix a page as `NEW_PAGE` that is still buffered with a permanent LSA. Reproduced 3 of 3 on `src/` identical to develop `fc874e82`. The code is in `oos_file.cpp` / `file_manager.c` / `vacuum.c`; PR #8895 changes only `unit_tests/oos/`, which is not linked into `cub_server`. |
+| Fix | CUBRID/cubrid#8903 (draft, `100f0d65cf`) |
+| History (`cubrid-tcr show`) | 1 FAIL, 216 PASS indexed. The only failure is this run. Intermittent: the trigger needs vacuum to reclaim chains of a dropped OOS file between DROP and commit. |
+| `cubrid-tc-health` (generated 2026-12-03T05:53:47Z, after `refresh --wait`) | `likely_new` / `INVESTIGATE`, `pr_count` 1, `flaky_groups` 0. It does not show the `tracks CBRD-28578` link that `cubrid-tcr` holds for this testcase (it shows the links of the two shell cases). That is a dashboard gap, not new evidence. |
+| Classification | develop defect, intermittent; PR relation `none` (confidence high). Not a flaky testcase and not a known-issue rule candidate: the fix is the engine change in #8903. |
+
+`test_shell` (for reference): cbrd_27139 → CBRD-28579 (fixed in TC develop by cubrid-testcases-private-ex#5363); cbrd_28270 → CBRD-28580 (Open, develop-wide blocker, `known_blocker`).
+
+### Ticket mapping for PR #8895
+
+- CBRD-28012 is `Resolved/Fixed`. Its fix (#8841) is merged. The compile error that #8895 fixes came later, from the merge order of #8251 (CBRD-27761) and #8841.
+- CBRD-28605 (Open, Sub-task of CBRD-26978, assignee vimkim) describes exactly this defect: the 4 five-argument `heap_alloc_new_pages` calls in the two OOS vacuum unit-test files.
+- **Recommendation: retag the PR to CBRD-28605 by editing only the PR title and body.**
+  - Title: `[CBRD-28605] Pass the bestspace argument in the OOS vacuum unit tests`. Body: replace the JIRA URL line with `https://jira.cubrid.org/browse/CBRD-28605`, and keep the rest. Optionally add one Remarks line that the defect was found after CBRD-28012 was resolved.
+  - develop uses squash merges with the PR title as the commit subject (for example `9f39f237da … (#8831)`), so the merged commit gets the new key without rewriting the branch commit.
+  - Do not amend or force-push the commit: that changes the head, invalidates run 46882227666 as evidence, and needs a new `/run all`. The branch name `CBRD-28012-unit-test-build` is cosmetic and cannot change without a new PR.
+  - JIRA (separately approved): move CBRD-28605 to In Progress and link it to PR #8895; add a short comment on CBRD-28012 that points to CBRD-28605.
+- Alternative (not recommended): keep CBRD-28012. That attaches a new change to a resolved ticket and leaves CBRD-28605 without a fix PR.
+
 ## Update: second snapshot (2026-12-02T16:30Z, Herdr Space Lead)
 
 **Decision: no `/run rerun 46882227666`.** The failures are not all known or verified flaky:
