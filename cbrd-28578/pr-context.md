@@ -49,3 +49,12 @@ Disposition: no defects to report.
 - The reproduction forces the DROP→commit window by session order. That the CI failure's stale hint came from the preceding case `cbrd_26659_oos_dml_forms` is inferred, because the CI database is gone. The fix does not depend on which path added the hint.
 - The ownership check before fixing a hinted page (defense in depth) is out of scope.
 - Two OOS unit-test files do not compile on develop. PR #8895 fixes that; this PR does not touch them.
+
+## Publication record
+
+- 2026-12-03, user: "사용자 승인 완료: …/cbrd-28578/pr-body.md와 제목 '[CBRD-28578] Drop stale OOS bestspace hints of a destroyed file'로 CUBRID/cubrid에 draft PR(head vimkim:CBRD-28578, base develop, assignee vimkim, 리뷰어 미지정)을 생성하고 cubrid-ci-trigger로 /run all을 트리거해 주세요(cubrid-ci-watch 등록 후 세션 반환)."
+- Prechecks: body SHA-256 `0e929dda80de0ffa88b03e328eeafcf7c327dbdd6acdbdee1c32181476a39d69` (unchanged since review), material checker passed, local HEAD and `vk/CBRD-28578` = `100f0d65cf`, no existing PR for the head.
+- Created draft PR [CUBRID/cubrid#8903](https://github.com/CUBRID/cubrid/pull/8903): draft, base `develop`, head `CBRD-28578` @ `100f0d65cf`, assignee `vimkim`, no reviewers. Uploaded body is byte-identical to `pr-body.md` (same SHA-256).
+- TC Branch Sync created `tc/pr-8903` (cubrid-testcases#4662 @ `e8076eef`, cubrid-testcases-private-ex#5374 @ `51d6ce22`). Baseline check PASS; TC rules check PASS (0 files). No TC changes are needed; keep both TC PRs open until the final merge handoff.
+- `/run all` posted 2026-12-03T04:20:15Z ([comment](https://github.com/CUBRID/cubrid/pull/8903#issuecomment-7367529101)). Picked up as gha-ci run [47034509086](https://github.com/CUBRID/cubrid/actions/runs/47034509086) attempt 1; all six gha-ci contexts pending.
+- Monitoring: cubrid-ci-watch request #190 (shell, sql, medium, sql_by_cci), shared poller and notifier active.
