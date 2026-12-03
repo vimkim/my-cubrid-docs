@@ -27,6 +27,10 @@
   - develop uses squash merges with the PR title as the commit subject (for example `9f39f237da … (#8831)`), so the merged commit gets the new key without rewriting the branch commit.
   - Do not amend or force-push the commit: that changes the head, invalidates run 46882227666 as evidence, and needs a new `/run all`. The branch name `CBRD-28012-unit-test-build` is cosmetic and cannot change without a new PR.
   - JIRA (separately approved): move CBRD-28605 to In Progress and link it to PR #8895; add a short comment on CBRD-28012 that points to CBRD-28605.
+- **Executed (2026-12-03, user approved "yes / yes"):**
+  - PR title and body: already changed by `vimkim` at 2026-12-03T06:44:38Z (title `[CBRD-28605] …`, body JIRA URL → CBRD-28605, one trailing blank line added). Head unchanged at `59128a630c`. No further PR write was made.
+  - JIRA: comment 4780205 on CBRD-28605 (PR #8895 link and verification) and comment 4780206 on CBRD-28012 (pointer to CBRD-28605). Files: `my-cubrid-jira/issues/CBRD-28605-oos-unit-test-heap-alloc-arity.comment-pr.md`, `…/CBRD-28012-nonmvcc-oos-reclaim.comment-followup-28605.md`.
+  - Not done: CBRD-28605 is `Open`; its only transitions are `To Triage` and `Bug Invalid`, so In Progress needs triage first.
 - Alternative (not recommended): keep CBRD-28012. That attaches a new change to a resolved ticket and leaves CBRD-28605 without a fix PR.
 
 ## Update: second snapshot (2026-12-02T16:30Z, Herdr Space Lead)
