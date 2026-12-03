@@ -58,6 +58,21 @@ Read the relevant section of `DOCUMENTATION.md` before the named action:
 
 These procedures supplement the inherited Git workflow.
 
+## Parallel publication
+
+This repository is Tier 1. Several agents, such as parallel Herdr Spaces that
+publish review reports, write to it at the same time.
+
+- Write, stage, and commit only in your own sibling task worktree based on
+  `main`. Never edit in the primary `main` checkout. If it has tracked
+  changes, preserve them and report them.
+- After the checks below, land the branch from the task worktree with
+  `git-tier1-land`. It serializes concurrent landings under a lock, rebases
+  onto the current remote `main`, pushes without force, and fast-forwards
+  `main`. If it is blocked, report the reason. Do not merge or push by hand.
+- Pushing here needs no approval. Posting a link to a pushed document on
+  GitHub, JIRA, or chat follows the calling workflow's approval rules.
+
 ## Agent skills
 
 ### Issue tracker

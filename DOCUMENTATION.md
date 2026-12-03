@@ -99,8 +99,11 @@ task branch, including work produced by other agents or skills.
    Preserve the original branch and useful local artifacts while preparing them.
 4. Report the selected documents, reasons for retained supporting/configuration
    files, and checks. Follow the Tier 1 Git workflow in global `AGENTS.md` for
-   integration, push, and cleanup. After rebasing onto the current `main`, repeat the full selection
-   audit immediately before `git merge --ff-only`. Merge only when every incoming
-   path qualifies and document links resolve to retained repository files.
+   integration, push, and cleanup. Land with `git-tier1-land` from the task
+   worktree. It stops before merging if the rebase onto the current `main`
+   changes the set of incoming paths. In that case, or after you resolve a
+   rebase conflict, repeat the full selection audit and rerun it. Merge only
+   when every incoming path qualifies and document links resolve to retained
+   repository files.
 5. Inspect ignored files before removing the merged task worktree and preserve
    valuable local working material outside it.
