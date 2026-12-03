@@ -1,0 +1,161 @@
+# PR #8899 CI 분석 (gha-ci run 46976359554, attempt 1)
+
+## 요약
+
+- 분석 대상: [PR #8899](https://github.com/CUBRID/cubrid/pull/8899) (CBRD-28567), head `5928035e3591156c4c0b6d05fd054714386086ae`.
+- 결과:
+  - test_sql 실패 1건과 test_sql_by_cci 실패 1건은 같은 testcase `cbrd_27993.sql`이고, 이 PR이 직접 원인이다.
+  - 이 PR 때문에 PL/CSQL 함수의 컴파일 코드 행(`_db_stored_procedure_code`)이 OOS로 간다. 그래서 `show trace`의 `t_fn_in` SCAN 줄에 `(oos time: ...)`가 새로 붙는다.
+  - 결과값 오류나 crash는 없다. trace 출력 형식만 바뀌었다.
+- test_shell 실패 6건:
+  - cbrd_27139와 cbrd_28270은 merge-base에서도 실패한다(develop 공통).
+  - 기준선에 없는 4건 중 2건은 이 PR이 원인이다(`cbrd_25619`, `cbrd_28063`).
+  - 1건(`cbrd_26403`)은 develop TC 수정(#5318)이 아직 `tc/pr-8899`에 반영되지 않아 실패했다.
+  - 1건(`cbrd_20683`)은 원인을 확정하지 못했다.
+- 다음 할 일: TC 기대값을 갱신할지, 엔진의 trace 집계를 고칠지 정해야 한다(아래 "권장 조치").
+
+### 한계
+
+- test_sql 요약은 수집기 무결성 검사에서 실패해 `collection_failed`이다.
+  - 원인: shard 01의 JUnit에 PL/CSQL testcase 19개가 빠져 있다. summary_info에는 이 shard가 0 fail로 되어 있다.
+  - test_sql 판정은 raw `collect/failed.list`(shard 03 `cbrd_27993.sql` 1건)와 shard 03 JUnit에서 읽었다. 검증된 요약이 아니라 raw 증거다.
+- merge-base 기준선은 `partial_exact`다. test_sql 기준선도 collection_failed(immutable evidence 충돌)라서 raw verdict `pass`만 참고했다.
+
+## CI 스냅샷
+
+| Suite | 상태 | 판정 | 계수 (검증 여부) |
+|---|---|---|---|
+| build (release/debug) | SUCCESS | - | - |
+| test_medium | completed, validated | PASS | 975/975 |
+| test_sql | collection_failed (JUnit 누락 무결성) | FAIL | raw: shard 03 2983 중 fail 1 |
+| test_sql_by_cci | completed, validated | FAIL | 18009 중 failure 1 |
+| test_shell | completed, validated | FAIL | 3767 중 passed 3731, failure 6, skipped 30 |
+
+- Run: https://github.com/CUBRID/cubrid/actions/runs/46976359554 (attempt 1)
+- 수집기: `cubrid-ci 0.2.0 (fd05d75dc8ab)`, 관측 `20261203T041747Z`.
+- testcase 리비전:
+  - cubrid-testcases `a063a482eb`
+  - cubrid-testcases-private-ex `b71c248b71`
+- `github-actions: Check TC PRs` FAILURE: 이 PR에 연결된 TC PR이 없어서 생긴 것이다. 회귀와는 관계없다.
+
+## 실패 목록과 기준선 비교
+
+기준선은 merge-base `fc874e82ad`의 run 46915165735이다(target develop `09a34bf50c`).
+
+| Suite | Testcase | 증상 | 기준선 | PR 관계 | 확신도 |
+|---|---|---|---|---|---|
+| test_sql, test_sql_by_cci | `sql/_13_issues/_26_2h/cases/cbrd_27993.sql` | Case 7의 `show trace` 2곳에서 `SCAN (table: dba.t_fn_in)` 줄 끝에 `(oos time: ?, fetch: ?, ioread: ?)`가 추가됨 | additional_on_head (기준선 sql_by_cci 0 fail, sql raw pass) | direct | 높음 |
+| test_shell | `shell/_10_plcsql/cbrd_25619/cases/cbrd_25619.sh` | test6, test7에서만 `FUNC` fetch +7 (142 vs 135, 157 vs 150). SCAN fetch는 기대값과 같음 | additional_on_head | direct | 중상 |
+| test_shell | `shell/_06_issues/_26_2h/cbrd_28063/cases/cbrd_28063.sh` | S5-rc, S5-rr: "held once" 검사에서 `yes 2` (기대 `yes 1`). S5의 나머지 결과 검사는 모두 OK | additional_on_head | direct | 중상 |
+| test_shell | `shell/_40_guava/cbrd_26403/cases/cbrd_26403.sh` | `[NOK] s_iscan : cost=1006/1007` | additional_on_head | unlikely | 높음 |
+| test_shell | `shell/_06_issues/_16_2h/cbrd_20683/cases/cbrd_20683.sh` | 4K DB의 `spacedb` 출력에서 volume 0과 합계의 used 열이 다름 (60열에서 잘려 수치는 보이지 않음) | additional_on_head | unknown | 낮음 |
+| test_shell | `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh` | develop 공통 실패 | also_observed_on_base | unlikely | 높음 |
+| test_shell | `shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh` | develop 공통 실패 | also_observed_on_base | unlikely | 높음 |
+
+계수: head 실패 8건(sql 1, sql_by_cci 1, shell 6), 기준선과 공통 2건, head에만 있는 것 6건, base에만 있는 것 0건.
+
+## 원인 분석
+
+### A. 시스템 클래스의 큰 행이 OOS로 감: trace와 fetch 수 변화 (cbrd_27993, cbrd_25619)
+
+**관측**
+
+- develop에서는 시스템 클래스가 OOS 대상에서 모두 빠진다. `locator_finalize_oos_record`와 `heap_attrinfo_transform_to_disk_internal`에 `!oid_is_system_class` 조건이 있다.
+- 이 PR(ae36fb4cab)은 그 조건을 `!oid_is_oos_excluded_class`(root class와 `_db_serial`만 제외)로 바꾼다. 그래서 시스템 클래스 행도 `heap_oos_inline_target_size()`의 자동 기준을 넘으면 OOS로 간다. 이 기준은 16K 페이지에서 약 4KB이다.
+- PR 빌드(ae36fb4, debug)의 SA 모드에서 TC의 함수 두 개를 만들고 `_db_stored_procedure_code`를 조회했다:
+  - `f_det` (`return x`): `char_length(ocode)` = 2400
+  - `f_nondet` (`s_calls.next_value` 사용): `char_length(ocode)` = 4520
+- CI에서 실패한 trace는 `f_nondet` 질의와 NOT DETERMINISTIC으로 다시 선언한 `f_det`(serial 사용) 질의 두 개다. `f_det`(deterministic) 질의의 trace는 기대값과 같다.
+- `scan_manager.c`는 scan이 진행되는 동안 스레드의 `oos_read_stats` 증가분을 그 scan의 `scan_stats.oos_reads`에 더한다. fetch가 1 이상이면 `(oos time: ...)`를 출력한다.
+
+**추론**
+
+- 함수 조건 `c.k = f_xxx (t.a)`는 `t_fn_in` scan 안에서 평가된다. 이때 PL 서버가 함수 코드를 읽어 오면서 생긴 OOS 읽기가 그 scan의 통계에 잡힌다.
+- 코드 행이 기준(약 4KB)을 넘는 함수만 OOS로 가므로 실패 패턴(3개 중 2개)과 맞는다.
+- cbrd_25619의 test6/test7은 `@collect_exec_stats = 1`로 다른 서버 스레드의 fetch까지 센다. 여기서 PL/CSQL 함수 `my_len_sql`(SELECT 포함)의 FUNC fetch가 7 늘어난 것도 같은 원인으로 본다.
+- cbrd_25619의 이전 flaky 실패(PR #8889 등)는 모든 test에서 SCAN fetch가 8 대 4로 달랐다. 이번 증상은 그것과 다르다.
+
+**미확인**
+
+- `my_len_sql`의 코드 행 크기는 직접 재지 않았다.
+- trace에 OOS가 표시된 것이 코드 행 로드 때문인지는 CS 모드 trace로 직접 확인하지 않았다. 로컬 포트 1523을 다른 worktree가 쓰고 있어 CS 서버를 띄우지 않았다.
+
+**반증 조건**
+
+- PR 빌드 CS 모드에서 `f_nondet` 질의의 trace에 `oos`가 없으면 이 추론은 틀리다.
+- `ocode`를 4KB 미만으로 줄인 함수에서도 `oos`가 나오면 이 추론은 틀리다.
+
+### B. `_db_histogram`의 REC_BIGONE 행이 OOS로 바뀜: fault injection hold 횟수 (cbrd_28063 S5)
+
+**관측**
+
+- S5는 "1000 bucket, 긴 문자열로 histogram 행을 한 페이지보다 크게(overflow record) 만든 S1"이다.
+- 이 PR에서는 그 행이 REC_BIGONE 대신 OOS 열을 가진 행이 된다.
+- S5-rc와 S5-rr 모두:
+  - R이 읽은 histogram(0.1), 재컴파일 결과(0.1), 새 세션 결과는 OK다.
+  - hold 횟수만 2회다.
+- hold는 `heap_file.c`에서 non-transaction snapshot의 version walk가 첫 버전을 볼 때 한 번 찍힌다(`FI_TEST_HEAP_PREV_VERSION_WALK_HOLD`).
+
+**추론**
+
+- OOS 행을 읽는 경로가 같은 행의 version walk를 두 번 한다. 후보는 두 가지다:
+  - 버퍼 크기가 모자라 바깥에서 다시 읽는다.
+  - OOS 값을 펼치는 과정에서 다시 읽는다.
+- 읽기 결과가 맞으므로 지금 증거로는 정합성 결함이 아니다. 하지만 두 번째 walk가 W의 커밋 뒤에 일어나므로 원인 확인이 필요하다.
+
+**미확인**
+
+- 두 번째 hold를 찍은 호출 경로.
+
+**반증 조건**
+
+- develop 빌드에서 `_db_histogram` 행을 OOS로 강제했는데도 hold가 1회면, 2회 hold는 이 PR의 OOS 준비 경로에서 생긴 것이다.
+
+### C. 이 PR과 관계없음
+
+- **cbrd_26403:** 같은 서명(`cost=1006/1007`)이 PR #8886, #8889, #8878과 develop에서 반복된다(이전 실패 46회). develop TC에서 `[CBRD-28419] ... so the s_iscan cost does not depend on vacuum` (private-ex #5318, `45f876e85`)으로 고쳐졌지만 `tc/pr-8899`에는 없다.
+- **cbrd_28270:** merge-base와 다른 PR에서도 실패하는 develop 공통 실패다(32 fail / 9 pass). 규칙은 없다.
+- **cbrd_27139:** merge-base에서도 실패한다. private-ex #5363(`cf01da9b0`)으로 `_25_unstable`로 옮겨졌지만 `tc/pr-8899`에는 없다.
+- **`tc/pr-8899`:** private-ex `origin/develop`보다 6커밋 뒤에 있다.
+
+### D. 미확정: cbrd_20683
+
+**관측**
+
+- 4K 페이지 DB의 `spacedb` 출력에서 volume 0의 used 열이 다르다.
+- 같은 모양의 실패가 다른 PR에서 15회 있었다(#8504, #8759 등).
+
+**추론**
+
+- 4K에서는 OOS 자동 기준이 약 1KB이다. 이 PR에서는 생성 시 카탈로그 행 일부가 OOS 파일로 가서 volume 0 사용량이 바뀔 수 있다. 다만 과거 flaky 실패와 출력 모양이 같아서 구분할 수 없다.
+
+**다음 확인**
+
+- PR 빌드와 develop 빌드에서 이 TC를 로컬로 각각 돌려 `volume.log`의 수치를 비교한다.
+
+## 권장 조치 (우선순위 순)
+
+1. **A를 어떻게 처리할지 결정한다.** 아래 둘 중 하나를 고른다.
+   - (a) 기대값 갱신: `tc/pr-8899`에서 `cbrd_27993.answer`와 `cbrd_25619` `test6/test7.answer_debug`(release `.answer`도 확인)를 갱신한다.
+     - trace는 페이지 크기와 코드 크기에 따라 달라지므로 TC 작성자(CBRD-27993, CBRD-26793)와 합의가 필요하다.
+   - (b) 엔진 수정: PL 콜백이 카탈로그를 읽어 생긴 OOS 읽기가 바깥 scan 통계에 잡히지 않게 한다.
+     - 이 PR의 범위를 넘으므로 후속 이슈로 빼는 편이 낫다.
+   - 권장: (a). heap fetch도 이미 같은 방식으로 바깥 scan에 섞여 집계되고(`?`로 가려짐), OOS 줄만 마스킹되지 않아 드러났기 때문이다.
+2. **cbrd_28063 S5의 2회 hold 원인을 추적한다.** PR 빌드 debug에서 S5만 돌리고 hold 시점의 스택을 확인한다. 정합성 문제가 아니면 TC 기대값을 바꿀지 판단한다(S5의 전제인 "overflow record"가 이 PR로 사라지므로 TC 설명도 갱신 대상이다).
+3. **cbrd_20683을 로컬에서 비교 실행해** PR 관계를 확정한다.
+4. **CI 재실행 전에 `tc/pr-8899`에 develop을 반영한다.** 이렇게 하면 cbrd_26403(#5318)과 cbrd_27139(#5363)의 실패가 사라진다. 엔진 head를 develop으로 rebase할지는 #8845 머지 여부와 함께 정한다.
+5. 위를 반영한 뒤 `/run rerun 46976359554` 또는 `/run all`을 돌린다. TC 변경이 `cases/`와 `answers/` 밖에도 있으면 rerun을 쓸 수 없다. 실행은 별도 승인을 받는다.
+
+## cubrid-tcr 기록
+
+- note: `cbrd_27993.sql`, `cbrd_25619.sh`, `cbrd_28063.sh` (PR #8899 원인 설명)
+- signature: `cbrd_26403.sh` `cbrd26403-s-iscan-cost-1006`
+- link: `cbrd_26403.sh` → CBRD-28419 (tracks)
+- 제안(승인 필요): `cbrd_28270.sh` develop 공통 실패에 known rule 추가
+
+## 증거 파일
+
+- head bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8899/5928035e3591156c4c0b6d05fd054714386086ae/`
+- baseline bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/fc874e82ad819596628c9503d260dfd7b7b0756a/`
+- test_sql raw: `.../runs/46976359554/attempts/1/test_sql/raw/collect/failed.list`, `raw/shards/03/linux_sql_64bit_optdebug.xml`
+- 이력: cubrid-tcc 동기화 2026-12-03T04:23Z, 이전 실패 run 46879264308(#8889 cbrd_25619), 47011436532 및 46935939492(cbrd_26403), 45934141047(cbrd_20683)
