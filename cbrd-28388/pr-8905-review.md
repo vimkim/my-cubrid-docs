@@ -27,7 +27,7 @@ The most important problem: one test the PR newly registers, `test_log_prior_inf
 
 ### F1 (P3): `test_log_prior_inflight`, newly registered, fails intermittently under CPU scarcity
 
-- **Where:** `unit_tests/log_prior_inflight/test_inflight_ring.cpp:337`. The check is `err += check (hit.load () > 0, "the readers did hit something ...")`, and it fails in the case `"window ring, keep-up, 1 reader"` (`:372`). The registration is at `unit_tests/log_prior_inflight/CMakeLists.txt:51-52`.
+- **Where:** `unit_tests/log_prior_inflight/test_inflight_ring.cpp:336`. The check is `err += check (hit.load () > 0, "the readers did hit something ...")`, and it fails in the case `"window ring, keep-up, 1 reader"` (`:372`). The registration is at `unit_tests/log_prior_inflight/CMakeLists.txt:51-52`.
 - **Mechanism:** the verdict needs the single reader to observe a key while that key is inside a window one slot deep. Scheduling decides whether that happens. With few CPUs, the reader can make 0 hits, and the test then returns 1.
 - **Probe and coordinator replay** (debug build at the pinned head):
   - Command: `taskset -c <c>,<c+1> build/debug/bin/test_log_prior_inflight`. It ran 20 times, as 10 concurrent instances in each of 2 batches, every instance pinned to its own CPU pair.
