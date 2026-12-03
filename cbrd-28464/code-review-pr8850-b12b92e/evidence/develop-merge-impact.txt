@@ -1,0 +1,20 @@
+$ git diff --stat 26c69b7c6962fc56f69a7273a6b2fb225e1a030e 09a34bf50ca317cba348ee11144a18094b6ddddf -- src/connection src/communication src/transaction/log_manager.c src/thread
+ src/communication/network_interface_cl.c |  74 +++++++++-
+ src/communication/stream_client.c        |   9 +-
+ src/communication/stream_debug_echo.cpp  |  14 ++
+ src/connection/coordinator.cpp           | 235 ++++++-------------------------
+ src/connection/coordinator.hpp           |  37 +----
+ src/connection/placement.cpp             | 218 ++++++++++++++++++++++++++++
+ src/connection/placement.hpp             |  94 +++++++++++++
+ src/thread/thread_entry.cpp              |  76 ++++++++++
+ src/thread/thread_entry.hpp              |   3 +
+ src/transaction/log_manager.c            |  64 ++++++++-
+ 10 files changed, 589 insertions(+), 235 deletions(-)
+
+$ git log --oneline 26c69b7c..09a34bf5 -- (files the PR or its invariant depends on)
+(empty above = no change in these files)
+
+$ git show fc874e82ad -- src/connection/coordinator.cpp | grep migrate/close/remove changes
+238:+    move = placement::rebalance (m_contexts, m_migrating, m_streaks);
+316:+	load = placement::measure (m_contexts[i], m_migrating);
+338:+    worker = placement::choose_worker (m_contexts, m_migrating);

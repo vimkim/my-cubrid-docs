@@ -1,0 +1,28 @@
+diff --git a/src/connection/server_support.c b/src/connection/server_support.c
+index deaac5365f..af5a472fa9 100644
+--- a/src/connection/server_support.c
++++ b/src/connection/server_support.c
+@@ -2208,7 +2208,8 @@ css_server_task::execute (context_type &thread_ref)
+ 
+   /* Ask for the close while this task still holds its count: once the count drops, the connection worker may free
+    * the connection and the next accept may reuse it, so m_conn must not be touched after end_working_task. The close
+-   * handler retries until the count is zero. */
++   * handler retries until the count is zero. Every task that ends while closing asks, not only the last one: before
++   * the decrement, two tasks ending together can both see a count of 2, and then neither would ask. */
+   if (m_conn.status == CONN_CLOSING)
+     {
+       css_request_shutdown_conn (&m_conn, static_cast <uint8_t> (cubconn::connection::ignore_level::DONT_IGNORE), false, 0 /* no wait */);
+diff --git a/src/transaction/log_manager.c b/src/transaction/log_manager.c
+index 1a24e1a0a5..1b5ee32dec 100644
+--- a/src/transaction/log_manager.c
++++ b/src/transaction/log_manager.c
+@@ -16683,7 +16683,8 @@ cdc_make_loginfo (THREAD_ENTRY * thread_p, LOG_LSA * start_lsa)
+ #if defined (SERVER_MODE)
+       /* A CDC task has no transaction, so closing its connection cannot interrupt it. The connection is not freed
+        * until this task ends (except during server shutdown, when it may already be closed), so stop waiting as soon
+-       * as the connection is no longer open; no reply can reach the client. */
++       * as the connection is no longer open. The reply is best effort: a closing connection still sends, so a client
++       * that is alive (e.g. on takeover or slam) may receive the error. */
+       if (thread_p->conn_entry != NULL && thread_p->conn_entry->status != CONN_OPEN)
+ 	{
+ 	  er_set (ER_NOTIFICATION_SEVERITY, ARG_FILE_LINE, ER_INTERRUPTED, 0);

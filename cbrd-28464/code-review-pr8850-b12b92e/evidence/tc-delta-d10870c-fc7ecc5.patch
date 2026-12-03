@@ -1,0 +1,48 @@
+diff --git a/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c
+index 24db2e644..6e0240251 100644
+--- a/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c
++++ b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.c
+@@ -13,6 +13,6 @@ int main (int argc, char *argv[])
+     {
+       ret = cubrid_log_extract (&lsa, &l, &n);
+       printf ("extract ret=%d n=%d\n", ret, n); fflush (stdout);
+-      if (ret == CUBRID_LOG_SUCCESS) cubrid_log_clear_log_item (NULL);
++      if (ret == CUBRID_LOG_SUCCESS) cubrid_log_clear_log_item (l);
+     }
+ }
+diff --git a/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh
+index 2e699ffb1..988683a34 100755
+--- a/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh
++++ b/shell/_40_guava/cbrd_28464/cases/cbrd_28464.sh
+@@ -19,21 +19,26 @@ hostip=`hostname -I | awk '{print $1}'`; port=`get_cubrid_port_id`; stime=`date
+ sleep 1
+ xgcc -lcubridcs -o $file ${file}.c
+ 
+-# kill the CDC client 3 times while cubrid_log_extract waits (extraction timeout 300s)
++# kill the CDC client 3 times while cubrid_log_extract waits (extraction timeout 300s);
++# every killed extraction must be interrupted within the 6 seconds after its kill
++prev=0; miss=""
+ for r in 1 2 3; do
+   ./$file $hostip $port $db "$stime" > ${file}_$r.log 2>&1 &
+   pid=$!
+   sleep 8
+   kill -9 $pid
+   sleep 6
++  cnt=`cat $CUBRID/log/server/${db}_*.err | grep -c "CODE = -4,"`
++  if [ "$cnt" -le "$prev" ]; then
++    miss="$miss $r"
++  fi
++  prev=$cnt
+ done
+ 
+-# every killed extraction must be interrupted within the 6 seconds after the kill
+-cnt=`cat $CUBRID/log/server/${db}_*.err | grep -c "CODE = -4,"`
+-if [ "$cnt" -ge 3 ]; then
++if [ -z "$miss" ]; then
+   write_ok
+ else
+-  write_nok "interrupted extraction count $cnt (expected 3)"
++  write_nok "kill rounds without an interrupted extraction:$miss (total $cnt)"
+ fi
+ 
+ csql -udba $db -c "select 1" > /dev/null

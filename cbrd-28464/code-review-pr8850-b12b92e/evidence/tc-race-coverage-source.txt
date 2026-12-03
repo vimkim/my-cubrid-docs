@@ -1,0 +1,76 @@
+$ sed -n 356,380p src/connection/connection_sr.c  (css_shutdown_conn)
+ * css_shutdown_conn() - close connection entry
+ *   return: void
+ *   conn(in):
+ */
+void
+css_shutdown_conn (CSS_CONN_ENTRY * conn)
+{
+  int r;
+
+  r = rmutex_lock (NULL, &conn->rmutex);
+  assert (r == NO_ERROR);
+
+  if (!IS_INVALID_SOCKET (conn->fd))
+    {
+      /* if this is the PC, it also shuts down Winsock */
+      css_shutdown_socket (conn->fd);
+      conn->fd = INVALID_SOCKET;
+    }
+
+  if (conn->status == CONN_OPEN || conn->status == CONN_CLOSING)
+    {
+      conn->status = CONN_CLOSED;
+      conn->stop_phase = THREAD_STOP_WORKERS_EXCEPT_LOGWR;
+      if (conn->version_string)
+	{
+
+$ sed -n 581,600p (css_make_conn: pops css_Free_conn_anchor)
+css_make_conn (SOCKET fd)
+{
+  CSS_CONN_ENTRY *conn = NULL;
+  int r;
+
+  START_EXCLUSIVE_ACCESS_FREE_CONN_ANCHOR (r);
+
+  assert (css_Num_current_client <= css_Num_max_client);
+
+  if (css_Num_current_client < css_Num_max_client)
+    {
+      if (css_Free_conn_anchor != NULL)
+	{
+	  conn = css_Free_conn_anchor;
+	  css_Free_conn_anchor = css_Free_conn_anchor->next;
+	  conn->next = NULL;
+
+	  css_Num_free_conn--;
+	  css_Num_current_client++;
+
+
+$ sed -n 655,670p (css_dealloc_conn: pushes to css_Free_conn_anchor -> LIFO)
+ *   conn(in): connection entry will be free
+ */
+static void
+css_dealloc_conn (CSS_CONN_ENTRY * conn)
+{
+  int r;
+
+  START_EXCLUSIVE_ACCESS_FREE_CONN_ANCHOR (r);
+
+  CSS_LOG_STACK ("css_dealloc_conn conn = %d, prev " CSS_FREE_CONN_MSG, CSS_CONN_IDX (conn), CSS_FREE_CONN_ARGS);
+
+  conn->next = css_Free_conn_anchor;
+  css_Free_conn_anchor = conn;
+
+  css_Num_free_conn++;
+
+
+$ sed -n 918,925p (css_free_conn tail)
+    {
+      CSS_LOG_STACK ("css_free_conn - not found conn = %p in " CSS_ACTIVE_CONN_MSG, conn, CSS_ACTIVE_CONN_ARGS);
+    }
+
+  css_shutdown_conn (conn);
+  css_dealloc_conn (conn);
+  css_decrement_num_conn (conn->client_type);
+
