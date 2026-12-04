@@ -31,4 +31,7 @@ The Herdr Commander kickoff for this Space (2026-12-04) states: "User authorized
 
 ## Results
 
-(recorded as operations are verified)
+- 2026-12-04: `git push vk CBRD-28614` → remote head `10af6e1583bbef9b140d8c1178b62fd7cc40592b` (verified with `git ls-remote`).
+- 2026-12-04: Draft PR [#8956](https://github.com/CUBRID/cubrid/pull/8956) created, base `develop`, head `vimkim:CBRD-28614` at `10af6e1583`, assignee `vimkim`, title `[CBRD-28614] Reuse OOS chains in partition UPDATE`. Published body equals `pr-body.md` (sha256 prefix `bb60a6c91a023ba7`).
+- 2026-12-04: `cubrid-pr-flow start --pr 8956 --ticket CBRD-28614 --json` → `status: started`; `/run all` receipt <https://github.com/CUBRID/cubrid/pull/8956#issuecomment-7410960834>, CI watch request 196; self-review attempt 1 in Herdr tab `w2YK:t2`; Greptile requested.
+- TC: no testcase change needed; the `tc/pr-8956` PRs stay open until the merge handoff.
