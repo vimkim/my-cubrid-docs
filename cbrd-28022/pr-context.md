@@ -77,4 +77,9 @@ the installed skill copy); upstreaming it to the skill is a follow-up.
 
 ## Execution record
 
-- 2026-12-04: docs drafts committed and landed on `my-cubrid-docs` `main` before publication.
+- 2026-12-04: docs drafts landed on `my-cubrid-docs` `main` (`4e52aabb`).
+- 2026-12-04: `git push vk CBRD-28022`: new branch, remote head `13caf84f897153a8956efa6995de523ec6f6955f` verified.
+- 2026-12-04: material checker passed; body SHA-256 (file) `53c4ea7e...6319f`. Created Draft PR [CUBRID/cubrid#8964](https://github.com/CUBRID/cubrid/pull/8964), base `develop`, assignee `vimkim`, title as proposed. The uploaded body matches the file (SHA-256 of the GitHub body equals the file without the trailing newline). No reviewer requested.
+- 2026-12-04: `cubrid-pr-flow start --pr 8964 --ticket CBRD-28022 --json`: `status=started`, head `13caf84f89`; CI `/run all` receipt [issuecomment-7411666968](https://github.com/CUBRID/cubrid/pull/8964#issuecomment-7411666968), watch registered (request 200); self-review in sub-tab `w2YS:t2` (attempt 1); Greptile requested.
+- TC PRs: [CUBRID/cubrid-testcases#4742](https://github.com/CUBRID/cubrid-testcases/pull/4742) open; no `cubrid-testcases-private-ex` PR for `tc/pr-8964` was listed at that time. No TC change is needed, so neither is assigned to a reviewer; they stay open until `/cubrid-pr-merge`.
+- Known unrelated `develop` failure: `test_shell` `cbrd_27139` (CBRD-28579); `auto_rerun_max_per_head=0`.

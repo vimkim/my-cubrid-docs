@@ -2,7 +2,7 @@
 
 Vacuum releases the heap home and forward pages of an OOS row before the OOS reclaim postpone runs, so concurrent INSERTs do not wait on the reclaim.
 
-Related PRs: engine Draft PR to `CUBRID/cubrid:develop` from `vimkim/cubrid:CBRD-28022` (number recorded in [pr-context.md](pr-context.md) after creation).
+Related PRs: [CUBRID/cubrid#8964](https://github.com/CUBRID/cubrid/pull/8964) (engine, Draft), [CUBRID/cubrid-testcases#4742](https://github.com/CUBRID/cubrid-testcases/pull/4742) (TC, no change).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
