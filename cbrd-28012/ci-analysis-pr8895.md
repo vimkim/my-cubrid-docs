@@ -13,6 +13,12 @@
 | Auto-open (gate 3) | Not met: the CI side is `incomplete_evidence`, not `known_ci_issue`/`new_bug_candidate`. Opening needs vimkim's explicit approval. |
 | Other | mergeable `MERGEABLE` (state `BLOCKED` by TC Merge Gate and review requirement); develop `9506a1b8e2` still has the 4 five-argument calls. `tc/pr-8895` is behind TC develop (36/38 commits, includes the cbrd_27139 fix). pr-flow still records ticket `CBRD-28012`. |
 
+**Executed (2026-12-04, user approved option 1):**
+
+- `gh pr ready 8895` at about 2026-12-04T10:51Z, after a recheck that the head was still `59128a630c` and the PR was still Draft. Result: `isDraft: false`, `state: OPEN`, head unchanged, no review requests.
+- `cubrid-pr-flow pr upsert --pr 8895 --head 59128a630c… --ticket CBRD-28605`: run 41 now records ticket `CBRD-28605`; all other fields are unchanged. That row is the only pr-flow record with a ticket for #8895 (no pending actions or notifications), so post-merge cleanup resolves CBRD-28605, not CBRD-28012. pr-flow sets `pr_opened` from the live non-Draft state on its next poll.
+- Not done (outside the approval): reviewer requests, `/run`, thread resolution, merge. CBRD-28605 is already `Confirmed` (Planned Version guava), so no triage transition is needed.
+
 ## Update: test_sql attribution and ticket mapping (2026-12-03 15:00 KST)
 
 **Conclusion: the `test_sql` failure of run 46882227666 is a develop defect (CBRD-28578), not caused by PR #8895.**
