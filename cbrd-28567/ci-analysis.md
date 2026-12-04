@@ -240,3 +240,20 @@
   - signature: `cbrd28270-s2-precondition-never-uneven`
   - issue: CBRD-28580
 - 이번 run에 `--record`로 다시 검사해 `cbrd_28270`이 `known`으로 바뀐 것을 확인했다.
+
+## 기대값 반영과 CI 재실행 (2026-12-04, 사용자 승인)
+
+- **`cbrd_28063` S5 수정:** private-ex `74b7ede12`. S5만 fault injection 900000 hold를 1회 또는 2회 허용하고, S5 설명을 OOS 전제로 고쳤습니다. S1, S7은 1회만 허용합니다.
+  - PR 빌드 `5928035`: PASS, S5-rc/rr `yes 2` (`~/tk/pr8899-draft-28063`)
+  - 베이스 빌드 `57c6925`: PASS, S5-rc/rr `yes 1` (`~/tk/pr8899-draft-base-28063`)
+- **push (fast-forward):**
+  - cubrid-testcases `tc/pr-8899`: `a063a482e..f219a4d0a`
+  - private-ex `tc/pr-8899`: `b71c248b7..74b7ede12` (`05bf92ceb`, `dbd897288`, `74b7ede12`)
+  - `cubrid-tc-rules-check --pr 8899`: PASS (SQL TC 파일 변경 없음, answer만 변경)
+- **TC PR:** 변경 설명 코멘트를 남기고 `hornetmj`에게 리뷰를 요청했습니다. 둘 다 이전 요청이나 리뷰는 없었습니다.
+  - [cubrid-testcases#4654](https://github.com/CUBRID/cubrid-testcases/pull/4654#issuecomment-7410242653)
+  - [private-ex#5368](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5368#issuecomment-7410243451). S5 방향에 대한 TC 작성자(CUBRID/cubrid#8624) 확인 요청을 포함합니다.
+- **CI:** [`/run rerun 46976359554`](https://github.com/CUBRID/cubrid/pull/8899#issuecomment-7410278378)를 2026-12-04T11:34:32Z에 게시했고, run [47326456991](https://github.com/CUBRID/cubrid/actions/runs/47326456991)이 받았습니다. `cubrid-ci-watch` 요청은 #193입니다.
+  - `cubrid-pr-tc-base-check`: 두 저장소 모두 stale (develop보다 39커밋 뒤). 사용자가 알고 승인했습니다.
+  - develop 반영은 하지 않았으므로 엔진 head parity 문제는 없습니다. `sql/_13_issues`(2009건)는 light shard 1개, 120분 안에 들어갑니다.
+- **예상 잔여 실패:** `cbrd_26403`(#5318)와 `cbrd_27139`(#5363)의 TC 수정은 develop에만 있습니다. #8845가 머지된 뒤 엔진을 develop으로 rebase하고 `tc/pr-8899`를 동기화하면 해소됩니다. `cbrd_28270`은 `cubrid-tcr` 규칙으로 known 처리됩니다(develop 수정: #5383).
