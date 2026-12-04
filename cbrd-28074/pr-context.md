@@ -29,4 +29,10 @@ No reviewer request, no `gh pr ready`, no JIRA change.
 
 ## Results
 
-(recorded after publication)
+Recorded 2026-12-04:
+
+1. Source push: `vk` `CBRD-28074` = `6fee3dfbf6f5f1e11642e4d9309a34fbde35b765` (new branch, no force).
+2. Draft PR created: https://github.com/CUBRID/cubrid/pull/8967 (draft, base `develop`, assignee `vimkim`). Uploaded body equals `cbrd-28074/pr-body.md` (body file sha256 `42a439e57e93b4b506923011de19d3f118a47cdeecd7061ab08c8733d6ad6970`).
+3. `cubrid-pr-flow start --pr 8967 --ticket CBRD-28074 --json`: started; `/run all` posted ([comment](https://github.com/CUBRID/cubrid/pull/8967#issuecomment-7411878915)), CI watch registered, self-review and Greptile requested.
+
+No TC changes are required; the `tc/pr-8967` testcase PRs stay open until the final merge handoff.
