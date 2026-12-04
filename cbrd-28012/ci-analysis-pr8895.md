@@ -3,6 +3,16 @@
 > **Warning: this snapshot does not support a regression or root-cause conclusion.**
 > `cubrid-ci verify` rejected the `test_sql` suite (the shard 01 JUnit count does not match its `summary_info`). The observation is `incomplete`, and `report_mode.py` permits only a `warning` report. The exact merge-base baseline is `unavailable` because the develop run for the merge base was still running.
 
+## Update: Draft→Open readiness (2026-12-04)
+
+| Gate (cubrid-pr-flow run 41, head `59128a630c`) | State |
+| --- | --- |
+| Self-review | `passed`, attempt 1, `no-confirmed-findings` (P0–P3 0), [report](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28012/pr8895-review.md) |
+| Greptile | `done`, 1 summary ("[Low impact] … 병합을 막을 문제는 확인되지 않았습니다"), 0 review threads, 0 reviews. No reply is needed. |
+| CI (run 46882227666) | `test_sql`, `test_shell` FAILURE; pr-flow `ci_analysis_classification: incomplete_evidence` (the `test_sql` bundle failed collector validation). Manual attribution: all three failures are unrelated and tracked (CBRD-28578, CBRD-28579, CBRD-28580). gha-ci does not build unit tests, so no CI suite exercises this change. |
+| Auto-open (gate 3) | Not met: the CI side is `incomplete_evidence`, not `known_ci_issue`/`new_bug_candidate`. Opening needs vimkim's explicit approval. |
+| Other | mergeable `MERGEABLE` (state `BLOCKED` by TC Merge Gate and review requirement); develop `9506a1b8e2` still has the 4 five-argument calls. `tc/pr-8895` is behind TC develop (36/38 commits, includes the cbrd_27139 fix). pr-flow still records ticket `CBRD-28012`. |
+
 ## Update: test_sql attribution and ticket mapping (2026-12-03 15:00 KST)
 
 **Conclusion: the `test_sql` failure of run 46882227666 is a develop defect (CBRD-28578), not caused by PR #8895.**
