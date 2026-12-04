@@ -1,0 +1,131 @@
+diff -ru a/cubrid-verify-vacuum-slot-undo/model/VacuumSlotUndo.tla b/cubrid-verify-vacuum-slot-undo/model/VacuumSlotUndo.tla
+--- a/cubrid-verify-vacuum-slot-undo/model/VacuumSlotUndo.tla	2026-11-06 14:27:23.440419303 +0900
++++ b/cubrid-verify-vacuum-slot-undo/model/VacuumSlotUndo.tla	2026-12-04 21:23:23.245887402 +0900
+@@ -51,7 +51,12 @@
+                         \* carries the link's next_chunk_stamp
+     MaxCrashes          \* crashes (or fail-stops) in one behavior
+ 
+-Releases == {"before_oos_delete", "after_oos_delete", "after_sysop_end"}
++\* "at_start_postpone": released by the release function of
++\* log_sysop_commit_and_release, in the step that appends
++\* LOG_SYSOP_START_POSTPONE, before the postpones run; a sysop without
++\* postpones releases after LOG_SYSOP_END, as "after_sysop_end".
++Releases == {"before_oos_delete", "after_oos_delete", "at_start_postpone",
++             "after_sysop_end"}
+ AbortReleases == {"before_abort", "after_abort"}
+ 
+ ASSUME RecordKinds \subseteq {"REC_HOME", "REC_RELOCATION"} /\ RecordKinds # {}
+@@ -339,9 +344,20 @@
+     /\ IF OosDelete = "reclaim_postpone" /\ hasoos
+        THEN /\ sysop' = "postpone"
+             /\ vpc' = "reclaim"
+-            /\ latch' = latch
++            \* log_sysop_commit_and_release: the release function runs
++            \* right after LOG_SYSOP_START_POSTPONE, before the postpones.
++            /\ latch' = LET l1 == Drop(latch, "home",
++                                       HomeRelease[kind] = "at_start_postpone")
++                        IN  IF kind = "REC_RELOCATION"
++                            THEN Drop(l1, "fwd", FwdRelease = "at_start_postpone")
++                            ELSE l1
+             /\ ReclaimStart
+-            /\ last' = "vacuum: log_sysop_commit appends LOG_SYSOP_START_POSTPONE; log_execute_run_postpone opens a nested sysop and runs oos_rv_reclaim_on_postpone -> oos_delete"
++            /\ last' = "vacuum: log_sysop_commit appends LOG_SYSOP_START_POSTPONE"
++                       \o (IF HomeRelease[kind] = "at_start_postpone"
++                           THEN "; the home page latch is released" ELSE "")
++                       \o (IF kind = "REC_RELOCATION" /\ FwdRelease = "at_start_postpone"
++                           THEN "; the forward page latch is released" ELSE "")
++                       \o "; log_execute_run_postpone opens a nested sysop and runs oos_rv_reclaim_on_postpone -> oos_delete"
+        ELSE /\ sysop' = "committed"
+             /\ latch' = ReleaseAllButHome
+             /\ vpc' = "return"
+diff -ru a/cubrid-verify-vacuum-slot-undo/scripts/check.py b/cubrid-verify-vacuum-slot-undo/scripts/check.py
+--- a/cubrid-verify-vacuum-slot-undo/scripts/check.py	2026-11-06 14:27:23.440419303 +0900
++++ b/cubrid-verify-vacuum-slot-undo/scripts/check.py	2026-12-04 21:23:23.246887419 +0900
+@@ -41,7 +41,7 @@
+     "OosReclaimFinishesChain",
+ ]
+ 
+-RELEASES = ("before_oos_delete", "after_oos_delete", "after_sysop_end")
++RELEASES = ("before_oos_delete", "after_oos_delete", "at_start_postpone", "after_sysop_end")
+ ABORT_RELEASES = ("before_abort", "after_abort")
+ SHAPE_DOMAINS = {
+     "home_release.REC_HOME": RELEASES,
+@@ -300,6 +300,38 @@
+     return normal, "after_abort", rel, None
+ 
+ 
++def release_at_start_postpone(source):
++    """vacuum_heap_commit_oos_sysop -> vacuum_oos_sysop_commit_collecting_emptied_pages (release function) ->
++    log_sysop_commit_and_release -> log_sysop_commit_internal -> log_sysop_do_postpone, which runs the release
++    right after log_append_sysop_start_postpone and before the postpones (CBRD-28022)."""
++    text, code = source.read("src/query/vacuum.c")
++    span = function_span(code, "vacuum_heap_commit_oos_sysop")
++    require(span, "vacuum_heap_commit_oos_sysop not found")
++    m = re.search(r"vacuum_oos_sysop_commit_collecting_emptied_pages\s*\(\s*thread_p\s*,\s*(\w+)\s*,\s*helper\s*,",
++                  code[span[0]:span[1]])
++    require(m, "vacuum_heap_commit_oos_sysop no longer commits through "
++            "vacuum_oos_sysop_commit_collecting_emptied_pages with a release function")
++    rspan = function_span(code, m.group(1))
++    require(rspan, "release function %s not found" % m.group(1))
++    body = code[rspan[0]:rspan[1]]
++    require(release_pattern(r"helper\s*->\s*home_page").search(body)
++            and release_pattern(r"helper\s*->\s*forward_page").search(body),
++            "%s no longer unfixes both the home and the forward page" % m.group(1))
++    _, vcode = source.read("src/query/vacuum_oos.cpp")
++    vspan = function_span(vcode, "vacuum_oos_sysop_commit_collecting_emptied_pages")
++    require(vspan and re.search(r"log_sysop_commit_and_release\s*\(", vcode[vspan[0]:vspan[1]]),
++            "vacuum_oos_sysop_commit_collecting_emptied_pages no longer calls log_sysop_commit_and_release")
++    _, lcode = source.read("src/transaction/log_manager.c")
++    for fn, pat in (("log_sysop_commit_and_release", r"log_sysop_commit_internal\s*\([^;]*&\s*release\s*\)"),
++                    ("log_sysop_commit_internal", r"log_sysop_do_postpone\s*\([^;]*release\s*\)"),
++                    ("log_sysop_do_postpone",
++                     r"log_append_sysop_start_postpone\s*\(.*TRAN_UNACTIVE_TOPOPE_COMMITTED_WITH_POSTPONE.*"
++                     r"log_sysop_release_now\s*\(.*m_log_postpone_cache\s*\.\s*do_postpone.*log_do_postpone\s*\(")):
++        fspan = function_span(lcode, fn)
++        require(fspan and re.search(pat, lcode[fspan[0]:fspan[1]], re.S),
++                "%s no longer releases right after LOG_SYSOP_START_POSTPONE and before the postpones" % fn)
++
++
+ def extract_shape(source):
+     shape, evidence = {}, {}
+ 
+@@ -336,10 +368,18 @@
+         abort_pos = first(r"log_sysop_abort\s*\(", code, *case)
+         require(abort_pos and abort_pos > oos, "case %s has no log_sysop_abort after the OOS call" % label)
+         abort = enclosing_block(code, abort_pos, case[0])
+-        commit = first(r"(?:log_sysop_commit|vacuum_oos_sysop_commit_collecting_emptied_pages)\s*\(",
++        commit = first(r"(?:log_sysop_commit|vacuum_oos_sysop_commit_collecting_emptied_pages"
++                       r"|vacuum_heap_commit_oos_sysop)\s*\(",
+                        code, case[0], case[1], holes=[abort])
+         require(commit and commit > oos, "case %s has no sysop commit after the OOS call" % label)
+         normal, on_abort, rel, abort_rel = page_release(code, HOME, prefix, case, abort, oos, commit)
++        # CBRD-28022: the commit goes through log_sysop_commit_and_release, whose release function unfixes the
++        # record's heap pages right after LOG_SYSOP_START_POSTPONE (checked by release_at_start_postpone below).
++        early = re.match(r"vacuum_heap_commit_oos_sysop\s*\(", code[commit:]) is not None
++        if early:
++            release_at_start_postpone(source)
++            require(normal == "after_sysop_end", "case %s releases the home page before its sysop commit" % label)
++            normal, rel = "at_start_postpone", commit
+         shape["home_release." + label] = normal
+         shape["home_release_on_abort." + label] = on_abort
+         evidence["home_release." + label] = (path, line_of(text, rel) if rel else None)
+@@ -352,6 +392,9 @@
+             normal, on_abort, rel, abort_rel = page_release(code, FWD, (case[0], case[0]), case, abort, oos,
+                                                             commit)
+             require(rel is None or rel > fwd_vac, "the forward page is released before its slot is vacuumed")
++            if early:
++                require(normal == "after_sysop_end", "REC_RELOCATION releases the forward page before its commit")
++                normal, rel = "at_start_postpone", commit
+             shape["fwd_release"] = normal
+             shape["fwd_release_on_abort"] = on_abort
+             evidence["fwd_release"] = (path, line_of(text, rel) if rel else None)
+@@ -439,7 +482,8 @@
+         calls += [
+             ("src/query/vacuum_oos.cpp", "vacuum_heap_oos_log_reclaim_intent",
+              r"heap_recdes_get_oos_refs\s*\(.*oos_log_reclaim_intent\s*\("),
+-            ("src/query/vacuum_oos.cpp", "vacuum_oos_sysop_commit_collecting_emptied_pages", r"log_sysop_commit\s*\("),
++            ("src/query/vacuum_oos.cpp", "vacuum_oos_sysop_commit_collecting_emptied_pages",
++             r"log_sysop_commit(?:_and_release)?\s*\("),
+             ("src/storage/oos_file.cpp", "oos_log_reclaim_intent",
+              r"log_append_postpone\s*\(\s*thread_p\s*,\s*RVOOS_RECLAIM_POSTPONE"),
+             ("src/storage/oos_file.cpp", "oos_log_delete_physical",
