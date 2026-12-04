@@ -1,0 +1,96 @@
+# PR #8903 readiness at head `ca121b8a96` (2026-12-04)
+
+**Verdict: not ready for Open/merge.** The CI analysis in
+[`ci-analysis-pr8903.md`](ci-analysis-pr8903.md) covers the old head
+`100f0d65cf` (run 47034509086). It does not cover the current head. Two gates are
+still open on `ca121b8a96`:
+
+1. Self-review and Greptile never started. `cubrid-pr-flow` has no run record for
+   PR 8903, and the PR has no reviews, no review comments, and no Greptile activity.
+2. CI run [47269076442](https://github.com/CUBRID/cubrid/actions/runs/47269076442)
+   (head `ca121b8a96`) failed with 137 failed testcases, and nobody has analyzed it.
+   Evidence points to engine lag again, not to the PR.
+
+## Current state
+
+| Item | Value |
+| --- | --- |
+| PR | [CUBRID/cubrid#8903](https://github.com/CUBRID/cubrid/pull/8903), draft, `mergeStateStatus` BLOCKED, `reviewDecision` REVIEW_REQUIRED |
+| Head | `ca121b8a96` = `vk/CBRD-28578` (checked with `git ls-remote`), 1 commit |
+| Engine base | `fd397a53e5` (CBRD-28489, committed 2026-12-03 17:44 +0900) |
+| `origin/develop` (fetched 2026-12-04) | `9506a1b8e2`; the head is **25 commits behind** |
+| Reviews / Greptile | none / none (GitHub reviews, pull comments and issue comments checked) |
+| `cubrid-pr-flow` | no run record for PR 8903 (`cubrid-pr-flow pr list`) |
+| TC Merge Gate | `Check TC PRs` FAILURE (expected: `tc/pr-8903` PRs cubrid-testcases#4662 and private-ex#5374 are open; no TC change is needed) |
+| Lint checks | license, pr-style, code-style, cppcheck, memory-monitor-check: SUCCESS |
+
+### Wrong record in the work tracker
+
+Work item #1182 (note from 2026-12-04 13:47) says the branch was rebased onto
+`50c23980cd`. That is wrong: `git merge-base --is-ancestor 50c23980cd ca121b8a96`
+returns 1. The rebase used a stale local `origin/develop` (`fd397a53e5`). Then
+`tc/pr-8903` was synced to the newer TC `develop`. So the engine was again missing
+fixes whose testcases the TC branch already had, the same failure mode as run
+47034509086.
+
+## CI run 47269076442 (head `ca121b8a96`): attribution by triage only
+
+Source: `cubrid-tc-health pr 8903 --json` (observed engine SHA `ca121b8a96`), and
+job conclusions from `gh run view`. CI logs were **not** collected again.
+
+| Suite | Result |
+| --- | --- |
+| build debug/release, `test_medium` | SUCCESS |
+| `test_sql` (required) | FAILURE: shard 03 (`sql/_13_issues/_26_2h`, 18 cases + 2 more), shard 09 (`sql/_36_guava/*`, about 70 cases) |
+| `test_sql_by_cci` (optional) | FAILURE: shards 03 and 09 |
+| `test_shell` | FAILURE: 23 shards, 29 cases |
+
+tc-health classes: `lax_flaky` 127, `fix_available_rebase` 7, `likely_new` 3,
+`known_blocker` 0.
+
+The fixes for these failing testcases are in `fd397a53e5..origin/develop`, so they
+are not in the head:
+
+- shell `cbrd_27740`, `cbrd_28136`, `cbrd_28491`, `cbrd_28345`, `_24_compactdb/check_usage`
+- sql `cbrd_27740`, `cbrd_28222`, `cbrd_28237`, `cbrd_28426`, `cbrd_28565`, `cbrd_28183`,
+  `cbrd_28345_*` (4), `cbrd_28583` (2), `cbrd_26746`
+
+The 3 `likely_new` items (shell `cbrd_27740`, sql `cbrd_28365`, sql `cbrd_28583`):
+`cbrd_27740` and `cbrd_28583` are in the lag list above (CBRD-27740 `6e7ea8c6db`,
+CBRD-28583 `725093e876`). `cbrd_28365` is in `sql/_13_issues/_26_2h`, the same
+directory and shard as the engine-lag failures, so it is likely a cascade
+(inference only).
+
+The roughly 70 `sql/_36_guava` failures in shard 09 (`cbrd_26719`, `cbrd_25717`,
+`cbrd_27515`, …) follow the pattern of cascade failures after a crash. No core
+stack was read; this is **inference**.
+
+No failing testcase path contains `oos` or `cbrd_26659`. The PR changes
+`file_manager.c` and `oos_file.cpp/.hpp` (OOS bestspace hints) and adds one unit
+test.
+
+## Rebase dry run (local only, nothing pushed)
+
+```
+git fetch origin develop                       # origin/develop = 9506a1b8e2
+git merge-tree --write-tree --merge-base=HEAD~1 origin/develop HEAD
+# -> 3ef824c2eacd6c37fa05f78a0a0d9abc583f61dd, exit 0 (no conflict)
+git diff --stat HEAD~1 origin/develop -- <4 PR files>   # empty: develop changed none of the PR's files
+```
+
+`git rebase origin/develop` replays the single commit with no conflicts.
+
+## Steps after approval
+
+Each step needs explicit approval from vimkim:
+
+1. Rebase `CBRD-28578` onto `origin/develop` (`9506a1b8e2` or newer; run
+   `git fetch` immediately before). Rebuild, run OOS ctest, then
+   force-push with lease to `vk/CBRD-28578`.
+2. Sync `tc/pr-8903` (both TC repos) to the TC `develop` that matches the engine
+   base, then run the base check and the rules check.
+3. Run `cubrid-pr-flow start --pr 8903 --ticket CBRD-28578 --json`. Parallel mode
+   (`review_first: false`) posts `/run all` and starts self-review and Greptile
+   on the new head. Do not post `/run all` separately, or it duplicates the CI run.
+4. Wait for the AND-join: self-review passes and CI is clean, or `cubrid-ci-analyze`
+   confirms that every failure is unrelated to the PR.
