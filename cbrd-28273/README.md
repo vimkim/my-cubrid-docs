@@ -2,7 +2,7 @@
 
 Automated tests for the OOS stub reuse and DDL merge branches of `_db_serial` row keep-form writes.
 
-Related PR: pending (Draft PR from `vimkim:CBRD-28273` to `CUBRID/cubrid:develop`).
+Related PR: [CUBRID/cubrid#8953](https://github.com/CUBRID/cubrid/pull/8953) (Draft, `vimkim:CBRD-28273` -> `develop`).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

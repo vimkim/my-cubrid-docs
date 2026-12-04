@@ -44,4 +44,12 @@ PRs, never mutate JIRA, never resolve review threads."
 
 ## Execution record
 
-(filled during publication)
+- 2026-12-04: docs draft landed on `my-cubrid-docs` main (`09e4a07df23c`).
+- Pushed `CBRD-28273` to `vk`; remote head verified `a2bdd0e3c7faf948620d00515f30fc9f44660ce9`.
+- Created Draft PR https://github.com/CUBRID/cubrid/pull/8953 (assignee `vimkim`, base `develop`); uploaded body sha256 matches `pr-body.md`
+  (decoded body `08d264f4...ef31f`, file `d12c795c...6758`).
+- `cubrid-pr-flow start --pr 8953 --ticket CBRD-28273 --json`: status `started`, review sub-tab `w2YG:t2` (attempt 1),
+  Greptile requested, CI `skipped_unit_tests` (the PR changes only `unit_tests/`).
+- TC: `CUBRID/cubrid-testcases#4731` (`tc/pr-8953`) auto-created, empty Draft; private-ex TC PR still being created at
+  the time of record. No TC change, so no `hornetmj` request; keep both open until `/cubrid-pr-merge`.
+- Static checks at record time: code-style, license, pr-style, memory-monitor-check pass; cppcheck and Check TC PRs pending.
