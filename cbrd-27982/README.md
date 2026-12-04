@@ -8,3 +8,4 @@ the dropped heap file. Related PR: [CUBRID/cubrid#8955](https://github.com/CUBRI
 | [pr-body.md](pr-body.md) | PR description to upload | 2026-12-04 | 2026-12-04 | Draft PR body for the fix |
 | [pr-context.md](pr-context.md) | Source revision, operations, verification evidence, out-of-scope finding | 2026-12-04 | 2026-12-04 | Keep resume data and evidence outside the PR body |
 | [pr-8955-code-review.md](pr-8955-code-review.md) | Code review of PR #8955 at head `410e32dfd9`: verdict, safety facts, replayed regression test, TC PR rulebook check | 2026-12-04 | 2026-12-04 | `cubrid-code-review` run for `cubrid-pr-flow` |
+| [ci-analysis.md](ci-analysis.md) | CI warning report for PR #8955 at `410e32dfd9` (run 47329982890, watch #195): `cbrd_28239.sql` answer drift (unrelated, new-bug candidate), `test_sql` unvalidated, baseline unavailable | 2026-12-05 | 2026-12-05 | `cubrid-ci-analyze` run for `cubrid-pr-flow` |
