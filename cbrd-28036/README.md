@@ -7,3 +7,5 @@ server shutdown end the wait. Related PR: [CUBRID/cubrid#8958](https://github.co
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description to upload | 2026-12-04 | 2026-12-04 | Draft PR body for the fix |
 | [pr-context.md](pr-context.md) | Source revision, operations, design decision, verification evidence | 2026-12-04 | 2026-12-04 | Keep resume data and evidence outside the PR body |
+| [code-review.md](code-review.md) | Code review of PR #8958 at head `9e26fa7f27` (verdict: no confirmed findings), TC PR rulebook check | 2026-12-04 | 2026-12-04 | cubrid-code-review report for the PR |
+| [code-review-coverage.md](code-review-coverage.md) | Coverage table for the PR #8958 review; reviewer reports in `code-review-reviewers/`, evidence in `code-review-evidence/` | 2026-12-04 | 2026-12-04 | Substantiates the review report |
