@@ -8,3 +8,5 @@ Related PRs: [CUBRID/cubrid#8964](https://github.com/CUBRID/cubrid/pull/8964) (e
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of the engine Draft PR, uploaded as is | 2026-12-04 | 2026-12-04 | Publish the PR description |
 | [pr-context.md](pr-context.md) | Authorization, design summary, verification evidence, execution record; links the TLA+ model patch | 2026-12-04 | 2026-12-04 | Resume and audit the PR publication |
+| [code-review.md](code-review.md) | Self-review of PR #8964 at `13caf84f89` (cubrid-pr-flow gate, attempt 1): no confirmed findings, one low-impact unverified risk | 2026-12-04 | 2026-12-04 | Publish the review linked from the PR comment |
+| [code-review-coverage.md](code-review-coverage.md) | Coverage table of that review | 2026-12-04 | 2026-12-04 | Substantiate the review coverage |
