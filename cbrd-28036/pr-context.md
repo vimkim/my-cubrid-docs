@@ -34,4 +34,7 @@ ANALYSIS candidates in the JIRA issue: (1) periodic timed wait plus interrupt ch
 
 ## Results
 
-(recorded as operations are verified)
+- 2026-12-04: docs landed on `my-cubrid-docs` main (`1477893c39`) before the PR write; body SHA-256 `c4a97571dfc084861783823e344bc4eea2557240fde6cd68c7a4d5062f5a9139`.
+- 2026-12-04: `git push -u vk CBRD-28036` -> remote head `9e26fa7f27950b569a692274cec58ea34ac42a7f` (= SOURCE_COMMIT).
+- 2026-12-04: Draft PR created: [CUBRID/cubrid#8958](https://github.com/CUBRID/cubrid/pull/8958), base `develop`, assignee `vimkim`, title as proposed; uploaded body equals `pr-body.md`.
+- 2026-12-04: `cubrid-pr-flow start --pr 8958 --ticket CBRD-28036 --json` -> `status: started`; review sub-tab `w2YM:t2`, Greptile requested, `/run all` receipt <https://github.com/CUBRID/cubrid/pull/8958#issuecomment-7411063841>, watch request 197.

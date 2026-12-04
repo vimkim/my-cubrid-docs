@@ -1,7 +1,7 @@
 # CBRD-28036
 
 [OOS] A grower waiting for an OOS file's growth lock checks the transaction's interrupt, so query cancel and
-server shutdown end the wait. Related PR: pending (draft to `CUBRID/cubrid:develop` from `vimkim:CBRD-28036`).
+server shutdown end the wait. Related PR: [CUBRID/cubrid#8958](https://github.com/CUBRID/cubrid/pull/8958).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
