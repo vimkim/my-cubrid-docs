@@ -1,0 +1,105 @@
+cubrid_rel:  CUBRID 11.5.0 (11.5.0.3239-179ecf3) (64bit debug build for Linux) (Dec  4 2026 21:36:15)  
+tc_head: fc37d6c55af2b8ed96d5375a2f11378fd030e5cd
+Creating database with 512.0M size using locale en_US. The total amount of disk space needed is 1.5G.
+
+CUBRID 11.5.0 (11.5.0.3239) (64 debug build)
+
+insert exit=0
+65536 rows affected. (30.249246 sec) Committed. (0.022760 sec) 
+131072 rows affected. (157.965863 sec) Committed. (0.001648 sec) 
+===== cubrid spacedb -S -p db20644
+Space description for database 'db20644' with pagesize 16.0K. (log pagesize: 16.0K)
+
+
+type                purpose            volume_count         used_size           free_size           total_size
+PERMANENT           PERMANENT DATA                5             2.1 G               2.0 M                2.1 G
+PERMANENT           TEMPORARY DATA                0             0.0 M               0.0 M                0.0 M
+TEMPORARY           TEMPORARY DATA                0             0.0 M               0.0 M                0.0 M
+-                   -                             5             2.1 G               2.0 M                2.1 G
+
+Space description for all volumes:
+volid               type                purpose             used_size           free_size           total_size         volume_name
+    0               PERMANENT           PERMANENT DATA        512.0 M               0.0 M              512.0 M         /home/vimkim/tk/r8963-direct/work/db/db20644                    
+    1               PERMANENT           PERMANENT DATA        512.0 M               0.0 M              512.0 M         /home/vimkim/tk/r8963-direct/work/db/db20644_x001               
+    2               PERMANENT           PERMANENT DATA        512.0 M               0.0 M              512.0 M         /home/vimkim/tk/r8963-direct/work/db/db20644_x002               
+    3               PERMANENT           PERMANENT DATA        512.0 M               0.0 M              512.0 M         /home/vimkim/tk/r8963-direct/work/db/db20644_x003               
+    4               PERMANENT           PERMANENT DATA        126.0 M               2.0 M              128.0 M         /home/vimkim/tk/r8963-direct/work/db/db20644_x004               
+
+Detailed space description for files:
+data_type           file_count           used_size          file_table_size     reserved_size       total_size
+INDEX                       38               5.0 M                    0.6 M            36.4 M           42.0 M
+HEAP                        38              14.8 M                    0.6 M            35.6 M           51.0 M
+OOS                          1               2.0 G                    0.0 M            20.0 M            2.0 G
+SYSTEM                       8               0.5 M                    0.1 M             7.3 M            8.0 M
+TEMP                         0               0.0 M                    0.0 M             0.0 M            0.0 M
+-                           85               2.0 G                    1.3 M            99.3 M            2.1 G
+
+LOB space description file:/home/vimkim/tk/r8963-direct/work/db/lob 
+
+===== cubrid spacedb -S -s -p db20644
+Space description for database 'db20644' with pagesize 16.0K. (log pagesize: 16.0K)
+
+
+type                purpose            volume_count         used_size           free_size           total_size
+PERMANENT           PERMANENT DATA                5             2.1 G               2.0 M                2.1 G
+PERMANENT           TEMPORARY DATA                0             0.0 M               0.0 M                0.0 M
+TEMPORARY           TEMPORARY DATA                0             0.0 M               0.0 M                0.0 M
+-                   -                             5             2.1 G               2.0 M                2.1 G
+
+Detailed space description for files:
+data_type           file_count           used_size          file_table_size     reserved_size       total_size
+INDEX                       38               5.0 M                    0.6 M            36.4 M           42.0 M
+HEAP                        38              14.8 M                    0.6 M            35.6 M           51.0 M
+OOS                          1               2.0 G                    0.0 M            20.0 M            2.0 G
+SYSTEM                       8               0.5 M                    0.1 M             7.3 M            8.0 M
+TEMP                         0               0.0 M                    0.0 M             0.0 M            0.0 M
+-                           85               2.0 G                    1.3 M            99.3 M            2.1 G
+
+===== cubrid spacedb -S --size-unit=PAGE -p db20644
+Space description for database 'db20644' with pagesize 16.0K. (log pagesize: 16.0K)
+
+
+type                purpose            volume_count        used_pages          free_pages          total_pages
+PERMANENT           PERMANENT DATA                5            139136                 128               139264
+PERMANENT           TEMPORARY DATA                0                 0                   0                    0
+TEMPORARY           TEMPORARY DATA                0                 0                   0                    0
+-                   -                             5            139136                 128               139264
+
+Space description for all volumes:
+volid               type                purpose            used_pages          free_pages          total_pages         volume_name
+    0               PERMANENT           PERMANENT DATA          32768                   0                32768         /home/vimkim/tk/r8963-direct/work/db/db20644                    
+    1               PERMANENT           PERMANENT DATA          32768                   0                32768         /home/vimkim/tk/r8963-direct/work/db/db20644_x001               
+    2               PERMANENT           PERMANENT DATA          32768                   0                32768         /home/vimkim/tk/r8963-direct/work/db/db20644_x002               
+    3               PERMANENT           PERMANENT DATA          32768                   0                32768         /home/vimkim/tk/r8963-direct/work/db/db20644_x003               
+    4               PERMANENT           PERMANENT DATA           8064                 128                 8192         /home/vimkim/tk/r8963-direct/work/db/db20644_x004               
+
+Detailed space description for files:
+data_type           file_count          used_pages         file_table_pages    reserved_pages      total_pages
+INDEX                       38                 320                       38              2330             2688
+HEAP                        38                 947                       38              2279             3264
+OOS                          1              131073                        2              1277           132352
+SYSTEM                       8                  34                        8               470              512
+TEMP                         0                   0                        0                 0                0
+-                           85              132374                       86              6356           138816
+
+LOB space description file:/home/vimkim/tk/r8963-direct/work/db/lob 
+
+===== cubrid spacedb -S --size-unit=PAGE -s -p db20644
+Space description for database 'db20644' with pagesize 16.0K. (log pagesize: 16.0K)
+
+
+type                purpose            volume_count        used_pages          free_pages          total_pages
+PERMANENT           PERMANENT DATA                5            139136                 128               139264
+PERMANENT           TEMPORARY DATA                0                 0                   0                    0
+TEMPORARY           TEMPORARY DATA                0                 0                   0                    0
+-                   -                             5            139136                 128               139264
+
+Detailed space description for files:
+data_type           file_count          used_pages         file_table_pages    reserved_pages      total_pages
+INDEX                       38                 320                       38              2330             2688
+HEAP                        38                 947                       38              2279             3264
+OOS                          1              131073                        2              1277           132352
+SYSTEM                       8                  34                        8               470              512
+TEMP                         0                   0                        0                 0                0
+-                           85              132374                       86              6356           138816
+

@@ -11,3 +11,6 @@ Add a dedicated OOS category to `cubrid spacedb -p`.
 | [CBRD-27350-current-gap-analysis_bd0766d_codex.md](CBRD-27350-current-gap-analysis_bd0766d_codex.md) | Gap analysis of OOS observability at PR #7617 head `bd0766d` | 2026-09-01 | 2026-09-01 | Narrow the ticket scope to the spacedb OOS row |
 | [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-04 | 2026-12-04 | Describe the change for reviewers |
 | [pr-context.md](pr-context.md) | Source commit, authorization, and verification evidence for the PR | 2026-12-04 | 2026-12-04 | Keep resume metadata and evidence out of the PR body |
+| [code-review-pr8963-179ecf3/report.md](code-review-pr8963-179ecf3/report.md) | Code review of PR #8963 at head `179ecf3`: changes required, 3 blocking TC findings (`cbrd_20644` breaks, two shell-rulebook breaches) | 2026-12-04 | 2026-12-04 | Self-review gate of cubrid-pr-flow, attempt 1 |
+| [code-review-pr8963-179ecf3/coverage.md](code-review-pr8963-179ecf3/coverage.md) | Per-path and per-invariant coverage of that review | 2026-12-04 | 2026-12-04 | Show what each reviewer checked and with which evidence |
+| [code-review-pr8963-179ecf3/handoff.md](code-review-pr8963-179ecf3/handoff.md) | Delta-review brief after the TC fixes land | 2026-12-04 | 2026-12-04 | Let the next review resume from the pinned snapshot |

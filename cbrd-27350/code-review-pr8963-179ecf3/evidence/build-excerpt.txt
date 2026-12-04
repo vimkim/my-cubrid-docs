@@ -1,0 +1,20 @@
+# Excerpt of the build logs (full logs kept locally in the review run directory)
+
+## configure-build-and-install at 179ecf35a1 (debug_gcc): first errors
+/home/vimkim/gh/cb/CBRD-27350-pr-8963/unit_tests/oos/test_oos_vacuum_server.cpp:1243:35: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+/home/vimkim/gh/cb/CBRD-27350-pr-8963/unit_tests/oos/test_oos_real_vacuum_server.cpp:1048:35: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+/home/vimkim/gh/cb/CBRD-27350-pr-8963/unit_tests/oos/test_oos_real_vacuum_server.cpp:1096:54: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+/home/vimkim/gh/cb/CBRD-27350-pr-8963/unit_tests/oos/test_oos_real_vacuum_server.cpp:1431:39: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+error: recipe `build-and-install` failed with exit code 1
+error: recipe `configure-build-and-install` failed on line 217 with exit code 1
+error: recipe `configure-build-and-install` failed on line 93 with exit code 1
+
+Error: build-and-install failed (exit 1): Failure during build.
+exit=1
+
+## per-target build (all targets except test_oos_vacuum_server, test_oos_real_vacuum_server)
+### FAILED pl_unittest rc=1
+### targets fail=1
+### install rc=0
+    java.lang.UnsatisfiedLinkError: Could not load native library junixsocket-native for architecture [amd64-Linux]
+Installation is ready. Initialize explicitly when needed:

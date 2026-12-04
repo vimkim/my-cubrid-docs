@@ -1,0 +1,80 @@
+[0mdirenv: loading ~/gh/cb/CBRD-27350-pr-8963/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27350-pr-8963/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27350-pr-8963/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc
+Internal ctest changing into directory: /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc
+UpdateCTestConfiguration  from :/home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/DartConfiguration.tcl
+Test project /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test oos_setup_db required by fixture OOS_DB
+Added cleanup test oos_cleanup_db required by fixture OOS_DB
+Added 2 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 2
+    Start  2: oos_setup_db
+
+2: Test command: /usr/bin/cmake "-E" "env" "CUBRID=/home/vimkim/.cub/install/CBRD-27350-pr-8963/debug_gcc" "CUBRID_DATABASES=/home/vimkim/gh/cb/CBRD-27350-pr-8963/.cub-workenv/databases" "PATH=/home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/vm/jdk8/bin:/home/vimkim/gh/ctp/develop/CTP/bin:/home/vimkim/gh/ctp/develop/CTP/common/script:/home/vimkim/.local/opt/bison-3.0.5/bin:/home/vimkim/.cub/install/CBRD-27350-pr-8963/debug_gcc/bin:/home/vimkim/.local/bin:/home/vimkim/my-cubrid/bin:/home/vimkim/.local/bin:/home/vimkim/.config/my-scripts/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/home/vimkim/.local/share/mise/shims:/home/vimkim/.local/bin:/home/vimkim/.cargo/bin:/home/vimkim/.local/bin:/usr/share/Modules/bin:/usr/lib64/ccache:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin" "bash" "/home/vimkim/gh/cb/CBRD-27350-pr-8963/unit_tests/oos/scripts/setup_unittestdb.sh"
+2: Working Directory: /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/unit_tests/oos
+2: Environment variables: 
+2:  CUBRID_CALL_STACK_DUMP_ON_ERROR=no
+2:  CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null
+2: Test timeout computed to be: 60
+2: Creating database with 128.0M size using locale en_US.utf8. The total amount of disk space needed is 168.0M.
+2: 
+2: CUBRID 11.5.0 (11.5.0.3239) (64 debug build)
+2: 
+1/3 Test  #2: oos_setup_db .....................   Passed    2.67 sec
+test 36
+    Start 36: test_oos_spacedb
+
+36: Test command: /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/bin/test_oos_spacedb
+36: Working Directory: /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/unit_tests/oos
+36: Environment variables: 
+36:  CUBRID_CALL_STACK_DUMP_ON_ERROR=no
+36:  CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null
+36: Test timeout computed to be: 30
+36: [==========] Running 3 tests from 1 test suite.
+36: [----------] Global test environment set-up.
+36: ##### Starting Server For OOS Unit Testing (unittestdb) #####
+36: will be written at ./test_oos_log
+36: [----------] 3 tests from OosSpacedbTest
+36: [ RUN      ] OosSpacedbTest.OosCategorySitsBetweenHeapAndSystem
+36: [       OK ] OosSpacedbTest.OosCategorySitsBetweenHeapAndSystem (0 ms)
+36: [ RUN      ] OosSpacedbTest.PackUnpackKeepsEveryFileCategory
+36: [       OK ] OosSpacedbTest.PackUnpackKeepsEveryFileCategory (0 ms)
+36: [ RUN      ] OosSpacedbTest.OosFileIsCountedUnderOosNotHeap
+36: [       OK ] OosSpacedbTest.OosFileIsCountedUnderOosNotHeap (2 ms)
+36: [----------] 3 tests from OosSpacedbTest (2 ms total)
+36: 
+36: [----------] Global test environment tear-down
+36: ##### Stopping Server For OOS Unit Testing #####
+36: [==========] 3 tests from 1 test suite ran. (116 ms total)
+36: [  PASSED  ] 3 tests.
+2/3 Test #36: test_oos_spacedb .................   Passed    0.14 sec
+test 3
+    Start  3: oos_cleanup_db
+
+3: Test command: /usr/bin/cmake "-E" "env" "CUBRID=/home/vimkim/.cub/install/CBRD-27350-pr-8963/debug_gcc" "CUBRID_DATABASES=/home/vimkim/gh/cb/CBRD-27350-pr-8963/.cub-workenv/databases" "PATH=/home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/vm/jdk8/bin:/home/vimkim/gh/ctp/develop/CTP/bin:/home/vimkim/gh/ctp/develop/CTP/common/script:/home/vimkim/.local/opt/bison-3.0.5/bin:/home/vimkim/.cub/install/CBRD-27350-pr-8963/debug_gcc/bin:/home/vimkim/.local/bin:/home/vimkim/my-cubrid/bin:/home/vimkim/.local/bin:/home/vimkim/.config/my-scripts/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/home/vimkim/.local/share/mise/shims:/home/vimkim/.local/bin:/home/vimkim/.cargo/bin:/home/vimkim/.local/bin:/usr/share/Modules/bin:/usr/lib64/ccache:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin" "bash" "/home/vimkim/gh/cb/CBRD-27350-pr-8963/unit_tests/oos/scripts/cleanup_unittestdb.sh"
+3: Working Directory: /home/vimkim/gh/cb/CBRD-27350-pr-8963/build_preset_debug_gcc/unit_tests/oos
+3: Environment variables: 
+3:  CUBRID_CALL_STACK_DUMP_ON_ERROR=no
+3:  CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null
+3: Test timeout computed to be: 30
+3: @ cubrid server stop: unittestdb
+3: ++ cubrid server 'unittestdb' is not running.
+3/3 Test  #3: oos_cleanup_db ...................   Passed    0.23 sec
+
+The following tests passed:
+	oos_setup_db
+	test_oos_spacedb
+	oos_cleanup_db
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   3.05 sec
+exit=0
