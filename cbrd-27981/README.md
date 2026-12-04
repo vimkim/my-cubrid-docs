@@ -1,0 +1,11 @@
+# CBRD-27981
+
+Documents for JIRA [CBRD-27981](https://jira.cubrid.org/browse/CBRD-27981) ([OOS] whether an OOS reader without a snapshot can overlap the tail-first reclaim). Engine branch `vimkim/cubrid:CBRD-27981` (`2096884a17`) over `develop` `64f49d2054`; PR: see [pr-context.md](pr-context.md). Earlier investigation at PR #8434 revisions lives in [../cbrd-27781/null-snapshot-reader-investigation.md](../cbrd-27781/null-snapshot-reader-investigation.md).
+
+Last modified: 2026-12-04 (Asia/Seoul).
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [reader-overlap-analysis.md](reader-overlap-analysis.md) | Analysis (Korean) at develop `64f49d2054`: snapshot-less readers that can overlap the reclaim (non-fixed scans of `_db_ha_apply_info` vs applylogdb commit reclaim; CDC/flashback log-image decode vs vacuum), the reader gap (no continuation link-stamp check, plain fix), the fix, and before/after unit-test evidence | 2026-12-04 | 2026-12-04 | Close the investigation on develop and justify the fix |
+| [pr-body.md](pr-body.md) | PR body (Korean) for the fix | 2026-12-04 | 2026-12-04 | Draft PR to `CUBRID/cubrid:develop` |
+| [pr-context.md](pr-context.md) | PR draft context: source commit, target, authorized operations, results | 2026-12-04 | 2026-12-04 | Publication bookkeeping |
