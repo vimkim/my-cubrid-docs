@@ -1,0 +1,19 @@
+37:Thread 1 "test_oos_real_v" received signal SIGTRAP, Trace/breakpoint trap.
+38:0x00005555555e9b7b in testing::UnitTest::AddTestPartResult (this=0x55555575ee20 <testing::UnitTest::GetInstance()::instance>, result_type=testing::TestPartResult::kNonFatalFailure, file_name=0x5555556c75d0 "/home/vimkim/gh/cb/CBRD-27982-pr8955-replay/unit_tests/oos/test_oos_real_vacuum_server.cpp", line_number=916, message=..., os_stack_trace=...) at /home/vimkim/gh/cb/CBRD-27982-pr8955-replay/build_preset_debug_gcc/_deps/googletest-src/googletest/src/gtest.cc:5471
+294:#0  0x00005555555e9b7b in testing::UnitTest::AddTestPartResult (this=0x55555575ee20 <testing::UnitTest::GetInstance()::instance>, result_type=testing::TestPartResult::kNonFatalFailure, file_name=0x5555556c75d0 "/home/vimkim/gh/cb/CBRD-27982-pr8955-replay/unit_tests/oos/test_oos_real_vacuum_server.cpp", line_number=916, message=..., os_stack_trace=...) at /home/vimkim/gh/cb/CBRD-27982-pr8955-replay/build_preset_debug_gcc/_deps/googletest-src/googletest/src/gtest.cc:5471
+[Detaching after fork from child process 840945]
+##### Starting SERVER_MODE Server For OOS Vacuum Testing #####
+SERVER_MODE server booted successfully (tran_index=1)
+[----------] 1 test from OosRealVacuum
+[ RUN      ] OosRealVacuum.PreDropTransactionUpdateInNewHeapIsReclaimed
+/home/vimkim/gh/cb/CBRD-27982-pr8955-replay/unit_tests/oos/test_oos_real_vacuum_server.cpp:916: Failure
+Value of: wait_for_vacuum ([this, &old_oos_oid] { return oos_unreadable (old_oos_oid); }, 30)
+  Actual: false
+Expected: true
+vacuum skipped the chain that T's UPDATE dropped in heap file 0|5440, which reuses the dropped file
+
+
+Thread 1 "test_oos_real_v" received signal SIGTRAP, Trace/breakpoint trap.
+0x00005555555e9b7b in testing::UnitTest::AddTestPartResult (this=0x55555575ee20 <testing::UnitTest::GetInstance()::instance>, result_type=testing::TestPartResult::kNonFatalFailure, file_name=0x5555556c75d0 "/home/vimkim/gh/cb/CBRD-27982-pr8955-replay/unit_tests/oos/test_oos_real_vacuum_server.cpp", line_number=916, message=..., os_stack_trace=...) at /home/vimkim/gh/cb/CBRD-27982-pr8955-replay/build_preset_debug_gcc/_deps/googletest-src/googletest/src/gtest.cc:5471
+5471	      asm("int3");
+
