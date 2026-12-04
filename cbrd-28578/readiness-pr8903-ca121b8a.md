@@ -94,3 +94,14 @@ Each step needs explicit approval from vimkim:
    on the new head. Do not post `/run all` separately, or it duplicates the CI run.
 4. Wait for the AND-join: self-review passes and CI is clean, or `cubrid-ci-analyze`
    confirms that every failure is unrelated to the PR.
+
+## Outcome (approved by vimkim on 2026-12-04, steps 1–3 done)
+
+| Step | Result |
+| --- | --- |
+| 1. Rebase + force-push | Rebased onto `origin/develop` `9506a1b8e2` with no conflict; new head `3c98c488ff` (range-diff: patch identical). `git push --force-with-lease=CBRD-28578:ca121b8a96 vk CBRD-28578` → PR head `3c98c488ff` |
+| Local build (`debug_gcc`) | Engine and install OK. The only compile failures are `test_oos_vacuum_server.cpp` and `test_oos_real_vacuum_server.cpp` (`heap_alloc_new_pages` 6th argument, already broken on develop; fix is PR #8895, still open) and `pl_build` (host JDK, known) |
+| `ctest -R oos` | 73/80 pass, including `test_oos_remove_file_server`. The 7 failures are stale binaries of the two test files above |
+| The 7 vacuum tests with the temporary `, NULL` compile patch (reverted afterwards) | 10/11 in the first run. `test_oos_real_vacuum_latch_timeout_retry` failed once on a timing check (`min_gap_ms` 9 vs 1000, CBRD-27933 retry pacing), then passed 3/3 with `--repeat until-fail:3`. The PR does not touch the vacuum retry path: treated as a local timing flake |
+| 2. TC sync | `origin/develop` merged into `tc/pr-8903`: cubrid-testcases `117e7cd57 → c74110b11`, private-ex `b46d1b6e8 → 185d9e540`; tree equals develop in both. `cubrid-tc-rules-check` PASS (0 errors), `cubrid-pr-tc-base-check --pr 8903` PASS. Pushed without force. Local worktrees: `~/gh/cubrid-testcases/tc-pr-8903`, `~/gh/cubrid-testcases-private-ex/tc-pr-8903` |
+| 3. `cubrid-pr-flow start --pr 8903 --head 3c98c488ff --ticket CBRD-28578` | Started. Self-review attempt 1 in Herdr tab `w2YD:t2`; Greptile requested (`@greptileai review this`, 08:51:30Z); `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/8903#issuecomment-7406524728), 08:52:13Z); cubrid-ci-watch #192 (deadline 2026-12-06T08:52Z) |
