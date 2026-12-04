@@ -1,0 +1,21 @@
+# Build evidence (debug_gcc, head 1c88c9da61)
+
+$ direnv exec . just configure-build   # exit=1
+
+heap_file.c compile lines:
+1283:[652/1798] Building CXX object sa/CMakeFiles/cubridsa.dir/__/src/storage/heap_file.c.o
+2325:[1562/1798] Building CXX object cubrid/CMakeFiles/cubrid.dir/__/src/storage/heap_file.c.o
+
+Warnings by file (none in heap_file.c):
+      2 build_preset_debug_gcc/csql_grammar.yy
+     12 src/communication/network_interface_cl.c
+
+FAILED targets (unit tests untouched by the PR; same at base because neither unit_tests/ nor heap_file.h changed):
+FAILED: unit_tests/oos/CMakeFiles/test_oos_vacuum_server.dir/test_oos_vacuum_server.cpp.o 
+unit_tests/oos/test_oos_vacuum_server.cpp:1243:35: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+FAILED: unit_tests/oos/CMakeFiles/test_oos_real_vacuum_server.dir/test_oos_real_vacuum_server.cpp.o 
+unit_tests/oos/test_oos_real_vacuum_server.cpp:1048:35: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+unit_tests/oos/test_oos_real_vacuum_server.cpp:1096:54: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+unit_tests/oos/test_oos_real_vacuum_server.cpp:1431:39: error: too few arguments to function ‘int heap_alloc_new_pages(THREAD_ENTRY*, HFID*, int, VPID*, PGBUF_WATCHER*, cubstorage::bestspace*)’
+
+$ ninja bin/test_oos_sql_deferred_write   # exit=0 (links against head libcubridsa)
