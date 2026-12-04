@@ -1,0 +1,12 @@
+# CBRD-27350
+
+Add a dedicated OOS category to `cubrid spacedb -p`.
+
+- JIRA: https://jira.cubrid.org/browse/CBRD-27350
+- Engine PR: to be opened from `vimkim:CBRD-27350` to `CUBRID/cubrid:develop`
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [CBRD-27350-current-gap-analysis_bd0766d_codex.md](CBRD-27350-current-gap-analysis_bd0766d_codex.md) | Gap analysis of OOS observability at PR #7617 head `bd0766d` | 2026-09-01 | 2026-09-01 | Narrow the ticket scope to the spacedb OOS row |
+| [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-04 | 2026-12-04 | Describe the change for reviewers |
+| [pr-context.md](pr-context.md) | Source commit, authorization, and verification evidence for the PR | 2026-12-04 | 2026-12-04 | Keep resume metadata and evidence out of the PR body |
