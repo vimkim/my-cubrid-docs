@@ -29,4 +29,7 @@ cppcheck 0, clang-tidy 0, CPD 0, lizard: no flagged function. No dispositions ne
 
 ## Results
 
-(recorded after publication)
+- 2026-12-04: `git push vk CBRD-27981` created the branch at `2096884a17`.
+- 2026-12-04: Draft PR [#8954](https://github.com/CUBRID/cubrid/pull/8954) created (base `develop`, head `vimkim:CBRD-27981` `2096884a17`, assignee `vimkim`, draft). Body = `pr-body.md` at docs `37bfc8bc8e`.
+- 2026-12-04: `cubrid-pr-flow start --pr 8954 --ticket CBRD-27981 --json` → `status: started`; CI `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/8954#issuecomment-7410726058), request 194, watch registered); self-review attempt 1 in Herdr sub-tab `w2YJ:t2`; Greptile requested.
+- TC: no testcase change is needed (engine unit tests only). The TC Branch Sync `tc/pr-8954` PRs stay open until the final merge handoff.
