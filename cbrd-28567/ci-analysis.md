@@ -257,3 +257,95 @@
   - `cubrid-pr-tc-base-check`: 두 저장소 모두 stale (develop보다 39커밋 뒤). 사용자가 알고 승인했습니다.
   - develop 반영은 하지 않았으므로 엔진 head parity 문제는 없습니다. `sql/_13_issues`(2009건)는 light shard 1개, 120분 안에 들어갑니다.
 - **예상 잔여 실패:** `cbrd_26403`(#5318)와 `cbrd_27139`(#5363)의 TC 수정은 develop에만 있습니다. #8845가 머지된 뒤 엔진을 develop으로 rebase하고 `tc/pr-8899`를 동기화하면 해소됩니다. `cbrd_28270`은 `cubrid-tcr` 규칙으로 known 처리됩니다(develop 수정: #5383).
+
+## 재실행 결과: run 47326456991 (CI watch #193, 2026-12-04)
+
+### 요약
+
+- 대상: head `5928035e3591156c4c0b6d05fd054714386086ae` (엔진 변경 없음), `/run rerun 46976359554`로 시작한 [run 47326456991](https://github.com/CUBRID/cubrid/actions/runs/47326456991) attempt 1.
+- **수정한 TC 4건은 모두 PASS다.** `cbrd_27993`(test_sql, test_sql_by_cci), `cbrd_25619`, `cbrd_20683`, `cbrd_28063`(test_shell).
+- **test_shell의 실패는 `cbrd_27139` 1건뿐이다.** 실패 모양은 원래 run과 merge-base run에서 본 gdb 서명과 같다. 이 PR이 새로 만든 실패는 관측되지 않았다.
+- 예상한 PR 무관 실패 3건 가운데 `cbrd_26403`과 `cbrd_28270`은 이번에 PASS했다. 두 TC의 수정은 `tc/pr-8899`에 아직 없으므로, 고쳐졌다는 뜻이 아니라 이번 실행에서 실패가 나오지 않았다는 뜻이다.
+- 다음 할 일: #8845 머지 뒤 엔진 rebase와 `tc/pr-8899` develop 동기화를 하면 `cbrd_27139`(develop에서 `_25_unstable`로 이동, private-ex #5363)는 CI 대상에서 빠진다. 그 전에 merge를 진행하려면 `/cubrid-pr-merge 8899`의 force-merge 경로로 판단한다.
+
+### 한계 (보고 모드: warning)
+
+- `report_mode.py` 결과는 `warning`이다(`observation: incomplete`, `requested_summaries: partial`, baseline `partial_exact`). 회귀나 근본 원인에 대한 새 결론은 이 스냅샷으로 내리지 않는다.
+- 원인: test_sql 요약이 `collection_failed`이다. 이번 run의 문제가 아니라, rerun source run 46976359554의 `test_sql/raw/github/collect.log`가 이미 보관된 immutable 증거와 내용이 달라 수집기 무결성 검사에서 막혔다. 이전 분석(첫 절)의 test_sql collection_failed와 같은 source다. merge-base test_sql도 같은 상태다.
+- test_sql 판정은 검증된 요약이 아니라 raw 증거(GitHub job 로그)에서 읽었다.
+- test_shell, test_sql_by_cci는 `rerun.mode = partial`이다. 이번 계수는 재실행에서 고른 case만 센다. 나머지 case의 판정은 source run 46976359554의 것이다.
+- test_medium은 `carried_forward`다. 이번 실행은 case를 돌리지 않았고 판정은 source(975/975 PASS)를 그대로 쓴다.
+
+### CI 스냅샷
+
+| Suite | 상태 | 판정 | 이번 실행 계수 | 근거 |
+|---|---|---|---|---|
+| build (debug/release) | SUCCESS | - | - | status |
+| test_medium | completed, validated (carried_forward) | PASS | 0 실행 (source 975/975) | summary |
+| test_sql | collection_failed (source 무결성 충돌) | SUCCESS | raw: 2009 중 OK 2009, Fail 0 | job 145019981310 로그 |
+| test_sql_by_cci | completed, validated (partial) | PASS | 2009 중 passed 2009 | summary |
+| test_shell | completed, validated (partial) | FAIL | 6 중 passed 5, failure 1 | summary |
+
+- testcase 리비전:
+  - cubrid-testcases `f219a4d0a52a8c6aa012e6de46379b57cf0df1de` (`tc/pr-8899`, sql·sql_by_cci)
+  - cubrid-testcases-private-ex `74b7ede12f278ad94dae35d96783a71fdfc04cf9` (`tc/pr-8899`, shell)
+- 빌드: run 46976359554의 빌드를 다시 썼다(`build.read`: sha `5928035e35`, shell debug `-m optdebug`, sql_by_cci release).
+- rerun 계획(`split.meta`): shell `rerun_failed=6 rerun_changed=3 rerun_short=0 rerun_unrun=0`, sql·sql_by_cci `rerun_failed=1 rerun_changed=202`, `units=2009`.
+- 수집기: `cubrid-ci 0.2.0 (fd05d75dc8ab, release)`, 관측 `20261204T122234.466758744Z`. collect exit 4, verify exit 3.
+- `github-actions: Check TC PRs` FAILURE(run 46976116968, 2026-12-02)는 TC merge gate다. 회귀 결과와 따로 다루고, 최종 merge handoff에서 정리한다. TC PR cubrid-testcases#4654(head `f219a4d0a5`)와 private-ex#5368(head `74b7ede12f`)은 OPEN이고 아직 리뷰가 없다.
+
+### 수정한 TC 4건: FAIL에서 PASS로
+
+같은 엔진 `5928035e35`에서 TC 리비전만 바뀌었다(sql `a063a482eb`→`f219a4d0a`, private-ex `b71c248b71`→`74b7ede12`). 따라서 이 PASS는 기대값 갱신의 결과이고, flaky 판단 근거가 아니다.
+
+| Suite | Testcase | source run 46976359554 | run 47326456991 | 근거 |
+|---|---|---|---|---|
+| test_sql | `sql/_13_issues/_26_2h/cases/cbrd_27993.sql` | FAIL | OK (`1940/2009 [OK]`) | job 로그 (raw, 미검증) |
+| test_sql_by_cci | `sql/_13_issues/_26_2h/cases/cbrd_27993.sql` | FAIL | PASS (0.939s) | shard 00 JUnit, 검증된 요약 |
+| test_shell | `shell/_06_issues/_16_2h/cbrd_20683/cases/cbrd_20683.sh` | FAIL | PASS (7.2s) | shard 00 JUnit, 검증된 요약 |
+| test_shell | `shell/_10_plcsql/cbrd_25619/cases/cbrd_25619.sh` | FAIL | PASS (8.4s) | 위와 같음 |
+| test_shell | `shell/_06_issues/_26_2h/cbrd_28063/cases/cbrd_28063.sh` | FAIL | PASS (52.4s) | 위와 같음 |
+
+### test_shell 재실행 6건
+
+| Testcase | 결과 | 분류 | PR 관계 |
+|---|---|---|---|
+| `shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh` | FAIL (253.9s) | 기존 develop 공통 실패, merge-base에서도 실패 | unlikely |
+| `shell/_40_guava/cbrd_26403/cases/cbrd_26403.sh` | PASS (8.3s) | 이번엔 실패 안 함. 수정(#5318)은 `tc/pr-8899`에 없음 | 해당 없음 |
+| `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh` | PASS (462.7s) | 이번엔 실패 안 함. known rule `cbrd-28580-cbrd28270-s2-never-uneven` | 해당 없음 |
+| `cbrd_20683`, `cbrd_25619`, `cbrd_28063` | PASS | 위 표 참고 | - |
+
+계수: 실행 6, PASS 5, FAIL 1. head에 새로 생긴 실패는 0건이다.
+
+### `cbrd_27139` 관측
+
+- **관측:**
+  - NOK 판정 22개(OK 0개)가 모두 "no CASE line in the gdb output" 또는 "no PROBE line"이다. gdb 출력에 `Function "qo_plan_cmp" not defined`와 `PROBE ERROR Couldn't write extended state status: Bad address`가 있다.
+  - NOK 구성(메시지 안 NOK 문자열 88개)이 source run 46976359554와 merge-base `fc874e82ad`의 run 46915165735와 같다.
+  - `cubrid-tcr check --ci-attempt ... --record`: verdict `no_match`(규칙 없음), record `unchanged`, signature `cbrd27139-gdb-qo-plan-cmp-undefined`.
+  - tcr 링크: CBRD-28579 (tracks, Open, "[TC][seems-broken] cbrd_27139.sh: CI에서 gdb로 qo_plan_cmp를 호출하지 못해 모든 PR의 test_shell을 실패시킨다").
+  - Chronicle 이력: failure 135, pass 0 (develop 106, unknown 29), 2026-12-02T05:05Z ~ 2026-12-04T11:51Z.
+  - `cubrid-tc-health` (캐시 스냅샷): `untriaged_repeated`, `TRIAGE_AND_REGISTER`. `pr 8899` 결과에는 이 TC 하나만 있다.
+- **추론:** CI 환경의 gdb 호출 문제이고 엔진 변경과는 관계없다. 확신도 높음.
+- **반증 조건:** develop 동기화(`_25_unstable` 이동) 뒤에도 같은 TC나 다른 gdb 기반 TC가 이 PR에서만 실패하면 다시 본다.
+- **다음 할 일:** develop 동기화로 CI 대상에서 빠진다(private-ex #5363 `cf01da9b0`).
+
+### 기준선
+
+- merge-base `fc874e82ad819596628c9503d260dfd7b7b0756a`, target develop `09a34bf50ca317cba348ee11144a18094b6ddddf`, run 46915165735. 재수집 결과 `partial_exact`(test_sql 기준선 collection_failed, 나머지 validated), 관측 2026-12-04T12:25:41Z.
+
+### cubrid-tcr 기록
+
+- 새 쓰기 없음. `check --record`는 `cbrd_27139`를 기존 signature에 `unchanged`로 기록했다.
+- 제안(승인 필요, 선택): `cbrd_27139` known rule. develop 동기화로 대상에서 빠지므로 급하지 않다. CBRD-28579가 이미 추적한다.
+
+### 증거 파일
+
+- head bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8899/5928035e3591156c4c0b6d05fd054714386086ae/providers/github-actions/runs/47326456991/attempts/1/`
+  - `test_shell/summary.json`, `test_shell/raw/shards/00/linux_shell_64bit_optdebug.xml`, `test_shell/failures/shell_06_issues_26_2h_cbrd_27139_cases_cbrd_27139_sh-a09e056b7e/`
+  - `test_sql_by_cci/summary.json`, `test_sql_by_cci/raw/shards/00/linux_sql_by_cci_64bit_release.xml`
+  - `test_sql/raw/plan/split.meta` (요약 없음)
+- observation: `.../observations/20261204T122234.466758744Z-1396804-0`
+- test_sql raw 판정: GitHub job 145019981310 (`sql / shard sql 00`) 로그. 마지막 줄 `Total:2009 Success:2009 Fail:0`.
+- baseline bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/fc874e82ad819596628c9503d260dfd7b7b0756a/`
+- Chronicle: `cubrid-tcc sync-data --run 47326456991 --suite shell` (partial snapshot 1, unavailable file 1). `sync_hint`의 2026-11-20 ~ 11-25 구간은 동기화하지 않았다.
