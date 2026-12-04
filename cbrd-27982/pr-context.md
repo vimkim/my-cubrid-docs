@@ -64,3 +64,12 @@ slot reuse, or sysop postpone that the model covers; it only changes which MVCCI
   default REUSE_OID table's heap, or an index) can be reused while a pre-drop transaction is active. Applying the
   oldest-visible check there can exhaust every candidate page of the reserved sectors under a long transaction and
   repeated create/drop, which fails the create (`assert_release (false)`, `ER_FAILED`). It needs its own design.
+
+## Execution record (2026-12-04)
+
+| Operation | Result |
+| --- | --- |
+| Push `CBRD-27982` to `vk` | done; `vimkim/cubrid` `refs/heads/CBRD-27982` = `410e32dfd910269b720a9b11b95305ebd1307a35` |
+| Create Draft PR | [CUBRID/cubrid#8955](https://github.com/CUBRID/cubrid/pull/8955), draft, base `develop`, assignee `vimkim`; uploaded body matches `pr-body.md` (SHA-256 `fcfdd9a09307f591...` of the file) |
+| `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json` | started: self-review in sub-tab `w2YH:t2`, Greptile requested, `/run` receipt [comment 7410803418](https://github.com/CUBRID/cubrid/pull/8955#issuecomment-7410803418), CI watch request 195 |
+| TC repositories | no TC change is needed (the regression test is an engine unit test); `tc/pr-8955` PRs stay open until the final merge handoff |

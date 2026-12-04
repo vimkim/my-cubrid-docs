@@ -1,7 +1,7 @@
 # CBRD-27982
 
 [OOS][VACUUM] Vacuum skips the OOS reclaim of an UPDATE whose MVCCID predates a heap DROP when the new table reuses
-the dropped heap file. Related PR: to be created against `CUBRID/cubrid:develop` from `vimkim:CBRD-27982`.
+the dropped heap file. Related PR: [CUBRID/cubrid#8955](https://github.com/CUBRID/cubrid/pull/8955).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
