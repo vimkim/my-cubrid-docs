@@ -1,0 +1,16 @@
+drop table if exists t3;
+create table t3 (id int primary key, k int, c1 bit varying, c2 bit varying) partition by range (id) (partition p0 values less than (10), partition p1 values less than maxvalue);
+insert into t3 values (1,0,CAST(REPEAT(X'A1',6000) AS BIT VARYING),CAST(REPEAT(X'B2',6000) AS BIT VARYING));
+alter table t3 add column v varchar(20) default 'dv' first;
+insert into t3 (id,k,c1,c2) values (1,5,NULL,NULL) on duplicate key update k = k + 5;
+select 'odku-after-alter', id, k, v, c1=CAST(REPEAT(X'A1',6000) AS BIT VARYING), c2=CAST(REPEAT(X'B2',6000) AS BIT VARYING) from t3;
+update t3 set k = k + 1 where id = 1;
+update t3__p__p0 set k = k + 1 where id = 1;
+select 'after-alter-direct-partition', id, k, v, c1=CAST(REPEAT(X'A1',6000) AS BIT VARYING), c2=CAST(REPEAT(X'B2',6000) AS BIT VARYING) from t3;
+drop table if exists src3;
+create table src3 (id int, nk int);
+insert into src3 values (1, 100);
+merge into t3 t using src3 s on (t.id = s.id) when matched then update set t.k = s.nk;
+select 'merge-stay', id, k, c1=CAST(REPEAT(X'A1',6000) AS BIT VARYING), c2=CAST(REPEAT(X'B2',6000) AS BIT VARYING) from t3;
+merge into t3 t using src3 s on (t.id = s.id) when matched then update set t.id = 20;
+select 'merge-move', id, k, c1=CAST(REPEAT(X'A1',6000) AS BIT VARYING), c2=CAST(REPEAT(X'B2',6000) AS BIT VARYING) from t3;

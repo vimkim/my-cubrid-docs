@@ -1,0 +1,10 @@
+drop table if exists tp;
+create table tp (id int primary key, n int, c1 bit varying, c2 bit varying) partition by list (id) (partition p0 values in (1,2,3), partition p1 values in (11,12,13));
+insert into tp values (1,0,REPEAT(X'A1',6000),REPEAT(X'B2',6000)),(2,0,REPEAT(X'C3',6000),REPEAT(X'D4',6000)),(3,0,REPEAT(X'E5',6000),REPEAT(X'F6',6000));
+show log header;
+update tp set n=n+1 where id=1;
+update tp set n=n+1 where id=1;
+update tp set n=n+1 where id=1;
+update tp set n=n+1 where id=1;
+update tp set n=n+1 where id=1;
+show log header;

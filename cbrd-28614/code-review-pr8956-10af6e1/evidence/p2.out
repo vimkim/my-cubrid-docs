@@ -1,0 +1,52 @@
+1 row affected. (0.009977 sec) 
+1 row affected. (0.014902 sec) 
+
+=== <Result of SELECT Command in Line 3> ===
+
+  'in-tx'                        id            n  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'in-tx'                        11            6                                              1                                              1
+
+1 row selected. (0.003524 sec) 
+Execute OK. (0.000559 sec) 
+
+=== <Result of SELECT Command in Line 5> ===
+
+  'after-rollback'               id            n  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'after-rollback'                1            5                                              1                                              1
+  'after-rollback'                2            0                                              0                                              0
+  'after-rollback'                3            0                                              0                                              0
+
+3 rows selected. (0.004622 sec) 
+1 row affected. (0.001318 sec) 
+Execute OK. (0.000088 sec) 
+1 row affected. (0.001784 sec) 
+Execute OK. (0.000470 sec) 
+Execute OK. (0.000614 sec) 
+
+=== <Result of SELECT Command in Line 11> ===
+
+  'after-savepoint'              id            n  c1= cast( repeat(X'C3', 6000) as bit varying)  c2= cast( repeat(X'D4', 6000) as bit varying)
+==============================================================================================================================================
+  'after-savepoint'               2            1                                              1                                              1
+
+1 row selected. (0.007129 sec) 
+1 row affected. (0.004080 sec) 
+Execute OK. (0.000622 sec) 
+1 row affected. (0.001941 sec) 
+Execute OK. (0.000487 sec) 
+1 row affected. (0.002372 sec) 
+Execute OK. (0.000483 sec) 
+3 rows affected. (0.007070 sec) 
+Execute OK. (0.012887 sec) 
+
+=== <Result of SELECT Command in Line 20> ===
+
+  'final'                        id            n  decode(id, 1, c1= cast( repeat(X'A1', 6000) as bit varying), 12, c1= cast( repeat(X'C3', 6000) as bit varying), 3, c1= cast( repeat(X'E5', 6000) as bit varying))  decode(id, 1, c2= cast( repeat(X'B2', 6000) as bit varying), 12, c2= cast( repeat(X'D4', 6000) as bit varying), 3, c2= cast( repeat(X'F6', 6000) as bit varying))
+======================================================================================================================================================================================================================================================================================================================================================================================
+  'final'                         1            7                                                                                                                                                                  1                                                                                                                                                                  1
+  'final'                         3            1                                                                                                                                                                  1                                                                                                                                                                  1
+  'final'                        12            2                                                                                                                                                                  1                                                                                                                                                                  1
+
+3 rows selected. (0.006513 sec) 

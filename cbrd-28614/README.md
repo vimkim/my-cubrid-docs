@@ -1,6 +1,6 @@
 # CBRD-28614
 
-Documents for JIRA [CBRD-28614](https://jira.cubrid.org/browse/CBRD-28614) ([OOS] partition-table UPDATE rewrites OOS values even when OOS columns are not modified). Engine branch `vimkim/cubrid:CBRD-28614` over `develop` `64f49d2054`; PR: see [pr-context.md](pr-context.md).
+Documents for JIRA [CBRD-28614](https://jira.cubrid.org/browse/CBRD-28614) ([OOS] partition-table UPDATE rewrites OOS values even when OOS columns are not modified). Engine branch `vimkim/cubrid:CBRD-28614` over `develop` `64f49d2054`; PR [CUBRID/cubrid#8956](https://github.com/CUBRID/cubrid/pull/8956); see [pr-context.md](pr-context.md).
 
 Last modified: 2026-12-04 (Asia/Seoul).
 
@@ -8,3 +8,4 @@ Last modified: 2026-12-04 (Asia/Seoul).
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR body (Korean) for the partition OOS stub-reuse fix | 2026-12-04 | 2026-12-04 | Draft PR to `CUBRID/cubrid:develop` |
 | [pr-context.md](pr-context.md) | PR draft context: source commit, target, authorized operations, local verification, results | 2026-12-04 | 2026-12-04 | Publication bookkeeping |
+| [code-review-pr8956-10af6e1/report.md](code-review-pr8956-10af6e1/report.md) | Self-review of PR #8956 at head `10af6e1583` (verdict: no confirmed findings; 3 non-blocking suggestions), with [coverage](code-review-pr8956-10af6e1/coverage.md), three reviewer reports, and replay evidence | 2026-12-04 | 2026-12-04 | `cubrid-pr-flow` self-review gate (attempt 1) |
