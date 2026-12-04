@@ -86,3 +86,14 @@ The two `OosRealVacuum` tests check §3/§4 (notification under the UPDATE's MVC
 - Draft PR created: [CUBRID/cubrid#8952](https://github.com/CUBRID/cubrid/pull/8952), base `develop`, assignee `vimkim`, title as proposed. The uploaded body equals `pr-body.md` (same sha256).
 - `cubrid-pr-flow start --pr 8952 --ticket CBRD-28522 --parallel-ci --json`: `status=started`; self-review attempt 1 in Herdr sub-tab `w2YF:t2` (verdict file `pr-8952-529115135b-verdict.json`); Greptile requested; CI `skipped_unit_tests` (the PR changes only `unit_tests/`, so no `/run` was posted).
 - Static checks at creation: license, pr-style, code-style passed; cppcheck and TC Branch Sync in progress. No TC changes are needed, so `tc/pr-8952` PRs stay open untouched until the final merge handoff, and no reviewer is requested on them.
+
+## Revision 2 (2026-12-04): stale workspace loader filter
+
+Authorization: the user replied in Herdr Tab 1 (2026-12-04) "workspace 도 여기서 처리하고 진행하는건 어때", asking to handle the `test_oos_workspace` gap in this PR and continue.
+
+- SOURCE_COMMIT: `6a8c149524cbd2e34d9ff8d65c88cef7536612ef` (adds `[CBRD-28522] Run the renamed OOS loader BIGONE test in ctest` on top of `529115135b`). Remote head before the push was `529115135b`; push verified `6a8c149524`.
+- Cause: `test_oos_workspace_loader` filtered on `OosWorkspaceTest.LoaderRejectsOosBigoneButKeepsOrdinaryBigone`, which no test has. The test is now `OosWorkspaceTest.LoaderRejectsEveryBigoneUserRecord`. Both names first appear in the squashed `68a9c7766f` (#7990), so the rename itself is not in history. The fix replaces the stale name in the filter.
+- Scanner extended to report stale filter names. After revision 2, over `unit_tests/oos` and `unit_tests/oos/sql`: unregistered = only the 3 `OosRealVacuumUpdateNotify.*` (#8493); stale = 0.
+- Verification (debug_gcc, `UNIT_TEST_OOS=ON`, #8895 applied temporarily and reverted before commit): `ctest -R test_oos_workspace` 6/6 passed (loader 21.78 s, insert 13.06 s, storage_policy 19.71 s, update 21.04 s, load_failure 15.15 s, lob 23.52 s). `LoaderRejectsEveryBigoneUserRecord` 8951 ms. `--repeat until-fail:3` on `test_oos_workspace_loader`: 21.61, 21.45, 21.24 s, all passed.
+- Title kept: `[CBRD-28522] Register the OOS vacuum notification tests in ctest` (no title change proposed; the body covers the loader fix).
+- PR state at the push: Ready (pr-flow attempt 1 on `529115135b` gave `no-confirmed-findings` and opened it). pr-flow is restarted for the new head.
