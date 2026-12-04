@@ -175,7 +175,7 @@ The checker raised no error. It does not check shell TCs, so the manual rulebook
   - A release build, for both the unit test and the shell TCs.
   - CS-mode `spacedb` against an older server, which is the unreleased M2 scenario.
   - The PR's own gha-ci `test_shell`, `test_sql` and `test_sql_by_cci`, which were still running.
-- **`cubrid-testcases-private`:** searched only in a local checkout dated 2026-10-27 (`c4be1ea3`), with no file-section consumers found. `git grep` on its `origin/develop` timed out (R2). It is not a CI repository.
+- **`cubrid-testcases-private`:** covered after publication by R2's addendum. A full `git grep` of `origin/develop` `b34c97215c` found one `spacedb -p` caller, `longcase/.../issue_9576`, whose output is not parsed. No consumer breaks. See [reviewer-storage/report.md](reviewer-storage/report.md).
 - **cubridmanager:** the submodule is not checked out. Its pinned `f171973` sources were read through a read-only GitHub fetch (R1).
 - **CUBRID manual:** the `spacedb -p` example was not checked. The PR body declares it out of scope and handled in the manual repository.
 

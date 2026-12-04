@@ -12,6 +12,6 @@
 | TC `cbrd_27350` (new) | coordinator | — | Focused run 15/15 OK; manual rulebook review | Pass, with rulebook breaches F2 and F3 | Fix F2 and F3 |
 | TC `cbrd_20644` (existing, unchanged) | coordinator | R1 + R2 (source) | Focused run 4/15 NOK; SA replay output | **Breaks (F1)** | Update on `tc/pr-8963` |
 | cubrid-testcases (SQL) `tc/pr-8963` | coordinator | R2 | Checker: 0 files; grep found no consumer | No change needed | Keep the TC PR open until `/cubrid-pr-merge` |
-| cubrid-testcases-private | R2 | coordinator | `git grep` timed out (R2); `rg` on a local checkout dated 2026-10-27 found no hits | Partial | Optional: grep a fresh checkout |
+| cubrid-testcases-private | R2 | coordinator | Full `git grep` of `origin/develop` `b34c97215c` (R2 addendum): one `spacedb -p` caller (`longcase/.../issue_9576`), output not parsed | Safe | none |
 | Concurrency, recovery, HA | n/a | — | Read-only report: no log, latch or replication change (the read latch in `file_tracker_item_spacedb` is unchanged) | Not applicable | none |
 | Release build | — | — | not run | Gap | Rulebook requires a release-build TC run (F3) |
