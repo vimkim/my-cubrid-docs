@@ -79,6 +79,10 @@ A scratch script compared every `TEST`/`TEST_F` with the `--gtest_filter` of eac
 
 The two `OosRealVacuum` tests check §3/§4 (notification under the UPDATE's MVCCID, consumed by vacuum). The three `HeaderHeld` tests check the CBRD-27933/27953 deferral when the heap header lookup fails. §4 states the fail-stop rule for reclaim failures and the `ER_INTERRUPTED` exception, but does not describe this header-lookup deferral. This is a spec-coverage gap, not a conflict with the tests; recorded for the spec owner and not changed here.
 
-## Publication results
+## Publication results (2026-12-04)
 
-(pending)
+- Body fingerprint for this attempt: sha256 `bbb44436e6d8ea90a4d9fe9dde4ab85580fb9890a9ae8f0dfa01e171c8239a1a`; material checker passed before the write.
+- `git push vk CBRD-28522`: new branch, remote head `529115135b1a1011a0defc179fe66522a72a1b56` verified.
+- Draft PR created: [CUBRID/cubrid#8952](https://github.com/CUBRID/cubrid/pull/8952), base `develop`, assignee `vimkim`, title as proposed. The uploaded body equals `pr-body.md` (same sha256).
+- `cubrid-pr-flow start --pr 8952 --ticket CBRD-28522 --parallel-ci --json`: `status=started`; self-review attempt 1 in Herdr sub-tab `w2YF:t2` (verdict file `pr-8952-529115135b-verdict.json`); Greptile requested; CI `skipped_unit_tests` (the PR changes only `unit_tests/`, so no `/run` was posted).
+- Static checks at creation: license, pr-style, code-style passed; cppcheck and TC Branch Sync in progress. No TC changes are needed, so `tc/pr-8952` PRs stay open untouched until the final merge handoff, and no reviewer is requested on them.
