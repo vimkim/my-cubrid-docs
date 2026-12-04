@@ -3,7 +3,8 @@
 Add a dedicated OOS category to `cubrid spacedb -p`.
 
 - JIRA: https://jira.cubrid.org/browse/CBRD-27350
-- Engine PR: to be opened from `vimkim:CBRD-27350` to `CUBRID/cubrid:develop`
+- Engine PR: https://github.com/CUBRID/cubrid/pull/8963 (Draft, `vimkim:CBRD-27350` to `develop`)
+- TC PRs: https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5470 (changed), https://github.com/CUBRID/cubrid-testcases/pull/4741 (no change)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

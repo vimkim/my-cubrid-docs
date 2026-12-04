@@ -49,3 +49,14 @@ Docs integration: Tier 1 (`git-tier1-land`), authorized by the user's Git workfl
 - Other shell TCs that call `spacedb -p` were read: they select rows by label (`INDEX`, `TEMP`, `HEAP`) or by volume name and stay valid; `cbrd_20644` requires every non-TEMP row to be non-zero and its 8000-byte rows create OOS data, so its OOS row is non-zero.
 - Release-build TC run not done locally; CI shell runs on optdebug.
 - Out of scope: CUBRID manual `spacedb -p` example (manual repository), cross-version client/server compatibility beyond "same build".
+
+## Publication record (2026-12-04)
+
+- Docs landed on `main` at `4ac75ff05d2d` before the PR write.
+- Pushed `CBRD-27350` to `vk`; remote head `179ecf35a19b2ee9cdfc90eee8f3d83e6928879b` == SOURCE_COMMIT.
+- Created Draft PR https://github.com/CUBRID/cubrid/pull/8963 (base `develop`, assignee `vimkim`). Published body SHA-256 `6cafe00ea6defb128e9e7c229314c64bd998dbf1ea1cbc9d204765c3b9d23236`, identical to `pr-body.md`.
+- TC Branch Sync opened private-ex #5470 and testcases #4741 on `tc/pr-8963`.
+- Pushed the two TC commits to private-ex `tc/pr-8963` (fast-forward `8337284bc..fc37d6c55`; tree equal to the tested `97d78afd1`). `cubrid-tc-rules-check`: PASS (shell rules not implemented; 5 skipped).
+- private-ex #5470: no reviewer requested or review before; requested `hornetmj`. testcases #4741: unchanged, left open.
+- `cubrid-pr-flow start --pr 8963 --ticket CBRD-27350 --json`: started (review sub-tab `w2YQ:t2`, Greptile requested, `/run all` receipt https://github.com/CUBRID/cubrid/pull/8963#issuecomment-7411530566, CI watch request 199).
+- Full local `ctest` (debug_gcc): 76/83 passed; the 7 not run are the registrations of `test_oos_vacuum_server` and `test_oos_real_vacuum_server`, which do not compile on develop (PR #8895).
