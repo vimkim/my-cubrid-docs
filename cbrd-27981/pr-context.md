@@ -33,3 +33,9 @@ cppcheck 0, clang-tidy 0, CPD 0, lizard: no flagged function. No dispositions ne
 - 2026-12-04: Draft PR [#8954](https://github.com/CUBRID/cubrid/pull/8954) created (base `develop`, head `vimkim:CBRD-27981` `2096884a17`, assignee `vimkim`, draft). Body = `pr-body.md` at docs `37bfc8bc8e`.
 - 2026-12-04: `cubrid-pr-flow start --pr 8954 --ticket CBRD-27981 --json` → `status: started`; CI `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/8954#issuecomment-7410726058), request 194, watch registered); self-review attempt 1 in Herdr sub-tab `w2YJ:t2`; Greptile requested.
 - TC: no testcase change is needed (engine unit tests only). The TC Branch Sync `tc/pr-8954` PRs stay open until the final merge handoff.
+
+## 2026-12-05: P3 clean-up push (user approval relayed by Herdr Commander, Option A)
+
+- Pushed `970e7ac0ce` to `vimkim/cubrid:CBRD-27981` (previous head `2096884a17`). Dispositions: [p3-disposition.md](p3-disposition.md).
+- `cubrid-pr-flow start --pr 8954 --ticket CBRD-27981 --json`: the first call held `/run all` (`tc_wait_timeout`) and could not start the self-review, because the attempt-1 review tab still held a background shell. `cleanup-review --pr 8954` closed that tab (`w2YJ:t2`) and the review worktree. A restart with `--reset-review-attempts` started self-review attempt 1 for `970e7ac0ce` in `w2YJ:t3`. The Greptile request (comment posted 2026-12-05T03:53:56Z) was not repeated.
+- CI was not triggered. `cubrid-pr-tc-base-check --pr 8954` fails: `tc/pr-8954` is behind develop by 3 commits in `cubrid-testcases` (`7d65698e47`, `57e5665dbe`) and by 2 in `cubrid-testcases-private-ex`. TC Branch Sync runs only on `opened`/`reopened`. The engine head is also 4 commits behind `origin/develop`. Updating the TC branches or rebasing the engine PR needs the user's decision.

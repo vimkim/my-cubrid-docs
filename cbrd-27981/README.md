@@ -1,6 +1,6 @@
 # CBRD-27981
 
-Documents for JIRA [CBRD-27981](https://jira.cubrid.org/browse/CBRD-27981) ([OOS] whether an OOS reader without a snapshot can overlap the tail-first reclaim). Engine branch `vimkim/cubrid:CBRD-27981` (`2096884a17`) over `develop` `64f49d2054`; PR: [CUBRID/cubrid#8954](https://github.com/CUBRID/cubrid/pull/8954) (Draft). Earlier investigation at PR #8434 revisions lives in [../cbrd-27781/null-snapshot-reader-investigation.md](../cbrd-27781/null-snapshot-reader-investigation.md).
+Documents for JIRA [CBRD-27981](https://jira.cubrid.org/browse/CBRD-27981) ([OOS] whether an OOS reader without a snapshot can overlap the tail-first reclaim). Engine branch `vimkim/cubrid:CBRD-27981` (`970e7ac0ce`, previously `2096884a17`) over `develop` `64f49d2054`; PR: [CUBRID/cubrid#8954](https://github.com/CUBRID/cubrid/pull/8954) (Draft). Earlier investigation at PR #8434 revisions lives in [../cbrd-27781/null-snapshot-reader-investigation.md](../cbrd-27781/null-snapshot-reader-investigation.md).
 
 Last modified: 2026-12-05 (Asia/Seoul).
 
@@ -13,3 +13,4 @@ Last modified: 2026-12-05 (Asia/Seoul).
 | [code-review-coverage.md](code-review-coverage.md) | Coverage table and shared-challenge results for the code review | 2026-12-04 | 2026-12-04 | Substantiate the review's coverage |
 | [code-review-reviewers/](code-review-reviewers/) | The three specialist reports (systems, concurrency-recovery, ha-consumers), as returned | 2026-12-04 | 2026-12-04 | Evidence behind the review's findings and rejected candidates |
 | [ci-analysis.md](ci-analysis.md) | CI analysis (warning report) of PR #8954 at head `2096884a17`, run 47329459929 attempt 1 (cubrid-ci-watch #194): `test_sql` evidence not validated, baseline unavailable; `cbrd_24642.sh` known flaky (CBRD-28590), `cbrd_28239.sql` answer drift new-bug candidate; both unrelated to the PR | 2026-12-05 | 2026-12-05 | cubrid-ci-analyze run for cubrid-pr-flow |
+| [p3-disposition.md](p3-disposition.md) | What was done with each of the 6 non-blocking items of the code review (N1–N4 applied in `970e7ac0ce`: contract qualifier, comments, a log hint, 3 tests; N5, N6 out of scope), with the local verification | 2026-12-05 | 2026-12-05 | User-approved P3 clean-up (Option A, 2026-12-05) |
