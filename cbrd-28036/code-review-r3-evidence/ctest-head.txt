@@ -1,0 +1,28 @@
+# ctest at head d4d22c8ead73ddc7f92379e7c1fa8bb39c8638fe (debug_gcc)
+$ ctest --test-dir build_preset_debug_gcc -R '^test_oos_growth_sweep$' --output-on-failure -V
+1/3 Test  #2: oos_setup_db .....................   Passed    3.21 sec
+[       OK ] OosGrowthSweepTest.SweepReclaimsAfterCommittedDeleteBurst (2 ms)
+[       OK ] OosGrowthSweepTest.TransientWriteLatchMissKeepsReclaimDebt (2 ms)
+[       OK ] OosGrowthSweepTest.ConcurrentGrowerWaitsForActiveSweep (0 ms)
+[       OK ] OosGrowthSweepTest.InterruptStopsAGrowerWaitingForTheGrowthLock (100 ms)
+[       OK ] OosGrowthSweepTest.InterruptRaisedBeforeTheWaitStopsTheGrowerAtOnce (4 ms)
+[       OK ] OosGrowthSweepTest.GrowerThatIgnoresInterruptsWaitsForTheRelease (501 ms)
+[       OK ] OosGrowthSweepTest.SweepLeavesTheChainOfAnAbortedReclaimIntentAlone (1 ms)
+[       OK ] OosGrowthSweepTest.InsertRollbackAddsEmptiedPage (3 ms)
+[       OK ] OosGrowthSweepTest.SweepIsIncrementalWithCursorContinuation (3 ms)
+[       OK ] OosGrowthSweepTest.SweepCursorWrapsAcrossSectorBoundary (23 ms)
+[       OK ] OosGrowthSweepTest.EmptySetGrowsAndALaterDeleteAddsAgain (2 ms)
+[       OK ] OosGrowthSweepTest.SweepReusesPagesAReclaimEmptiedBeforeItsTransactionEnds (2 ms)
+[       OK ] OosGrowthSweepTest.BootRuleSweepsUnconditionallyAfterRestart (2 ms)
+[       OK ] OosGrowthSweepTest.SweepSkipsRefilledPageAndNeverReclaimsHeader (2 ms)
+[       OK ] OosGrowthSweepTest.PageLatchedByRollbackStaysCandidate (2 ms)
+[       OK ] OosGrowthSweepTest.StaleBadPageIdErrorDoesNotStrandABusyPage (1 ms)
+[       OK ] OosGrowthSweepTest.DeleteThatEmptiesNoPageCostsGrowthNothing (0 ms)
+[       OK ] OosGrowthSweepTest.LapAfterRestartRechecksBusyPage (2 ms)
+[       OK ] OosGrowthSweepTest.SetOverflowFallsBackToOneLap (3 ms)
+[  PASSED  ] 19 tests.
+2/3 Test #35: test_oos_growth_sweep ............   Passed    0.80 sec
+3/3 Test  #3: oos_cleanup_db ...................   Passed    0.25 sec
+The following tests passed:
+100% tests passed, 0 tests failed out of 3
+exit=0
