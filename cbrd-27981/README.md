@@ -1,6 +1,6 @@
 # CBRD-27981
 
-Documents for JIRA [CBRD-27981](https://jira.cubrid.org/browse/CBRD-27981) ([OOS] whether an OOS reader without a snapshot can overlap the tail-first reclaim). Engine branch `vimkim/cubrid:CBRD-27981` (`970e7ac0ce`, previously `2096884a17`) over `develop` `64f49d2054`; PR: [CUBRID/cubrid#8954](https://github.com/CUBRID/cubrid/pull/8954) (Draft). Earlier investigation at PR #8434 revisions lives in [../cbrd-27781/null-snapshot-reader-investigation.md](../cbrd-27781/null-snapshot-reader-investigation.md).
+Documents for JIRA [CBRD-27981](https://jira.cubrid.org/browse/CBRD-27981) ([OOS] whether an OOS reader without a snapshot can overlap the tail-first reclaim). Engine branch `vimkim/cubrid:CBRD-27981` (`b259dd393e` rebased on develop `7c02f03bcb`; previously `970e7ac0ce`, `2096884a17`) over `develop` `64f49d2054`; PR: [CUBRID/cubrid#8954](https://github.com/CUBRID/cubrid/pull/8954) (Draft). Earlier investigation at PR #8434 revisions lives in [../cbrd-27781/null-snapshot-reader-investigation.md](../cbrd-27781/null-snapshot-reader-investigation.md).
 
 Last modified: 2026-12-05 (Asia/Seoul).
 
