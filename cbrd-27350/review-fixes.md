@@ -46,4 +46,18 @@ Extra checks:
 
 ## Result
 
-Pending: run 47475220588.
+Run [47475220588](https://github.com/CUBRID/cubrid/actions/runs/47475220588) (`/run rerun 47334819845`, engine `179ecf35a1`, `tc/pr-8963` `ac00b0c23`), completed 2026-12-05T04:04Z, watch #203 `closed (failure)`:
+
+| Context | Result | Detail |
+| --- | --- | --- |
+| build (debug), build (release) | SUCCESS | reused |
+| test_shell | SUCCESS | 4 cases on 1 shard (`rerun_short=0`, `tc_sha=ac00b0c23`): `cbrd_20644`, `cbrd_27350` (changed), `tran_info`, `cbrd_28270` (failed in the source run) all pass |
+| test_medium | SUCCESS | carried forward |
+| test_sql | FAILURE | `failed.list`: only `sql/_13_issues/_26_2h/cases/cbrd_28239.sql` |
+| test_sql_by_cci (optional) | FAILURE | `failed.list`: only `sql/_13_issues/_26_2h/cases/cbrd_28239.sql` |
+
+`cbrd_28239.sql` is the PR-unrelated `show trace` answer drift on `develop` ([ci-analysis.md](ci-analysis.md) section D): `cubrid-tcc` `SEEN_BEFORE`, 78 earlier failure snapshots on 65 engine commits, latest on PR #8903. This PR does not touch the optimizer or trace output.
+
+Self-review attempt 2 ([code-review-pr8963-179ecf3-a2/report.md](code-review-pr8963-179ecf3-a2/report.md)): `no-confirmed-findings`, 0 blocking; F1-F3 resolved; P3 M1 (CUBRID Manager drops the OOS row) and M2 (no version check in the spacedb reply) remain.
+
+`cubrid-pr-flow` record: `review_state=passed_with_minors`, `ci_state=failed`. No automatic rerun (`auto_rerun_max_per_head=0`); the PR stays Draft. `Check TC PRs` still fails until #5470 merges.
