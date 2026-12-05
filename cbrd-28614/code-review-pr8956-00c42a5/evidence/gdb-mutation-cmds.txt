@@ -1,0 +1,11 @@
+set pagination off
+set breakpoint pending on
+break locator_sr.c:7953
+commands 1
+silent
+printf "MUTATE: set recorded class := destination (%d|%d|%d)\n", real_class_oid.volid, real_class_oid.pageid, real_class_oid.slotid
+set var pending->m_reused_stubs_class = real_class_oid
+continue
+end
+run
+bt 6

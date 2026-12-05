@@ -1,0 +1,154 @@
+Execute OK. (0.000660 sec) Committed. (0.001742 sec) 
+Execute OK. (0.047258 sec) Committed. (0.000860 sec) 
+3 rows affected. (0.003482 sec) Committed. (0.000006 sec) 
+
+=== <Result of SELECT Command in Line 4> ===
+
+    Volume_id  Magic_symbol          Magic_symbol_location  Creation_time                  Release               Compatibility_disk_version  Db_page_size  Log_page_size     Shutdown  Next_trans_id  Num_avg_trans  Num_avg_locks  Num_active_log_pages   Db_charset  First_active_log_page  Current_append        Checkpoint            Next_archive_page_id  Active_physical_page_id  Next_archive_num  Last_archive_num_for_syscrashes  Last_deleted_archive_num  Backup_lsa_level0     Backup_lsa_level1     Backup_lsa_level2     Log_prefix            Has_logging_been_skipped  Perm_status           Backup_info_level0    Backup_info_level1    Backup_info_level2    Ha_server_state       Ha_file               Eof_lsa               Smallest_lsa_at_last_checkpoint          Next_mvcc_id  Mvcc_op_log_lsa       Last_block_oldest_mvcc_id  Last_block_newest_mvcc_id  System_metadata_version
+===========================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================
+           -2  'CUBRID/LogActive'                       16  01:10:04.000 PM 12/05/2026     '11.5.0'              '11.51'                      16384          16384            0             19             50            488                  4095            5                      0  '(186|2328)'          '(182|2216)'                             0                        1                 0                               -1                        -1  '(-1|-1)'             '(-1|-1)'             '(-1|-1)'             'probedb'                                    0  'LOG_PSTATUS_OBSOLETE'  'time: N/A'           'time: N/A'           'time: N/A'           'idle'                'UNKNOWN'             '(186|2328)'          '(182|2216)'                             6  '(186|1840)'                                  4                          5                        1
+
+1 row selected. (0.001619 sec) Committed. (0.000005 sec) 
+1 row affected. (0.002912 sec) Committed. (0.000005 sec) 
+1 row affected. (0.000970 sec) Committed. (0.000005 sec) 
+1 row affected. (0.000946 sec) Committed. (0.000004 sec) 
+1 row affected. (0.001469 sec) Committed. (0.000005 sec) 
+1 row affected. (0.000924 sec) Committed. (0.000004 sec) 
+
+=== <Result of SELECT Command in Line 10> ===
+
+    Volume_id  Magic_symbol          Magic_symbol_location  Creation_time                  Release               Compatibility_disk_version  Db_page_size  Log_page_size     Shutdown  Next_trans_id  Num_avg_trans  Num_avg_locks  Num_active_log_pages   Db_charset  First_active_log_page  Current_append        Checkpoint            Next_archive_page_id  Active_physical_page_id  Next_archive_num  Last_archive_num_for_syscrashes  Last_deleted_archive_num  Backup_lsa_level0     Backup_lsa_level1     Backup_lsa_level2     Log_prefix            Has_logging_been_skipped  Perm_status           Backup_info_level0    Backup_info_level1    Backup_info_level2    Ha_server_state       Ha_file               Eof_lsa               Smallest_lsa_at_last_checkpoint          Next_mvcc_id  Mvcc_op_log_lsa       Last_block_oldest_mvcc_id  Last_block_newest_mvcc_id  System_metadata_version
+===========================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================
+           -2  'CUBRID/LogActive'                       16  01:10:04.000 PM 12/05/2026     '11.5.0'              '11.51'                      16384          16384            0             25             50            488                  4095            5                      0  '(186|3880)'          '(182|2216)'                             0                        1                 0                               -1                        -1  '(-1|-1)'             '(-1|-1)'             '(-1|-1)'             'probedb'                                    0  'LOG_PSTATUS_OBSOLETE'  'time: N/A'           'time: N/A'           'time: N/A'           'idle'                'UNKNOWN'             '(186|3880)'          '(182|2216)'                            11  '(186|3568)'                                  4                         10                        1
+
+1 row selected. (0.000677 sec) Committed. (0.000004 sec) 
+1 row affected. (0.001075 sec) Committed. (0.000005 sec) 
+1 row affected. (0.002408 sec) Committed. (0.000004 sec) 
+
+=== <Result of SELECT Command in Line 13> ===
+
+  'in-tx'                        id            n  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'in-tx'                        11            6                                              1                                              1
+
+1 row selected. (0.001943 sec) Committed. (0.000005 sec) 
+Execute OK. (0.000055 sec) 
+
+=== <Result of SELECT Command in Line 15> ===
+
+  'after-rollback'               id            n  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'after-rollback'                2            0                                              0                                              0
+  'after-rollback'                3            0                                              0                                              0
+  'after-rollback'               11            6                                              1                                              1
+
+3 rows selected. (0.001919 sec) Committed. (0.000005 sec) 
+1 row affected. (0.001075 sec) Committed. (0.000004 sec) 
+Execute OK. (0.000039 sec) Committed. (0.000192 sec) 
+1 row affected. (0.001339 sec) Committed. (0.000004 sec) 
+
+In the command from line 19,
+
+ERROR: Unknown savepoint name s1
+
+Execute OK. (0.000042 sec) 
+
+=== <Result of SELECT Command in Line 21> ===
+
+There are no results.
+0 row selected. (0.001497 sec) Committed. (0.000005 sec) 
+0 row affected. (0.000568 sec) Committed. (0.000005 sec) 
+Execute OK. (0.000039 sec) 
+1 row affected. (0.000961 sec) Committed. (0.000004 sec) 
+Execute OK. (0.000039 sec) 
+1 row affected. (0.001125 sec) Committed. (0.000005 sec) 
+Execute OK. (0.000039 sec) 
+3 rows affected. (0.001982 sec) Committed. (0.000005 sec) 
+Execute OK. (0.000041 sec) 
+
+=== <Result of SELECT Command in Line 30> ===
+
+  'final'                        id            n  decode(id, 1, c1= cast( repeat(X'A1', 6000) as bit varying), 12, c1= cast( repeat(X'C3', 6000) as bit varying), 3, c1= cast( repeat(X'E5', 6000) as bit varying))  decode(id, 1, c2= cast( repeat(X'B2', 6000) as bit varying), 12, c2= cast( repeat(X'D4', 6000) as bit varying), 3, c2= cast( repeat(X'F6', 6000) as bit varying))
+======================================================================================================================================================================================================================================================================================================================================================================================
+  'final'                         1            8                                                                                                                                                                  1                                                                                                                                                                  1
+  'final'                         3            1                                                                                                                                                                  1                                                                                                                                                                  1
+  'final'                        12            2                                                                                                                                                                  1                                                                                                                                                                  1
+
+3 rows selected. (0.003070 sec) Committed. (0.000005 sec) 
+1 row affected. (0.001015 sec) Committed. (0.000004 sec) 
+Execute OK. (0.000043 sec) 
+1 row affected. (0.001154 sec) Committed. (0.000004 sec) 
+Execute OK. (0.000042 sec) 
+
+=== <Result of SELECT Command in Line 35> ===
+
+  'reuse-commit-then-move'           id            n  c1= cast( repeat(X'E5', 6000) as bit varying)  c2= cast( repeat(X'F6', 6000) as bit varying)
+==============================================================================================================================================
+  'reuse-commit-then-move'           13            2                                              1                                              1
+
+1 row selected. (0.001823 sec) Committed. (0.000005 sec) 
+Execute OK. (0.000318 sec) Committed. (0.000195 sec) 
+Execute OK. (0.041973 sec) Committed. (0.000925 sec) 
+1 row affected. (0.002234 sec) Committed. (0.000006 sec) 
+2 rows affected. (0.001404 sec) Committed. (0.000005 sec) 
+
+=== <Result of SELECT Command in Line 40> ===
+
+  'odku-stay'                    id            k  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'odku-stay'                     1            5                                              1                                              1
+
+1 row selected. (0.001939 sec) Committed. (0.000006 sec) 
+2 rows affected. (0.001618 sec) Committed. (0.000005 sec) 
+
+=== <Result of SELECT Command in Line 42> ===
+
+  'odku-move'                    id            k  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'odku-move'                    11            5                                              1                                              1
+
+1 row selected. (0.001782 sec) Committed. (0.000006 sec) 
+Execute OK. (0.000324 sec) Committed. (0.000247 sec) 
+Execute OK. (0.042314 sec) Committed. (0.000861 sec) 
+1 row affected. (0.001999 sec) Committed. (0.000006 sec) 
+Execute OK. (0.030631 sec) Committed. (0.000940 sec) 
+2 rows affected. (0.001822 sec) Committed. (0.000006 sec) 
+
+=== <Result of SELECT Command in Line 48> ===
+
+  'odku-after-alter'             id            k  v                     c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+====================================================================================================================================================================
+  'odku-after-alter'              1            5  'dv'                                                              1                                              1
+
+1 row selected. (0.002091 sec) Committed. (0.000006 sec) 
+1 row affected. (0.001974 sec) Committed. (0.000005 sec) 
+1 row affected. (0.001872 sec) Committed. (0.000005 sec) 
+
+=== <Result of SELECT Command in Line 51> ===
+
+  'after-alter-direct-partition'           id            k  v                     c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+====================================================================================================================================================================
+  'after-alter-direct-partition'            1            7  'dv'                                                              1                                              1
+
+1 row selected. (0.001807 sec) Committed. (0.000005 sec) 
+Execute OK. (0.000326 sec) Committed. (0.000187 sec) 
+Execute OK. (0.005927 sec) Committed. (0.000555 sec) 
+1 row affected. (0.000879 sec) Committed. (0.000005 sec) 
+1 row affected. (0.002627 sec) Committed. (0.000005 sec) 
+
+=== <Result of SELECT Command in Line 56> ===
+
+  'merge-stay'                   id            k  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'merge-stay'                    1          100                                              1                                              1
+
+1 row selected. (0.001791 sec) Committed. (0.000005 sec) 
+1 row affected. (0.002687 sec) Committed. (0.000005 sec) 
+
+=== <Result of SELECT Command in Line 58> ===
+
+  'merge-move'                   id            k  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'merge-move'                   20          100                                              1                                              1
+
+1 row selected. (0.001704 sec) Committed. (0.000005 sec) 

@@ -1,0 +1,59 @@
+Execute OK. (0.000613 sec) 
+Execute OK. (0.050058 sec) 
+3 rows affected. (0.002744 sec) 
+Execute OK. (0.001151 sec) 
+1 row affected. (0.002982 sec) 
+1 row affected. (0.001745 sec) 
+
+=== <Result of SELECT Command in Line 7> ===
+
+  'q-in-tx'                      id            n  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'q-in-tx'                      11            1                                              1                                              1
+
+1 row selected. (0.001446 sec) 
+Execute OK. (0.000263 sec) 
+
+=== <Result of SELECT Command in Line 9> ===
+
+  'q-after-rollback'             id            n  c1= cast( repeat(X'A1', 6000) as bit varying)  c2= cast( repeat(X'B2', 6000) as bit varying)
+==============================================================================================================================================
+  'q-after-rollback'              1            0                                              1                                              1
+
+1 row selected. (0.002181 sec) 
+1 row affected. (0.000597 sec) 
+Execute OK. (0.000046 sec) 
+1 row affected. (0.000834 sec) 
+Execute OK. (0.000235 sec) 
+Execute OK. (0.000225 sec) 
+
+=== <Result of SELECT Command in Line 15> ===
+
+  'q-after-savepoint'            id            n  c1= cast( repeat(X'C3', 6000) as bit varying)  c2= cast( repeat(X'D4', 6000) as bit varying)
+==============================================================================================================================================
+  'q-after-savepoint'             2            1                                              1                                              1
+
+1 row selected. (0.002212 sec) 
+1 row affected. (0.000593 sec) 
+Execute OK. (0.000181 sec) 
+1 row affected. (0.001051 sec) 
+Execute OK. (0.000204 sec) 
+
+=== <Result of SELECT Command in Line 20> ===
+
+  'q-committed-reuse-move-rollback'           id            n  c1= cast( repeat(X'E5', 6000) as bit varying)  c2= cast( repeat(X'F6', 6000) as bit varying)
+==============================================================================================================================================
+  'q-committed-reuse-move-rollback'            3            1                                              1                                              1
+
+1 row selected. (0.001982 sec) 
+1 row affected. (0.000860 sec) 
+Execute OK. (0.001191 sec) 
+
+=== <Result of SELECT Command in Line 23> ===
+
+  'q-committed-reuse-move-commit'           id            n  c1= cast( repeat(X'E5', 6000) as bit varying)  c2= cast( repeat(X'F6', 6000) as bit varying)
+==============================================================================================================================================
+  'q-committed-reuse-move-commit'           13            1                                              1                                              1
+
+1 row selected. (0.002168 sec) 
+Execute OK. (0.000058 sec) 

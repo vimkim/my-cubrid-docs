@@ -1,0 +1,10 @@
+[ RUN      ] OosUpdateReuseSetupRow.PartitionMoveWritesChainsInTheDestination
+MUTATE: set recorded class := destination (0|212|7)
+test_oos_update_reuse_server: /home/vimkim/gh/cb/CBRD-28614-pr-8956/src/transaction/locator_sr.c:7953: int locator_update_force(THREAD_ENTRY*, HFID*, OID*, OID*, RECDES*, RECDES*, int, ATTR_ID*, int, int, HEAP_SCANCACHE*, int*, bool, REPL_INFO_TYPE, int, PRUNING_CONTEXT*, MVCC_REEV_DATA*, UPDATE_INP
+Thread 1 "test_oos_update" received signal SIGABRT, Aborted.
+#0  0x00007ffff548bedc in __pthread_kill_implementation () from /lib64/libc.so.6
+#1  0x00007ffff543eb46 in raise () from /lib64/libc.so.6
+#2  0x00007ffff5428833 in abort () from /lib64/libc.so.6
+#3  0x00007ffff542875b in __assert_fail_base.cold () from /lib64/libc.so.6
+#4  0x00007ffff5437886 in __assert_fail () from /lib64/libc.so.6
+#5  0x00007ffff6e57f7a in locator_update_force (thread_p=0x55555578d510, hfid=0x7fffffffb534, class_oid=0x7fffffffb52c, oid=0x7fffffffbb64, oldrecdes=0x7fffffffb540, recdes=0x7fffffffb560, has_index=5, att_id=0x7fffffffb984, n_att_id=1, op_type=3, scan_cache=0x7fffffffb6f0, force_count=0x7fffffffb6e

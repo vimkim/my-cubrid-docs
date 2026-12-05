@@ -1,0 +1,13 @@
+[ RUN      ] OosUpdateReuseSetupRow.PartitionKeyUpdateWithinThePartitionReusesChains
+[       OK ] OosUpdateReuseSetupRow.PartitionKeyUpdateWithinThePartitionReusesChains (1 ms)
+[ RUN      ] OosUpdateReuseSetupRow.VacuumReclaimsTheSourceChainsOfARowThatReusedThemAndMoved
+MOVE ASSERT reuses_stubs=1 recorded=(0|213|5) dest=(0|213|6) src=(0|213|5)
+COPY HIT len=6008
+COPY HIT len=6008
+[       OK ] OosUpdateReuseSetupRow.VacuumReclaimsTheSourceChainsOfARowThatReusedThemAndMoved (10096 ms)
+[ RUN      ] OosUpdateReuseSetupRow.RollbackOfAMoveAfterReuseKeepsTheSourceChains
+MOVE ASSERT reuses_stubs=1 recorded=(0|213|8) dest=(0|213|9) src=(0|213|8)
+COPY HIT len=6008
+COPY HIT len=6008
+[       OK ] OosUpdateReuseSetupRow.RollbackOfAMoveAfterReuseKeepsTheSourceChains (8485 ms)
+[  PASSED  ] 3 tests.
