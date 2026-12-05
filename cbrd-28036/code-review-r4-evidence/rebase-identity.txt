@@ -1,0 +1,32 @@
+$ git range-diff 64f49d2054..d4d22c8ead 7c02f03bcb..07b141210b
+1:  9e26fa7f27 = 1:  085266542e [CBRD-28036] Let a grower waiting for an OOS file's growth lock stop on query cancel and server shutdown
+2:  7471135ac9 = 2:  8f4d9f6d4f [CBRD-28036] Bound the interrupt response time in the growth-lock test and keep the wait's error code
+3:  d4d22c8ead = 3:  07b141210b [CBRD-28036] Set errno right before reporting a failed growth wait and use one waiter-start deadline
+
+# sha256 of git diff <merge-base> <head>
+round 3 (64f49d2054..d4d22c8ead): 0fc57dedefe7f14c3e949874b8882a450ff737c6dc62c2e08bd77db2fb3cb375
+round 4 (7c02f03bcb..07b141210b): 0fc57dedefe7f14c3e949874b8882a450ff737c6dc62c2e08bd77db2fb3cb375
+
+# upstream commits picked up by the rebase (64f49d2054..7c02f03bcb)
+7c02f03bcb [CBRD-28177] A ROWNUM-alias range filter loses its upper bound when the page query is wrapped in another derived table (#8934)
+8af5558c64 [CBRD-28482] CAS statement cache: To reuse a closed statement's compilation when the same SQL is prepared again (#8811)
+eb4b7a676a [CBRD-28520] Move last_analyzed and statistics_strategy from _db_class to class statistics (#8853)
+a76b0c0f68 [CBRD-28289] Revert the disk compatibility level to 11.5 (#8933)
+
+# upstream changes in storage/transaction/thread/unit_tests/oos/CMake
+ cs/CMakeLists.txt                                  |   1 +
+ sa/CMakeLists.txt                                  |   1 +
+ src/storage/catalog_class.c                        | 179 ++++-----------------
+ src/storage/catalog_class.h                        |   2 -
+ src/storage/docs/catalog-statistics-maintenance.md |   1 -
+ src/storage/statistics_sr.c                        |  24 +--
+ src/storage/storage_common.h                       |   2 +
+ src/storage/system_catalog.c                       |  92 ++++++++++-
+ src/storage/system_catalog.h                       |  12 +-
+ src/transaction/boot_sr.c                          |   5 +-
+ src/transaction/lock_manager.c                     |  32 ++++
+ src/transaction/lock_manager.h                     |   1 +
+ 12 files changed, 180 insertions(+), 172 deletions(-)
+
+# references to OOS growth symbols in the upstream diff (oos_|bestspace|logtb_is_interrupted|check_interrupt|heap_alloc_new_pages):
+0
