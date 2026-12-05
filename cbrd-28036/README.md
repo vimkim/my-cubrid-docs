@@ -6,7 +6,7 @@ server shutdown end the wait. Related PR: [CUBRID/cubrid#8958](https://github.co
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description to upload | 2026-12-04 | 2026-12-04 | Draft PR body for the fix |
-| [pr-context.md](pr-context.md) | Source revision, operations, design decision, verification evidence | 2026-12-04 | 2026-12-04 | Keep resume data and evidence outside the PR body |
+| [pr-context.md](pr-context.md) | Source revision, operations, design decision, verification evidence, Option A cleanup of review minors and the Greptile thread (head `7471135ac9`) | 2026-12-04 | 2026-12-05 | Keep resume data and evidence outside the PR body |
 | [code-review.md](code-review.md) | Code review of PR #8958 at head `9e26fa7f27` (verdict: no confirmed findings), TC PR rulebook check | 2026-12-04 | 2026-12-04 | cubrid-code-review report for the PR |
 | [code-review-coverage.md](code-review-coverage.md) | Coverage table for the PR #8958 review; reviewer reports in `code-review-reviewers/`, evidence in `code-review-evidence/` | 2026-12-04 | 2026-12-04 | Substantiates the review report |
 | [ci-analysis.md](ci-analysis.md) | CI analysis (warning report) of PR #8958 at head `9e26fa7f27`, run 47331733525 (watch #197): `cbrd_28239.sql` answer drift and `cbrd_28270.sh` S1 flaky step, both unlikely PR-related; `test_sql` unvalidated, baseline unavailable | 2026-12-05 | 2026-12-05 | cubrid-ci-analyze report for the failed gha-ci run |

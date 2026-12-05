@@ -38,3 +38,35 @@ ANALYSIS candidates in the JIRA issue: (1) periodic timed wait plus interrupt ch
 - 2026-12-04: `git push -u vk CBRD-28036` -> remote head `9e26fa7f27950b569a692274cec58ea34ac42a7f` (= SOURCE_COMMIT).
 - 2026-12-04: Draft PR created: [CUBRID/cubrid#8958](https://github.com/CUBRID/cubrid/pull/8958), base `develop`, assignee `vimkim`, title as proposed; uploaded body equals `pr-body.md`.
 - 2026-12-04: `cubrid-pr-flow start --pr 8958 --ticket CBRD-28036 --json` -> `status: started`; review sub-tab `w2YM:t2`, Greptile requested, `/run all` receipt <https://github.com/CUBRID/cubrid/pull/8958#issuecomment-7411063841>, watch request 197.
+
+## Option A cleanup (2026-12-05)
+
+Authorization: user approval relayed 2026-12-05 ("Option A — P3 + Greptile 스레드 정리 진행"): fix valid code/test minors without scope creep, verify locally, commit and push to `vk`, reply to every Greptile thread (never resolve), post `@greptileai review this` once, then rerun `cubrid-pr-flow start`.
+
+Inputs: the five minors in [code-review.md](code-review.md) (verdict at `9e26fa7f27`) and Greptile thread `4799619163` (P2, unit test accepts a multi-second response).
+
+| Item | Disposition |
+| --- | --- |
+| Greptile P2: no upper bound on the interrupt response | Fixed. `InterruptStopsAGrowerWaitingForTheGrowthLock` measures `raise_interrupt ()` to waiter exit with `steady_clock` and fails at 1 s or more (10x the 100 ms period). |
+| CF-1: waiter count dips to 0 between timed waits; double-read asserts could flake | Fixed in the tests. `wait_for_growth_waiter ()` returns the count its spin loop saw, and `ConcurrentGrowerWaitsForActiveSweep` asserts on its own loop value. The engine counter is unchanged. |
+| CF-2: `er_set_with_oserror ()` reports a stale `errno` after a failed `pthread_cond_timedwait ()` | Fixed. `oos_reclaim_wait_growth_locked ()` stores the wait's return code in `errno` before it returns `ER_CSS_PTHREAD_COND_TIMEDWAIT`. |
+| CF-3: a 100 ms wake-up can recreate an entry that `oos_reclaim_forget_file ()` erased | Not changed. Only `oos_remove_file ()` (heap destroy) erases entries, and that excludes concurrent DML on the class. Before this PR a waiter also recreated the entry after the release broadcast. Hardening is out of scope. |
+| CF-4: `CLOCK_REALTIME` deadline | Not changed (informational). A backward clock step only delays the interrupt check; the release broadcast still wakes the waiter. Same as `pgbuf_make_latch_timeout ()`. |
+| Pre-existing C1 (`oos_find_best_page ()` first header fix drops `ER_INTERRUPTED`) and C2 (`oos_file_alloc_new ()` `assert (false)` on `file_alloc ()` failure) | Not changed: not introduced by this PR and outside its scope. Candidates for a separate JIRA issue (no JIRA change made). |
+
+Source commit: `7471135ac9a88167e7e0691befe3495dea90a78a` (one commit over `9e26fa7f27`), pushed to `vk/CBRD-28036`; PR head verified.
+
+Verification (debug_gcc, scratch install `~/.cub/install/CBRD-28036/debug_gcc`):
+
+- `just build-and-install`: exit 1 only on the known develop break (`test_oos_vacuum_server.cpp`, `test_oos_real_vacuum_server.cpp`: `heap_alloc_new_pages` arguments; fix in #8895). `cmake --build -- -k 0` fails on those 2 objects only; `cmake --install` exit 0.
+- `ctest -R '^test_oos_growth_sweep$'`: 19/19 pass in 5 consecutive runs; interrupt case 101 ms.
+- `ctest -R '^test_oos' -E vacuum_server`: 72/78 pass; 6 Not Run are `test_oos_real_vacuum_*` (same compile break).
+- Negative control for the new bound: with `OOS_RECLAIM_GROWTH_WAIT_MSECS` temporarily set to 3000 (build-tree `libcubridsa`, not committed), the test fails with "the waiter took 3000 ms to respond to the interrupt". Restored to 100 and rebuilt; the test passes again.
+- Code style: no diff (lefthook). `cubrid-static-check 64f49d2054 HEAD`: cppcheck 0, clang-tidy 0, CPD 0, lizard 0 flags.
+
+GitHub writes:
+
+- Reply on the Greptile thread: <https://github.com/CUBRID/cubrid/pull/8958#discussion_r4808865319> (thread left unresolved).
+- `@greptileai review this`: <https://github.com/CUBRID/cubrid/pull/8958#issuecomment-7431324347>.
+- `cubrid-pr-flow start --pr 8958 --ticket CBRD-28036 --json` for head `7471135ac9` (2026-12-05T03:51Z): `ok: false`, `status: tc_wait_timeout`. It superseded the `9e26fa7f27` run, started self-review attempt 2 (sub-tab `w2YM:t2`), and requested Greptile, but it held `/run all`. `cubrid-pr-tc-base-check --pr 8958`: FAIL for both TC repositories. `tc/pr-8958` was initialized on 2026-12-04 from an older develop: cubrid-testcases `62e0fb922f` lacks 3 develop commits (tip `c0e3b6aa90`), and cubrid-testcases-private-ex `60600fb0f8` lacks 2 (tip `57e5665dbe`). TC Branch Sync does not refresh the branch on an engine push. The engine head also lags develop (merge base `64f49d2054`).
+- Blocked on a user decision: `cubrid-ci-trigger` forbids merging develop into `tc/pr-8958` alone while the engine head lags develop. Its remedy is to rebase the engine PR onto develop (force-push to `vk/CBRD-28036`) together with both `tc/pr-8958` branches, then `/run all`. The Option A approval does not cover these pushes. Triggering with the stale TC base also needs explicit approval.
