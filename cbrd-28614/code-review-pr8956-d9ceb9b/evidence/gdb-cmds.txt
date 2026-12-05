@@ -1,0 +1,15 @@
+set pagination off
+set breakpoint pending on
+break heap_oos_copy_reused_value
+commands 1
+silent
+printf "COPY HIT len=%lu\n", ref.m_length
+continue
+end
+break locator_sr.c:7953
+commands 2
+silent
+printf "MOVE ASSERT reuses_stubs=%d recorded=(%d|%d|%d) dest=(%d|%d|%d) src=(%d|%d|%d)\n", pending->reuses_stubs(), pending->m_reused_stubs_class.volid, pending->m_reused_stubs_class.pageid, pending->m_reused_stubs_class.slotid, real_class_oid.volid, real_class_oid.pageid, real_class_oid.slotid, class_oid->volid, class_oid->pageid, class_oid->slotid
+continue
+end
+run

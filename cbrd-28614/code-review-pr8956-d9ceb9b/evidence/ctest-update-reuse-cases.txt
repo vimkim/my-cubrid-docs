@@ -1,0 +1,30 @@
+53: [       OK ] OosUpdateReuse.UnassignedChainsAreReusedNotRewritten (36 ms)
+53: [       OK ] OosUpdateReuse.ReplicatesAReusedColumnAsAMarkerInAttributeOrder (18 ms)
+53: [       OK ] OosUpdateReuse.FlushMarkWritesTheOosItemsWithTheirRow (1 ms)
+53: [       OK ] OosUpdateReuse.InPlaceUpdateWritesNewChains (1 ms)
+53: [       OK ] OosUpdateReuse.IncrementReusesTheOtherColumnsChains (1 ms)
+53: [       OK ] OosUpdateReuse.IncrementReusesTheOtherColumnsChainsUnderReplication (1 ms)
+53: [       OK ] OosUpdateReuseSetupRow.OlderRepresentationWritesNewChains (0 ms)
+53: [       OK ] OosUpdateReuseSetupRow.PartitionedClassReusesChainsByHash (0 ms)
+53: [       OK ] OosUpdateReuseSetupRow.PartitionedClassReusesChainsByRange (0 ms)
+53: [       OK ] OosUpdateReuseSetupRow.PartitionedClassReusesChainsByList (0 ms)
+53: [       OK ] OosUpdateReuseSetupRow.PartitionKeyUpdateWithinThePartitionReusesChains (0 ms)
+53: [       OK ] OosUpdateReuseSetupRow.PartitionMoveWritesChainsInTheDestination (1 ms)
+53: [       OK ] OosUpdateReuseSetupRow.PartitionReplicatesReusedColumnsAsMarkersAndMovedOnesAsInserts (1 ms)
+53: [  PASSED  ] 13 tests.
+54: [       OK ] OosUpdateReuse.MixedUpdateDropsOnlyTheAssignedChain (282 ms)
+54: [       OK ] OosUpdateReuse.VacuumReclaimsAReusedChainOnceAVersionDropsIt (215 ms)
+54: [       OK ] OosUpdateReuse.SnapshotOfTheReusingVersionHoldsTheReclaim (3342 ms)
+54: [       OK ] OosUpdateReuse.OldSnapshotAcrossInPlaceRewriteOfReusedChainMatchesNewChains (35 ms)
+54: [       OK ] OosUpdateReuse.OldSnapshotReadsTheReusedChainAfterTheRowIsDeleted (1 ms)
+54: [       OK ] OosUpdateReuseSetupRow.VacuumReclaimsTheSourceChainsOfARowThatReusedThemAndMoved (212 ms)
+54: [       OK ] OosUpdateReuseSetupRow.VacuumReclaimsOnlyTheChainAPartitionRowDrops (225 ms)
+54: [  PASSED  ] 7 tests.
+55: [       OK ] OosUpdateReuse.PartialRollbackCancelsOnlyTheLaterDrop (457 ms)
+55: [       OK ] OosUpdateReuse.PartialRollbackCancelsOnlyTheLaterDropUnderReplication (312 ms)
+55: [  FAILED  ] OosUpdateReuse.TransactionRollbackKeepsTheChains (3133 ms)
+55: [       OK ] OosUpdateReuse.SavepointRollbackDropsTheMarkersWithTheirRow (1 ms)
+55: [       OK ] OosUpdateReuseSetupRow.RollbackOfAMoveAfterReuseKeepsTheSourceChains (3319 ms)
+55: [  PASSED  ] 4 tests.
+55: [  FAILED  ] 1 test, listed below:
+55: [  FAILED  ] OosUpdateReuse.TransactionRollbackKeepsTheChains
