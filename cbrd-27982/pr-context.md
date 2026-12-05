@@ -115,3 +115,22 @@ CI blocker: `cubrid-pr-tc-base-check --pr 8955` exit 1. Both `tc/pr-8955` branch
 at PR creation. The engine PR is 4 commits behind `develop` and `MERGEABLE`. Per `cubrid-ci-trigger`, either trigger
 anyway (user decision) or rebase the engine PR onto `develop` together with both `tc/pr-8955` branches and run
 `/run all` (force pushes need explicit approval).
+
+## Rebase onto develop and TC sync (2026-12-05, option (b))
+
+Authorization (user, 2026-12-05, relayed by the Commander): rebase the engine branch onto the latest `origin/develop`,
+recheck the local build and `ctest`, push to `vk` with `--force-with-lease` (no bare `--force`); sync both
+`tc/pr-8955` branches with the latest `origin/develop` and push them (keep the TC PRs open); run
+`cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json`. The E1 follow-up JIRA ticket is on hold.
+
+| Operation | Result |
+| --- | --- |
+| Rebase `CBRD-27982` onto `origin/develop` `7c02f03bcb` | clean; `git range-diff` shows both commits identical: `410e32dfd9` -> `6ed19f5537`, `ce9d7e6c3b` -> `7b96e2dfe8` |
+| `just build-and-install` + full `ctest` at `7b96e2dfe8` (debug_gcc, #8895 test-only patch applied locally) | 83/83 PASS, 344 s; `test_oos_real_vacuum_reused_heap` PASS 2.30 s |
+| `pr-final-merge-handoff plan --pr 8955 --json` before the TC push | `review_ready: false`; no gha-ci run pinned to the head, so the TC push makes no earlier evidence stale. The covering run is the `/run all` below. |
+| `tc/pr-8955` sync (non-force merge of `origin/develop`, per testcase-lifecycle) | cubrid-testcases `077622574b` -> `72c1145de5`; private-ex `b7424c85ff` -> `c42c4ad2d5`; both trees equal `develop`; TC PRs #4733 and #5462 stay open drafts with `changed_files: 0` |
+| `cubrid-tc-rules-check` / `cubrid-pr-tc-base-check --pr 8955` | PASS (0 files) / PASS (Public PASS, Private PASS) |
+| Push engine: `git push --force-with-lease=CBRD-27982:ce9d7e6c3b... vk CBRD-27982` | `ce9d7e6c3b...7b96e2dfe8` (forced update); PR head verified `7b96e2dfe85c57514dadd4fb0b96dacae5290881` |
+| `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json` | `started`: `/run all` [comment 7433411355](https://github.com/CUBRID/cubrid/pull/8955#issuecomment-7433411355), gha-ci run [47489355889](https://github.com/CUBRID/cubrid/actions/runs/47489355889) queued, watch request 208; self-review attempt 3 in `w2YH:t2`; `@greptileai review this` posted by pr-flow (comment 7433408927) |
+
+Self-review attempt 2 (head `ce9d7e6c3b`, comment 7431538205): no confirmed defects.
