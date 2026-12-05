@@ -93,3 +93,17 @@ Verification (debug_gcc, scratch install):
 - Code style: no diff (lefthook).
 
 Flow: no Greptile reply was needed, and no separate re-review comment was posted. The `cubrid-pr-flow` daemon detected `d4d22c8ead` by itself (run 70: review `running`, CI `pending`), so `start` was not called again. `cubrid-pr-tc-base-check --pr 8958` still fails (both `tc/pr-8958` branches are behind TC develop), so the `/run all` hold from round 1 is expected to recur. The decision recorded in round 1 is still open.
+
+## Rebase onto develop and TC baseline sync (2026-12-05)
+
+Authorization (user, 2026-12-05): "1. 추천안대로 진행해 주세요. (엔진 브랜치 리베이스 푸시 시에는 --force-with-lease를 사용하고, 양쪽 tc/pr-8958 브랜치도 develop에 맞춘 뒤 /run all을 실행해 주세요.)"
+
+- Before the TC pushes: `pr-final-merge-handoff plan --pr 8958 --json` showed no gha-ci run for the engine head (`d4d22c8ead`; required checks missing), so no run became stale. The covering run is the `/run all` after this sync.
+- TC branches: `origin/develop` was merged into `tc/pr-8958` without force. Both init commits are empty, and each merged tree equals develop, so the TC PRs stay at 0 changed files.
+  - cubrid-testcases: `62e0fb922f` -> `44023b4d28` (parents `62e0fb922f`, `c0e3b6aa90`). `cubrid-tc-rules-check`: PASS, 0 TC files.
+  - cubrid-testcases-private-ex: `60600fb0f8` -> `9cc35df060` (parents `60600fb0f8`, `57e5665dbe`).
+  - `cubrid-pr-tc-base-check --pr 8958`: PASS for both repositories.
+- Engine: rebased onto `origin/develop` `7c02f03bcb` (4 new develop commits: CBRD-28289, CBRD-28520, CBRD-28482, CBRD-28177). The rebase had no conflicts. Pushed with `git push --force-with-lease=CBRD-28036:d4d22c8ead... vk CBRD-28036`: `d4d22c8ead` -> `07b141210bf374bbe5df98f7f17701f0728b22d7`. The PR head matches, the PR is MERGEABLE, and it stays Draft.
+  - Commits: `085266542e` (fix), `8f4d9f6d4f` (round 1), `07b141210b` (round 2).
+- Verification on the rebased tree (debug_gcc, scratch install): `just build-and-install` and `cmake --build -- -k 0` fail only on the known `test_oos_vacuum_server.cpp` / `test_oos_real_vacuum_server.cpp` break (#8895 is not on develop yet); `cmake --install` exit 0. `test_oos_growth_sweep` 19/19 in 3 runs. `just ctest`: 75/82, and the 7 Not Run are the same two binaries. `cubrid-static-check origin/develop HEAD`: 0 new in all four checks.
+- CI: `cubrid-pr-flow start --pr 8958 --ticket CBRD-28036 --json` was started for `07b141210b` to post `/run all` (result in the next update).
