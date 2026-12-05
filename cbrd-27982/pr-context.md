@@ -134,3 +134,26 @@ recheck the local build and `ctest`, push to `vk` with `--force-with-lease` (no 
 | `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json` | `started`: `/run all` [comment 7433411355](https://github.com/CUBRID/cubrid/pull/8955#issuecomment-7433411355), gha-ci run [47489355889](https://github.com/CUBRID/cubrid/actions/runs/47489355889) queued, watch request 208; self-review attempt 3 in `w2YH:t2`; `@greptileai review this` posted by pr-flow (comment 7433408927) |
 
 Self-review attempt 2 (head `ce9d7e6c3b`, comment 7431538205): no confirmed defects.
+
+## Round-3 minor cleanup (2026-12-05)
+
+Input: `cubrid-pr-flow` fix request for head `7b96e2dfe8` (mode `minor_and_greptile`, no open Greptile threads),
+report `cbrd-27982/pr-8955-code-review-round3.md`.
+
+| Finding | Disposition |
+| --- | --- |
+| R1 fatal failure in `update_row_to_new_oos ()` skipped the guard's `log_abort` | Fixed: the insert and update helper calls are wrapped in `ASSERT_NO_FATAL_FAILURE`; on a fatal failure the test ends with T unreleased and the scope guard aborts and releases it |
+| R2 second, misleading failure in the regression case | Fixed: when `reused_while_t_active`, the test returns after the leak `EXPECT`s and skips the reuse-after-T phase |
+| N3 needs #8895 to compile | No change (pre-existing; #8895 still OPEN) |
+| E1 `file_create ()` VFID reuse | No change; follow-up JIRA ticket on hold by user decision |
+
+| Check / operation | Result |
+| --- | --- |
+| `direnv exec . just build-and-install` + full `ctest` (debug_gcc, #8895 patch local) | 83/83 PASS, 460 s; `test_oos_real_vacuum_reused_heap` PASS 2.61 s |
+| `cubrid-static-check origin/develop d18c8250ac` | cppcheck 0, clang-tidy 0, CPD 0, lizard 0 flags |
+| Commit / push to `vk` | `d18c8250ac`, fast-forward `7b96e2dfe8..d18c8250ac`; PR head verified |
+| `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json` | `started`; superseded 1 run; `/run all` [comment 7433688270](https://github.com/CUBRID/cubrid/pull/8955#issuecomment-7433688270), gha-ci run [47491120789](https://github.com/CUBRID/cubrid/actions/runs/47491120789), watch request 210; self-review in `w2YH:t2`; Greptile re-review requested by pr-flow (comment 7433686171) |
+
+The superseded run [47489355889](https://github.com/CUBRID/cubrid/actions/runs/47489355889) on `7b96e2dfe8` was still
+running at the push; its `sql_by_cci` shard 03 had already failed. That failure was not analyzed, because the head
+moved; the new run covers `d18c8250ac`, which differs from `7b96e2dfe8` only in the unit test.
