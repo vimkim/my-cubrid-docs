@@ -1,0 +1,36 @@
+diff --git a/unit_tests/oos/CMakeLists.txt b/unit_tests/oos/CMakeLists.txt
+index bcbf734481..6a99d6c93a 100644
+--- a/unit_tests/oos/CMakeLists.txt
++++ b/unit_tests/oos/CMakeLists.txt
+@@ -425,7 +425,7 @@ set_tests_properties(
+ # A transaction older than a heap DROP must not write a heap that reuses the dropped file, or vacuum skips its
+ # records as the dropped file's (CBRD-27982).
+ add_test(NAME test_oos_real_vacuum_reused_heap COMMAND test_oos_real_vacuum_server
+-  --gtest_filter=OosRealVacuum.PreDropTransactionUpdateInNewHeapIsReclaimed)
++  --gtest_filter=OosRealVacuum.PreDropTransactionUpdateInNewHeapIsReclaimed:OosRealVacuum.MultiVersionForwardChainDrains)
+ 
+ set_tests_properties(
+   test_oos_real_vacuum_rows test_oos_real_vacuum_snapshots test_oos_real_vacuum_reused_heap
+diff --git a/unit_tests/oos/test_oos_real_vacuum_server.cpp b/unit_tests/oos/test_oos_real_vacuum_server.cpp
+index 46ff0c298a..52a2a963b1 100644
+--- a/unit_tests/oos/test_oos_real_vacuum_server.cpp
++++ b/unit_tests/oos/test_oos_real_vacuum_server.cpp
+@@ -452,6 +452,10 @@ class OosRealVacuum : public ::testing::Test
+      * the new OOS OID via out param. Mirrors TC-R3's inline update sequence. */
+     void update_row_to_new_oos (OID &heap_oid, const std::string &payload, OID &new_oos_oid_out)
+     {
++      if (getenv ("PROBE_R1") != nullptr)
++        {
++          FAIL () << "PROBE_R1 injected fatal failure in update_row_to_new_oos";
++        }
+       RECDES new_oos_rec {};
+       ASSERT_EQ (test_oos_utils::from_string_into_recdes (payload, new_oos_rec), NO_ERROR);
+       test_oos_utils::auto_freed_recdes_ptr defer_oos (&new_oos_rec, recdes_free_data_area);
+@@ -2458,6 +2462,6 @@ main (int argc, char **argv)
+ {
+   ::testing::InitGoogleTest (&argc, argv);
+   ::testing::AddGlobalTestEnvironment (new ServerModeEnv ());
+-  ::testing::GTEST_FLAG (break_on_failure) = true;
++  ::testing::GTEST_FLAG (break_on_failure) = false; /* PROBE */
+   return RUN_ALL_TESTS ();
+ }
