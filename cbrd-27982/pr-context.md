@@ -73,3 +73,45 @@ slot reuse, or sysop postpone that the model covers; it only changes which MVCCI
 | Create Draft PR | [CUBRID/cubrid#8955](https://github.com/CUBRID/cubrid/pull/8955), draft, base `develop`, assignee `vimkim`; uploaded body matches `pr-body.md` (SHA-256 `fcfdd9a09307f591...` of the file) |
 | `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json` | started: self-review in sub-tab `w2YH:t2`, Greptile requested, `/run` receipt [comment 7410803418](https://github.com/CUBRID/cubrid/pull/8955#issuecomment-7410803418), CI watch request 195 |
 | TC repositories | no TC change is needed (the regression test is an engine unit test); `tc/pr-8955` PRs stay open until the final merge handoff |
+
+## Option A cleanup (2026-12-05)
+
+Authorization (user, 2026-12-05, relayed by the Commander): clean up the self-review P3 notes and the unanswered
+Greptile thread with Option A; commit and push valid code/test fixes to `vk`, reply to every Greptile thread without
+resolving it, post `@greptileai review this` once, then run `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json`.
+
+New head: `ce9d7e6c3b8fa81c0133ada9e6d147650510d055` ("Make the reused-heap regression test examine the dropped file
+whatever the candidates"), on top of `410e32dfd9`. The #8895 test-only patch stays a local build aid, not committed.
+
+| Item | Disposition |
+| --- | --- |
+| N1 reuse also waits for old snapshots | Comment added in `file_tracker_item_reuse_heap ()`. PR body unchanged. |
+| N2 no scope guard in the test | `scope_exit` releases T (abort if needed) and destroys every new heap on early `ASSERT` exit |
+| N3 test needs #8895 to build | No change; pre-existing and disclosed in the PR body. Land #8895 first. |
+| N4 + Greptile `PRRT_kwDOAxqu786_rgXq` (16-iteration bound can pass vacuously) | Fixed: candidates = marked-deleted heaps from `xfile_tracker_dump_file_list ()`; while T is active, create heaps until one reuses the dropped file or is a non-candidate (new) file, which proves the scan rejected the dropped file; bound = candidates + 1; `ASSERT` that one of the two happened. Replied in [discussion_r4808885588](https://github.com/CUBRID/cubrid/pull/8955#discussion_r4808885588); not resolved. |
+| N5 non-atomic `mvcc_next_id` read | Removed: the test waits with `vacuum_is_file_dropped (vfid, get_global_oldest_visible ())`, the check heap reuse makes |
+| E1 `file_create ()` VFID reuse | No change (out of scope). Separate JIRA issue proposed; needs user approval. |
+
+Verification (debug_gcc, with the #8895 patch applied locally):
+
+| Check | Result |
+| --- | --- |
+| `ctest -R '^test_oos_real_vacuum_reused_heap$' --repeat until-fail:5` at `ce9d7e6c3b` | 5/5 PASS, 2.3-2.4 s each |
+| Same test with `src/storage/file_manager.c` restored to `64f49d2054` | FAIL at test line 977: `vacuum skipped the chain that T's UPDATE dropped in heap file 0\|5440, which reuses the dropped file` |
+| full `ctest` | 83/83 PASS, 398 s |
+| `.github/workflows/codestyle.sh` (lefthook) | unchanged |
+
+Not run: the SQL testkit. The engine change in this commit is comment-only.
+
+| Operation | Result |
+| --- | --- |
+| Push to `vk` | `410e32dfd9..ce9d7e6c3b`; PR head verified |
+| Greptile thread reply | posted, comment 4808885588 |
+| `@greptileai review this` | posted once by `cubrid-pr-flow start` (comment 7431375896, 03:50:07Z); not posted separately to avoid a duplicate |
+| `cubrid-pr-flow start --pr 8955 --ticket CBRD-27982 --json` | self-review attempt 2 in `w2YH:t2`, Greptile `requested`; **`/run all` withheld** (`tc_wait_timeout`) |
+
+CI blocker: `cubrid-pr-tc-base-check --pr 8955` exit 1. Both `tc/pr-8955` branches miss the latest testcase
+`develop` (public: base-only 3, tip `c0e3b6aa90`; private-ex: base-only 2, tip `57e5665dbe`). TC Branch Sync ran only
+at PR creation. The engine PR is 4 commits behind `develop` and `MERGEABLE`. Per `cubrid-ci-trigger`, either trigger
+anyway (user decision) or rebase the engine PR onto `develop` together with both `tc/pr-8955` branches and run
+`/run all` (force pushes need explicit approval).
