@@ -45,3 +45,19 @@ The first run of the new rollback test failed because of a test-side defect: `up
 - TC Branch Sync ran only for the `opened` event (head `10af6e1583`). It did not run for the push of `00c42a5eca`.
 - Engine `develop` is 4 commits past the PR's merge base `64f49d2054`. The new testcase commits match engine changes in those commits.
 - The `cubrid-ci-trigger` policy says that trigger authorization does not authorize a rebase or a push of testcase branches, and that the engine PR should be rebased onto `develop` together with `tc/pr-<N>`. The engine rebase needs a force push to `vimkim/cubrid:CBRD-28614`. This authorization does not cover these operations, so they need the user's decision.
+
+## Resolution: rebase and TC sync (user-approved 2026-12-05)
+
+The user approved the recommended path: rebase onto the latest `origin/develop` with `--force-with-lease` (bare `--force` was not allowed), merge testcase `develop` into both `tc/pr-8956` branches, and rerun `cubrid-pr-flow start`.
+
+- **Before the sync:** `pr-final-merge-handoff plan --pr 8956 --json` recorded `review_ready: false`. No gha-ci run existed for the head, so no pinned evidence went stale.
+- **Engine:** the branch was rebased onto `7c02f03bcb` with no conflicts. `git range-diff` shows both patches unchanged (`10af6e1583` → `eabedede75`, `00c42a5eca` → `d9ceb9b22c`). The push used `git push --force-with-lease=CBRD-28614:00c42a5eca… vk CBRD-28614`. The PR head is now `d9ceb9b22c` and the PR is `MERGEABLE`.
+- **Local check of the rebased head (`debug_gcc`, with the test-only patch from #8895 applied locally and then reverted):** build passed. `ctest -R 'oos_setup_update_reuse|test_oos_update_reuse'` passed 6/6, with 25/25 gtests.
+- **TC branches:** both received a `--no-ff` merge of `origin/develop`, pushed as a fast-forward with no force. The merged trees equal `develop` (0 files differ), so both TC PRs keep `changed_files: 0`.
+  - `CUBRID/cubrid-testcases` `tc/pr-8956`: `5a6c37955` → `67fc1561a`
+  - `CUBRID/cubrid-testcases-private-ex` `tc/pr-8956`: `3952e9b14` → `793b9ca27`
+- **Baseline:** `cubrid-pr-tc-base-check --pr 8956` now exits 0 (Public PASS, Private PASS).
+- **`cubrid-pr-flow start` result:** `status: started`, head `d9ceb9b22c`.
+  - Self-review attempt 3 runs in sub-tab `w2YK:t2`.
+  - A Greptile review was requested.
+  - `/run all` was posted ([receipt](https://github.com/CUBRID/cubrid/pull/8956#issuecomment-7431884846)) and its CI watch is registered as request 206.
