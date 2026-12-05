@@ -83,3 +83,38 @@ the installed skill copy); upstreaming it to the skill is a follow-up.
 - 2026-12-04: `cubrid-pr-flow start --pr 8964 --ticket CBRD-28022 --json`: `status=started`, head `13caf84f89`; CI `/run all` receipt [issuecomment-7411666968](https://github.com/CUBRID/cubrid/pull/8964#issuecomment-7411666968), watch registered (request 200); self-review in sub-tab `w2YS:t2` (attempt 1); Greptile requested.
 - TC PRs: [CUBRID/cubrid-testcases#4742](https://github.com/CUBRID/cubrid-testcases/pull/4742) open; no `cubrid-testcases-private-ex` PR for `tc/pr-8964` was listed at that time. No TC change is needed, so neither is assigned to a reviewer; they stay open until `/cubrid-pr-merge`.
 - Known unrelated `develop` failure: `test_shell` `cbrd_27139` (CBRD-28579); `auto_rerun_max_per_head=0`.
+
+## Revision 2: self-review minors and Greptile thread (2026-12-05)
+
+User authorization (2026-12-05, relayed by the Commander, "Option A"): fix the P3 items of
+[code-review.md](code-review.md) and the open Greptile thread without scope creep; verify locally; commit and push to
+`vk`; reply to every Greptile thread without resolving it; post `@greptileai review this` once; rerun
+`cubrid-pr-flow start`. No merge, no JIRA change, no re-request of an `APPROVED` reviewer.
+
+Commit `1bcdb2b57b7618ba3b487a96792a020e6ef63858` (on `13caf84f89`), pushed to `vk/CBRD-28022` (remote head verified).
+
+| Item | Disposition |
+| --- | --- |
+| 1. R-1 hardening | Fixed. `vacuum_heap_commit_oos_sysop` fixes the home page again with `pgbuf_fix_if_not_deallocated`; NULL or a non-heap page type means the page was removed, and `vacuum_heap_page` ends the job (`goto end`), as the `was_interrupted` first fix does. New case `OosRealVacuumReclaimHoldReusable.HomePageRemovedWhileTheReclaimRunsEndsTheJobCleanly` (heap that reuses slots; the test removes the emptied home page with `heap_remove_page_on_vacuum` while the reclaim is held). Red on the original `OLD_PAGE` re-fix: `page_buffer.c:2604` `assert (false)`, process aborted. Green on the fix. |
+| 2. RCV-1 API comment | Fixed in `log_manager.c` / `.h`: a crash before `LOG_SYSOP_START_POSTPONE` is durable still undoes the sysop; release only page latches (WAL orders their later changes after the record), not locks. |
+| 3. SS-3 test scope | Covered by the Greptile test below (home slot reused during the hold, across a crash). Forward-slot reuse is not tested: an INSERT cannot be steered into a given forward-page slot; the TLA+ model covers it. The no-postpone release branch has no caller that reaches it in SERVER_MODE; not tested. |
+| 4. Stale bestspace comment | Fixed (`vacuum_heap_record` REC_RELOCATION path). |
+| 5. Heavy include | Fixed: `vacuum_oos.hpp` spells the function-pointer type and no longer includes `log_manager.h`. |
+| 6. SS-1 error after commit | Documented in the `vacuum_heap_commit_oos_sysop` header: on error the removal is already final. |
+| Greptile P2 (thread `PRRT_kwDOAxqu786_saXY`, comment 4799892894) | Added `OosServerVacuumCrashRecovery.CrashAfterAnInsertReusedTheSlotDuringTheReclaimKeepsTheRowAndEndsTheReclaim` (ctest `test_oos_server_vacuum_crash_recovery`, fork per step as the existing crash test). Child 1 holds the reclaim, reuses the freed home slot (same OID), commits, exits before the vacuum sysop ends. Child 2 restarts and checks the committed row and that both OOS chains are gone. Green. Negative control (skip the reclaim rerun at restart) fails (child aborts in the restart run-postpone), so the test reaches the restart rerun. Reply: [discussion_r4808900090](https://github.com/CUBRID/cubrid/pull/8964#discussion_r4808900090); thread left unresolved. |
+
+Verification (debug_gcc, installed build of `1bcdb2b57b`; unit tests load `$CUBRID/lib`, so each negative control was
+installed, then the green build was reinstalled):
+
+| Check | Result |
+| --- | --- |
+| `just build-and-install` | exit 0 |
+| Focused ctest (`test_oos_real_vacuum_reclaim_hold`, `test_oos_server_crash_recovery`, `test_oos_server_vacuum_crash_recovery`) | all pass (3 + 1 + 1 cases) |
+| Full `ctest` | 84/84 pass, 352 s |
+| Extended `cubrid-verify-vacuum-slot-undo` model on the working tree | 5/5 PASS, 18,890 states (exit 3: pre-existing coverage drift) |
+| Code style (`.github/workflows/codestyle.sh`, lefthook) | unchanged |
+
+Publication:
+
+- `@greptileai review this` posted once, by `cubrid-pr-flow start` (2026-12-05T03:53:35Z, issue comment 7431419367).
+- `cubrid-pr-flow start --pr 8964 --ticket CBRD-28022 --json`: self-review attempt 2 started (sub-tab `w2YS:t2`), Greptile requested, the earlier CI run superseded. **`/run all` held**: `status=tc_wait_timeout`. `cubrid-pr-tc-base-check --pr 8964` exit 1: both `tc/pr-8964` branches miss the latest testcase `develop` (public `4ddc5cb713` vs `c0e3b6aa90`, base-only 3; private `5059ebbe85` vs `57e5665dbe`, base-only 2). TC Branch Sync ran only at PR creation, not on the push. The engine head is 3 commits behind `CUBRID/cubrid` `develop`, so per `cubrid-ci-trigger`, syncing the TC branches alone is not allowed; a rebase of the engine PR together with the TC branches (force push) or a trigger on the stale baseline needs the user's decision.

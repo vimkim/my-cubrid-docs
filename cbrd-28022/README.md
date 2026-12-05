@@ -7,7 +7,7 @@ Related PRs: [CUBRID/cubrid#8964](https://github.com/CUBRID/cubrid/pull/8964) (e
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of the engine Draft PR, uploaded as is | 2026-12-04 | 2026-12-04 | Publish the PR description |
-| [pr-context.md](pr-context.md) | Authorization, design summary, verification evidence, execution record; links the TLA+ model patch | 2026-12-04 | 2026-12-04 | Resume and audit the PR publication |
+| [pr-context.md](pr-context.md) | Authorization, design summary, verification evidence, execution record (revision 2: self-review minors and Greptile thread); links the TLA+ model patch | 2026-12-04 | 2026-12-05 | Resume and audit the PR publication |
 | [code-review.md](code-review.md) | Self-review of PR #8964 at `13caf84f89` (cubrid-pr-flow gate, attempt 1): no confirmed findings, one low-impact unverified risk | 2026-12-04 | 2026-12-04 | Publish the review linked from the PR comment |
 | [code-review-coverage.md](code-review-coverage.md) | Coverage table of that review | 2026-12-04 | 2026-12-04 | Substantiate the review coverage |
 | [ci-analysis.md](ci-analysis.md) | CI warning report for PR #8964 at `13caf84f89` (run 47335748046, watch #200): `cbrd_28239` answer drift (new-bug candidate) and `cbrd_27420` time-window failure (raw), both PR-unrelated; `test_sql` unvalidated, baseline unavailable | 2026-12-05 | 2026-12-05 | Attribute the CI failures for the cubrid-pr-flow gate |
