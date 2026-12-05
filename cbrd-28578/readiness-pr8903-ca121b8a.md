@@ -105,3 +105,17 @@ Each step needs explicit approval from vimkim:
 | The 7 vacuum tests with the temporary `, NULL` compile patch (reverted afterwards) | 10/11 in the first run. `test_oos_real_vacuum_latch_timeout_retry` failed once on a timing check (`min_gap_ms` 9 vs 1000, CBRD-27933 retry pacing), then passed 3/3 with `--repeat until-fail:3`. The PR does not touch the vacuum retry path: treated as a local timing flake |
 | 2. TC sync | `origin/develop` merged into `tc/pr-8903`: cubrid-testcases `117e7cd57 → c74110b11`, private-ex `b46d1b6e8 → 185d9e540`; tree equals develop in both. `cubrid-tc-rules-check` PASS (0 errors), `cubrid-pr-tc-base-check --pr 8903` PASS. Pushed without force. Local worktrees: `~/gh/cubrid-testcases/tc-pr-8903`, `~/gh/cubrid-testcases-private-ex/tc-pr-8903` |
 | 3. `cubrid-pr-flow start --pr 8903 --head 3c98c488ff --ticket CBRD-28578` | Started. Self-review attempt 1 in Herdr tab `w2YD:t2`; Greptile requested (`@greptileai review this`, 08:51:30Z); `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/8903#issuecomment-7406524728), 08:52:13Z); cubrid-ci-watch #192 (deadline 2026-12-06T08:52Z) |
+
+## Self-review minor items (approved Option A, 2026-12-05)
+
+Source: [`code-review-pr8903.md`](code-review-pr8903.md) (attempt 1 on `3c98c488ff`, `passed_with_minors`, no confirmed defects).
+
+| Item | Disposition | Reason |
+| --- | --- | --- |
+| M1: reuse tests can skip; the skip branch leaves the injected hint | **Partly applied** in `6fcbb48160` | `OosHintOfReusedVfidIsDroppedAtCreate` now drops the hint it injected for the old VFID before `GTEST_SKIP`, so a later test that reuses the VFID cannot follow it. `OosInsertAfterVfidReuseIgnoresHintOfDroppedFile` needs no cleanup: its hint is added before the commit, so `file_destroy` drops it. Looping until reuse or failing on no-reuse was **not** applied: VFID reuse is allocator-dependent, so a hard failure would make the test flaky; gtest still prints `SKIPPED` |
+| M2: comment overgeneralizes for create undo | **Applied** in `6fcbb48160` | The `file_destroy` comment now separates DROP/`cleanfiledb` (vacuum notified first) from create undo (file never published) |
+| M3: destroy does not forget `oos_Reclaim_states[V]` | **Not applied** (out of scope) | Memory only. No reader uses a destroyed file's set, and `oos_reclaim_note_file_created` replaces it when the VFID is reused. Calling `oos_reclaim_forget_file` from `file_destroy` would change the vacuum/reclaim state lifecycle, which is beyond this bug fix. Candidate for a separate issue |
+
+Local check on `6fcbb48160`: `test_oos_remove_file` and `test_oos_remove_file_server` pass (`ctest -R oos_remove_file`, 4/4). Both reuse tests report `OK`, not `SKIPPED`. The binary links the build-dir `libcubrid.so`. The pre-commit codestyle hook passed.
+
+Publication: `git push vk CBRD-28578` (`3c98c488ff..6fcbb48160`, no force). The first `cubrid-pr-flow start` started self-review attempt 2 and the Greptile request, then held back `/run all` (`tc_wait_timeout`: TC `develop` had advanced). `tc/pr-8903` was re-merged with develop: public `c74110b11 → 668f4f8fe`, private `185d9e540 → e517b3ec2`; tree equals develop; rules check and base check PASS. Then `cubrid-pr-flow start --skip-review --skip-greptile` posted `/run all` ([receipt](https://github.com/CUBRID/cubrid/pull/8903#issuecomment-7431278607)), cubrid-ci-watch #202.
