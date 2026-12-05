@@ -118,3 +118,31 @@ Publication:
 
 - `@greptileai review this` posted once, by `cubrid-pr-flow start` (2026-12-05T03:53:35Z, issue comment 7431419367).
 - `cubrid-pr-flow start --pr 8964 --ticket CBRD-28022 --json`: self-review attempt 2 started (sub-tab `w2YS:t2`), Greptile requested, the earlier CI run superseded. **`/run all` held**: `status=tc_wait_timeout`. `cubrid-pr-tc-base-check --pr 8964` exit 1: both `tc/pr-8964` branches miss the latest testcase `develop` (public `4ddc5cb713` vs `c0e3b6aa90`, base-only 3; private `5059ebbe85` vs `57e5665dbe`, base-only 2). TC Branch Sync ran only at PR creation, not on the push. The engine head is 3 commits behind `CUBRID/cubrid` `develop`, so per `cubrid-ci-trigger`, syncing the TC branches alone is not allowed; a rebase of the engine PR together with the TC branches (force push) or a trigger on the stale baseline needs the user's decision.
+
+## Revision 3: rebase, TC sync, self-review r2 fix, body draft (2026-12-05)
+
+User direction (2026-12-05, in Tab 1): "Option A(추천안)대로 진행해 주세요. 리베이스 후 vk 푸시 시에는 반드시
+--force-with-lease를 사용하고, 양쪽 tc/pr-8964 브랜치를 develop에 맞춘 뒤 cubrid-pr-flow start --pr 8964 --ticket
+CBRD-28022 --json을 실행해 주세요. 아울러 5개 테스트 케이스와 R-1 내용을 반영한 PR 본문 업데이트 초안도 함께 준비해 주세요."
+
+| Step | Result |
+| --- | --- |
+| Rebase onto `CUBRID/cubrid` `develop` `7c02f03bcb` | `13caf84f89`, `1bcdb2b57b` -> `9124c045a9`, `4368a55b39` (range-diff: identical patches); build + full `ctest` 84/84 |
+| `git push --force-with-lease=CBRD-28022:1bcdb2b57b... vk CBRD-28022` | forced update `1bcdb2b57b...4368a55b39`, remote head verified |
+| `pr-final-merge-handoff plan` before the TC push | no CI run pinned the old heads (no run on `1bcdb2b57b`); the covering run is the next `/run all` |
+| Merge `origin/develop` into both `tc/pr-8964` (ordinary push) | public `4ddc5cb713` -> `b3e520212`, private `5059ebbe85` -> `079d538b3`; content equals `develop`; both TC PRs still `changed_files=0`; `cubrid-pr-tc-base-check` PASS |
+| `cubrid-pr-flow start` (as asked) | `review_exhausted`. Self-review attempt 2 on `1bcdb2b57b` had finished `changes-required` ([code-review-r2.md](code-review-r2.md)): T-1 [P2] the Reusable case waited on `vacuum_is_mvccid_vacuumed` right after the job, a value that moves only with a later block; T-2 [P3] its failure broke later OOS ctests on the shared DB |
+| Fix commit `d1356339bbcad489d7ed6866eacbc8dcc0c23f67` (ordinary push) | T-1/T-2: one more filler-heap block before that wait, every wait before any expectation; T-3: retried home-page latch, 50 s child timeout in the crash test; RCV-2: three finality comments. Affected entries `--repeat until-fail:8`: 8/8 each; full `ctest` 84/84. The old predicate also passed here, so the repeat does not reproduce the reviewers' failure; the fix follows their diagnosis. R-2 (source-only, unverified debug-guard schedule) left open |
+| `cubrid-pr-flow start --pr 8964 --ticket CBRD-28022 --reset-review-attempts --json` | `started` on `d1356339bb`: `/run all` [issuecomment-7432333129](https://github.com/CUBRID/cubrid/pull/8964#issuecomment-7432333129) (watch 207), self-review attempt 1 (`w2YS:t2`), Greptile requested; the reset was needed because the attempt counter was exhausted |
+
+### Body update proposal (not published)
+
+| Item | Value |
+| --- | --- |
+| Operation | update the existing body of [CUBRID/cubrid#8964](https://github.com/CUBRID/cubrid/pull/8964) (open, Draft); title unchanged |
+| Body file | `cbrd-28022/pr-body-rev2.md` (replaces `pr-body.md`, which stays as the published revision 1) |
+| Source commit | `d1356339bbcad489d7ed6866eacbc8dcc0c23f67` |
+| Original GitHub body SHA-256 (decoded `body` string) | `53c4ea7e50a11e525d8aeef5647a1bbd59ff9c739b7e36e953c1fc70f1c6319f` |
+| Proposed command | `gh pr edit 8964 --repo CUBRID/cubrid --body-file cbrd-28022/pr-body-rev2.md` |
+| Changes | Implementation: R-1 re-fix with `pgbuf_fix_if_not_deallocated`; release limited to page latches (not locks). Remarks: four new cases (two `OosRealVacuumReclaimHold`, one `OosRealVacuumReclaimHoldReusable`, one `OosServerVacuumCrashRecovery`), the existing crash test only gained a `--gtest_filter`; Test Plan 84/84 |
+| Count note | The request said five cases; the PR adds four. The fifth in the earlier focused-run count was the existing `OosServerCrashRecovery` case. |
