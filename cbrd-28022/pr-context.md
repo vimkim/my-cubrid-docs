@@ -146,3 +146,31 @@ CBRD-28022 --json을 실행해 주세요. 아울러 5개 테스트 케이스와 
 | Proposed command | `gh pr edit 8964 --repo CUBRID/cubrid --body-file cbrd-28022/pr-body-rev2.md` |
 | Changes | Implementation: R-1 re-fix with `pgbuf_fix_if_not_deallocated`; release limited to page latches (not locks). Remarks: four new cases (two `OosRealVacuumReclaimHold`, one `OosRealVacuumReclaimHoldReusable`, one `OosServerVacuumCrashRecovery`), the existing crash test only gained a `--gtest_filter`; Test Plan 84/84 |
 | Count note | The request said five cases; the PR adds four. The fifth in the earlier focused-run count was the existing `OosServerCrashRecovery` case. |
+
+## Revision 4: Greptile P1 fix and body publication (2026-12-05)
+
+User direction (2026-12-05, Commander relay of the user's approval): fix the Greptile P1 at `src/query/vacuum.c:2880`
+(an interrupted rerun that finds the page finished, `HEAP_PAGE_VACUUM_NONE`, after the OOS reclaim must not count a
+vacuumed record or trip the `n_vacuumed == 0` assert at `vacuum_heap_page`:1916), add a test, verify with build and
+`ctest`, push to vk (`--force-with-lease` only if a rebase is needed), reply in the Greptile thread without resolving
+it, reflect the fix in `pr-body-rev2.md` and publish it with `gh pr edit 8964 --repo CUBRID/cubrid --body-file ...`
+(title unchanged), then run `cubrid-pr-flow start --pr 8964 --ticket CBRD-28022 --json`. R-2 stays a minor follow-up.
+
+| Step | Result |
+| --- | --- |
+| Fix commit `ee54fcb6538a4cdaa8b0b05b381007ad930e66e2` | `vacuum_heap_record` resets `n_vacuumed` to 0 after a removal with OOS values (the commit released and re-fixed the home page); the status branch then takes the page as finished |
+| New test `OosRealVacuumHeaderHeldReclaimHold` (ctest `test_oos_real_vacuum_latch_timeout_reclaim_hold`) | red without the fix: `vacuum.c:1916` assertion abort; green with it, `--repeat until-fail:5` 5/5 |
+| Full `ctest` (debug_gcc) | 85/85 |
+| TLA+ `cubrid-verify-vacuum-slot-undo` (extended checker) | all five properties PASS (exit 3: covered code changed since sync commit) |
+| `develop` drift | 0 commits behind `origin/develop`: ordinary fast-forward push `d1356339bb..ee54fcb653`; both `tc/pr-8964` already contain the latest `develop` (base check PASS), no TC push |
+| Greptile P1 reply | [discussion_r4809622623](https://github.com/CUBRID/cubrid/pull/8964#discussion_r4809622623); thread left unresolved |
+
+### Body publication
+
+| Item | Value |
+| --- | --- |
+| Body file | `cbrd-28022/pr-body-rev2.md` (adds the P1 fix bullet, five new cases, Test Plan 85/85) |
+| Source commit | `ee54fcb6538a4cdaa8b0b05b381007ad930e66e2` |
+| Live body SHA-256 before the edit | `53c4ea7e50a11e525d8aeef5647a1bbd59ff9c739b7e36e953c1fc70f1c6319f` (matches the recorded original) |
+| Body file SHA-256 (trailing newline stripped) | `a32eb6b30d99e492812cfc078a462ca8ddd17aaf79b010a811c69868bf0a9cb3` |
+| Material checker | `check-pr-material.sh --existing-body`: pass |
