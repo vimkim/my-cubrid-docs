@@ -1,0 +1,56 @@
+diff --git a/unit_tests/oos/test_oos_real_vacuum_server.cpp b/unit_tests/oos/test_oos_real_vacuum_server.cpp
+index d5ed6128f0..e4cbfb8b78 100644
+--- a/unit_tests/oos/test_oos_real_vacuum_server.cpp
++++ b/unit_tests/oos/test_oos_real_vacuum_server.cpp
+@@ -885,6 +885,14 @@ TEST_F (OosRealVacuum, PreDropTransactionUpdateInNewHeapIsReclaimed)
+ {
+   const int worker_idx = LOG_FIND_THREAD_TRAN_INDEX (thread_p);
+ 
++  /* PROBE: 20 extra heaps registered in the tracker before the dropped heap */
++  std::vector<HFID> probe_extras (20);
++  for (HFID &e : probe_extras)
++    {
++      ASSERT_EQ (xheap_create (thread_p, &e, &class_oid, false), NO_ERROR);
++      commit_current_tran ();
++    }
++
+   /* T takes its MVCCID before the drop and stays active through it. */
+   TRAN_STATE t_state;
+   const int t_idx = logtb_assign_tran_index (thread_p, NULL_TRANID, TRAN_ACTIVE, NULL, &t_state,
+@@ -916,6 +924,12 @@ TEST_F (OosRealVacuum, PreDropTransactionUpdateInNewHeapIsReclaimed)
+   HFID dropped_hfid;
+   ASSERT_EQ (xheap_create (thread_p, &dropped_hfid, &class_oid, false), NO_ERROR);
+   commit_current_tran ();
++  /* PROBE: mark the extras deleted before the dropped heap is dropped */
++  for (HFID &e : probe_extras)
++    {
++      ASSERT_EQ (xheap_destroy_newly_created (thread_p, &e, &class_oid, false), NO_ERROR);
++      commit_current_tran ();
++    }
+   ASSERT_EQ (xheap_destroy_newly_created (thread_p, &dropped_hfid, &class_oid, false), NO_ERROR);
+   commit_current_tran ();
+ 
+@@ -926,6 +940,7 @@ TEST_F (OosRealVacuum, PreDropTransactionUpdateInNewHeapIsReclaimed)
+   /* Heap reuse scans the marked-deleted heap files in tracker order and takes the first one it may reuse, so the
+    * ones that other tests left can come before the dropped file. Take them as the reuse candidates. */
+   const vfid_set candidates = marked_deleted_heap_files ();
++  fprintf (stderr, "PROBE candidates=%zu dropped=%d|%d\n", candidates.size (), dropped_hfid.vfid.volid, dropped_hfid.vfid.fileid);
+   ASSERT_EQ (candidates.count ({dropped_hfid.vfid.volid, dropped_hfid.vfid.fileid}), 1U)
+       << "the dropped heap file is not in the tracker dump as marked deleted";
+ 
+@@ -953,6 +968,7 @@ TEST_F (OosRealVacuum, PreDropTransactionUpdateInNewHeapIsReclaimed)
+       reused_while_t_active = VFID_EQ (&new_vfid, &dropped_hfid.vfid);
+       dropped_file_rejected = candidates.count ({new_vfid.volid, new_vfid.fileid}) == 0;
+     }
++  fprintf (stderr, "PROBE loop1 new_heaps=%zu reused_while_t_active=%d dropped_file_rejected=%d\n", new_hfids.size (), (int) reused_while_t_active, (int) dropped_file_rejected);
+   ASSERT_TRUE (reused_while_t_active || dropped_file_rejected) << "no new heap examined the dropped heap file";
+ 
+   /* The fixture works on the last new heap from here. TearDown destroys it; the scope guard destroys the fixture's
+@@ -995,6 +1011,7 @@ TEST_F (OosRealVacuum, PreDropTransactionUpdateInNewHeapIsReclaimed)
+       ASSERT_TRUE (create_heap ());
+       reused_after_t = VFID_EQ (&new_hfids.back ().vfid, &dropped_hfid.vfid);
+     }
++  fprintf (stderr, "PROBE loop2 total_new_heaps=%zu reused_after_t=%d\n", new_hfids.size (), (int) reused_after_t);
+   EXPECT_TRUE (reused_after_t) << "the dropped heap file was not reused after T ended";
+ }
+ 

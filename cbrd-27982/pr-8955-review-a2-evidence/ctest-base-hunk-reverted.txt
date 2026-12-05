@@ -1,0 +1,46 @@
+[0mdirenv: loading ~/gh/cb/CBRD-27982-pr8955-replay2/.envrc
+cub-workenv: host environment not initialized; after installation (just build-and-install), run cub-workenv init explicitly.
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27982-pr8955-replay2/debug_gcc
+Runtime: build-only
+Build Dir: /home/vimkim/gh/cb/CBRD-27982-pr8955-replay2/build_preset_debug_gcc
+CUBRID=/home/vimkim/.cub/install/CBRD-27982-pr8955-replay2/debug_gcc DB=/home/vimkim/.local/state/cubrid-code-review/runs/pr-8955-ce9d7e6c3b-a2/coordinator/dbs
+source HEAD=9fd746bb17507e6ce0f461a5eb8cfbf17fd20e77
+ src/storage/file_manager.c | 17 ++++++-----------
+ 1 file changed, 6 insertions(+), 11 deletions(-)
+Internal ctest changing into directory: /home/vimkim/gh/cb/CBRD-27982-pr8955-replay2/build_preset_debug_gcc
+Test project /home/vimkim/gh/cb/CBRD-27982-pr8955-replay2/build_preset_debug_gcc
+    Start  2: oos_setup_db
+1/3 Test  #2: oos_setup_db .......................   Passed    4.37 sec
+    Start 48: test_oos_real_vacuum_reused_heap
+2/3 Test #48: test_oos_real_vacuum_reused_heap ...SIGTRAP***Exception:  33.29 sec
+Note: Google Test filter = OosRealVacuum.PreDropTransactionUpdateInNewHeapIsReclaimed
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+##### Starting SERVER_MODE Server For OOS Vacuum Testing #####
+SERVER_MODE server booted successfully (tran_index=1)
+[----------] 1 test from OosRealVacuum
+[ RUN      ] OosRealVacuum.PreDropTransactionUpdateInNewHeapIsReclaimed
+/home/vimkim/gh/cb/CBRD-27982-pr8955-replay2/unit_tests/oos/test_oos_real_vacuum_server.cpp:977: Failure
+Value of: wait_for_vacuum ([this, &old_oos_oid] { return oos_unreadable (old_oos_oid); }, 30)
+  Actual: false
+Expected: true
+vacuum skipped the chain that T's UPDATE dropped in heap file 0|5440, which reuses the dropped file
+
+
+    Start  3: oos_cleanup_db
+3/3 Test  #3: oos_cleanup_db .....................   Passed    0.52 sec
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =  38.18 sec
+
+The following tests FAILED:
+	 48 - test_oos_real_vacuum_reused_heap (SIGTRAP)
+Errors while running CTest
+Error: installation-use failed (exit 8): Failure during command execution.
+Command failed with exit status 8: ctest --test-dir /home/vimkim/gh/cb/CBRD-27982-pr8955-replay2/build_preset_debug_gcc --no-tests=error --output-on-failure -R '^test_oos_real_vacuum_reused_heap$' --repeat until-fail:1
+Read the command output above for details.
+Build directory: /home/vimkim/gh/cb/CBRD-27982-pr8955-replay2/build_preset_debug_gcc
+Installation: /home/vimkim/.cub/install/CBRD-27982-pr8955-replay2/debug_gcc
+exit=8
