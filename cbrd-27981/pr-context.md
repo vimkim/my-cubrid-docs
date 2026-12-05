@@ -49,3 +49,14 @@ cppcheck 0, clang-tidy 0, CPD 0, lizard: no flagged function. No dispositions ne
 - `cleanup-review --pr 8954` closed `w2YJ:t3`. The review branch `CBRD-27981-pr-8954` (at `970e7ac0ce`, role review) failed `-d` and was deleted with `-D`.
 - `cubrid-pr-flow start --pr 8954 --ticket CBRD-27981 --json` returned `started`: CI `/run all` receipt https://github.com/CUBRID/cubrid/pull/8954#issuecomment-7433412384 (cubrid-ci-watch request 209), self-review attempt 2 in `w2YJ:t4`, Greptile requested.
 
+
+## 2026-12-05: CI result for `b259dd393e` (cubrid-ci-watch request 209)
+
+- Run https://github.com/CUBRID/cubrid/actions/runs/47489357335 attempt 1: **failure**. build (debug), build (release) and test_medium passed. test_shell, test_sql and test_sql_by_cci (optional) failed.
+- Failing testcases, all unrelated to the PR (none touches OOS):
+  - `sql/_13_issues/_26_2h/cases/cbrd_28239.sql` in test_sql (shard 03) and test_sql_by_cci (shard 03): repeated untriaged failure on develop (cubrid-tc-health 14d: 50 PRs, 76F/2P).
+  - `shell/_06_issues/_26_2h/cbrd_27099/cases/cbrd_27099.sh` (shard 00): Strict Flaky, CBRD-28593 (14d 67F/705P).
+  - `shell/_06_issues/_15_1h/bug_bts_14565/cases/bug_bts_14565.sh` (shard 15): Lax Flaky (14d 17F/1673P).
+- TC Merge Gate: failure (https://github.com/CUBRID/cubrid/actions/runs/47489255345). This is expected while both `tc/pr-8954` PRs are open; they close at `/cubrid-pr-merge`.
+- Self-review attempt 2 on `b259dd393e`: `no-confirmed-findings`, blocking 0, the same 3 minors (M1–M3) carried over. Report `code-review-b259dd393e.md`, PR comment https://github.com/CUBRID/cubrid/pull/8954#issuecomment-7433632903.
+- No rerun (`auto_rerun_max_per_head=0`), no follow-up push. The PR is still Draft.
