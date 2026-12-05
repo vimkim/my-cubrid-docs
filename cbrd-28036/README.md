@@ -6,7 +6,7 @@ server shutdown end the wait. Related PR: [CUBRID/cubrid#8958](https://github.co
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description to upload | 2026-12-04 | 2026-12-04 | Draft PR body for the fix |
-| [pr-context.md](pr-context.md) | Source revision, operations, design decision, verification evidence, Option A cleanup of review minors and the Greptile thread (head `7471135ac9`) | 2026-12-04 | 2026-12-05 | Keep resume data and evidence outside the PR body |
+| [pr-context.md](pr-context.md) | Source revision, operations, design decision, verification evidence, Option A cleanup of review minors and the Greptile thread (rounds 1-2, head `d4d22c8ead`) | 2026-12-04 | 2026-12-05 | Keep resume data and evidence outside the PR body |
 | [code-review.md](code-review.md) | Code review of PR #8958 at head `9e26fa7f27` (verdict: no confirmed findings), TC PR rulebook check | 2026-12-04 | 2026-12-04 | cubrid-code-review report for the PR |
 | [code-review-coverage.md](code-review-coverage.md) | Coverage table for the PR #8958 review; reviewer reports in `code-review-reviewers/`, evidence in `code-review-evidence/` | 2026-12-04 | 2026-12-04 | Substantiates the review report |
 | [code-review-r2.md](code-review-r2.md) | Round 2 code review of PR #8958 at head `7471135ac9` (incremental from `9e26fa7f27`; verdict: no confirmed findings; CF-1, CF-2 fixed), TC PR rulebook check | 2026-12-05 | 2026-12-05 | cubrid-code-review report for the PR's new head |

@@ -70,3 +70,26 @@ GitHub writes:
 - `@greptileai review this`: <https://github.com/CUBRID/cubrid/pull/8958#issuecomment-7431324347>.
 - `cubrid-pr-flow start --pr 8958 --ticket CBRD-28036 --json` for head `7471135ac9` (2026-12-05T03:51Z): `ok: false`, `status: tc_wait_timeout`. It superseded the `9e26fa7f27` run, started self-review attempt 2 (sub-tab `w2YM:t2`), and requested Greptile, but it held `/run all`. `cubrid-pr-tc-base-check --pr 8958`: FAIL for both TC repositories. `tc/pr-8958` was initialized on 2026-12-04 from an older develop: cubrid-testcases `62e0fb922f` lacks 3 develop commits (tip `c0e3b6aa90`), and cubrid-testcases-private-ex `60600fb0f8` lacks 2 (tip `57e5665dbe`). TC Branch Sync does not refresh the branch on an engine push. The engine head also lags develop (merge base `64f49d2054`).
 - Blocked on a user decision: `cubrid-ci-trigger` forbids merging develop into `tc/pr-8958` alone while the engine head lags develop. Its remedy is to rebase the engine PR onto develop (force-push to `vk/CBRD-28036`) together with both `tc/pr-8958` branches, then `/run all`. The Option A approval does not cover these pushes. Triggering with the stale TC base also needs explicit approval.
+
+## Option A cleanup, round 2 (2026-12-05)
+
+Input: the `cubrid-pr-flow` minor prompt for head `7471135ac9` (attempt 2, [code-review-r2.md](code-review-r2.md), summary comment <https://github.com/CUBRID/cubrid/pull/8958#issuecomment-7431449006>). It listed six minors and no Greptile threads. GitHub showed the one earlier Greptile thread as resolved by Greptile after the re-review.
+
+| Item | Disposition |
+| --- | --- |
+| R2-1: `errno` set inside `oos_reclaim_wait_growth_locked ()` must survive the caller's unlock | Fixed. The function returns the wait's error code through an `os_error` out parameter, and `oos_reclaim_claim_growth ()` sets `errno` just before `er_set_with_oserror ()`. |
+| R2-2: a failing `ASSERT` leaves the waiter blocked, so the `std::async` future destructor waits until the 30 s ctest `TIMEOUT` | False positive. Not changed. `main ()` sets `GTEST_FLAG (break_on_failure) = true` after `InitGoogleTest` (as in 14 OOS test files), so the first failure ends the process with SIGTRAP before any destructor runs. Evidence: with `OOS_RECLAIM_GROWTH_WAIT_MSECS` temporarily 60000 (build-tree `libcubridsa`, verified by `ldd`), `InterruptStopsAGrowerWaitingForTheGrowthLock` failed with "the waiter did not respond to the interrupt..." and ctest reported `SIGTRAP***Exception: 5.13 sec`, not a timeout. A scope guard was tried and removed as dead code. |
+| R2-3: `ConcurrentGrowerWaitsForActiveSweep` used a 1 s waiter-start deadline while the helper uses 5 s | Fixed. `wait_for_growth_waiter ()` is a template on the future type, and the test calls it, so the duplicated spin loop is gone. |
+| CF-3, CF-4, pre-existing C1/C2 (carried) | Not changed. Same reasons as in round 1 above. |
+
+Source commit: `d4d22c8ead73ddc7f92379e7c1fa8bb39c8638fe`, pushed to `vk/CBRD-28036`. The PR head matches, and the PR stays Draft.
+
+Verification (debug_gcc, scratch install):
+
+- `direnv exec . just build-and-install`: exit 1 only on the known develop break (`test_oos_vacuum_server.cpp`, `test_oos_real_vacuum_server.cpp`; fix in #8895). `cmake --build -- -k 0` fails on those 2 objects only; `cmake --install` exit 0.
+- `direnv exec . just ctest`: 75/82 pass; the 7 Not Run are `test_oos_vacuum_server` and `test_oos_real_vacuum_*` (same compile break).
+- `ctest -R '^test_oos_growth_sweep$'` on the final tree: 19/19 in 5 consecutive runs; interrupt case 103-126 ms.
+- `cubrid-static-check 64f49d2054 HEAD`: cppcheck 0, clang-tidy 0, CPD 0, lizard 0 flags (`oos_reclaim_claim_growth` CCN 9).
+- Code style: no diff (lefthook).
+
+Flow: no Greptile reply was needed, and no separate re-review comment was posted. The `cubrid-pr-flow` daemon detected `d4d22c8ead` by itself (run 70: review `running`, CI `pending`), so `start` was not called again. `cubrid-pr-tc-base-check --pr 8958` still fails (both `tc/pr-8958` branches are behind TC develop), so the `/run all` hold from round 1 is expected to recur. The decision recorded in round 1 is still open.
