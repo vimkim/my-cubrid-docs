@@ -2,6 +2,7 @@
 
 - Ticket: [CBRD-28312](https://jira.cubrid.org/browse/CBRD-28312)
 - Operation: `create` (Draft PR)
+- Created PR: [#9033](https://github.com/CUBRID/cubrid/pull/9033) (Draft)
 - Source repository: `github.com/vimkim/cubrid` (remote `vk`)
 - Source branch: `CBRD-28312`
 - `SOURCE_COMMIT`: `2a3afdeaf918412d3dfae67b2cdb214da55b6b0f`
@@ -29,4 +30,6 @@
 
 ## Publication Operations Executed
 
-- Pending: push `CBRD-28312` to `vk`, create Draft PR on `CUBRID/cubrid`, record PR number below, and start automated review/CI flow.
+- Pushed `CBRD-28312` (`2a3afdeaf918412d3dfae67b2cdb214da55b6b0f`) to `vk`.
+- Created Draft PR [#9033](https://github.com/CUBRID/cubrid/pull/9033) targeting `CUBRID/cubrid:develop` (`--assignee vimkim`).
+- Handing off to `cubrid-pr-flow start --pr 9033 --ticket CBRD-28312 --json`.

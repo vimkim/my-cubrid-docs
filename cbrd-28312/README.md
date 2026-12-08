@@ -1,6 +1,6 @@
 # CBRD-28312
 
-[CBRD-28312](https://jira.cubrid.org/browse/CBRD-28312): [OOS] 서버 측 INSERT·UPDATE가 행마다 레코드 버퍼와 OOS 부가 자료를 glibc malloc/free로 할당·해제한다. Parent: [CBRD-26978](https://jira.cubrid.org/browse/CBRD-26978). Related PR: pending creation.
+[CBRD-28312](https://jira.cubrid.org/browse/CBRD-28312): [OOS] 서버 측 INSERT·UPDATE가 행마다 레코드 버퍼와 OOS 부가 자료를 glibc malloc/free로 할당·해제한다. Parent: [CBRD-26978](https://jira.cubrid.org/browse/CBRD-26978). Related PR: [CUBRID/cubrid#9033](https://github.com/CUBRID/cubrid/pull/9033) (Draft).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
