@@ -1,0 +1,13 @@
+drop table if exists t_fc;
+drop table if exists t_fp;
+create table t_fp (id int, k int, v bit varying, primary key (id, k));
+create table t_fc (cid int, id int, k int, w bit varying, primary key (cid), foreign key (id, k) references t_fp (id, k) on update set null);
+insert into t_fp values (1, 1, cast(repeat('ab', 5000) as bit varying)), (2, 1, cast(repeat('ab', 5000) as bit varying));
+insert into t_fc values (1, 1, 1, cast(repeat('ab', 5000) as bit varying));
+select id, k, octet_length(v) from t_fp order by id;
+update t_fp set k = 5, v = cast(repeat('cd', 5000) as bit varying) where id = 1;
+select cid, id, k, octet_length(w) from t_fc order by cid;
+update t_fp set v = cast(repeat('ef', 5000) as bit varying) where id = 2;
+select id, k, octet_length(v) from t_fp order by id;
+drop table t_fc;
+drop table t_fp;

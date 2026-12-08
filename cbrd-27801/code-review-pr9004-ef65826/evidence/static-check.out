@@ -1,0 +1,24 @@
+# cubrid-static-check `1232b01395`..`ef65826033`
+
+Base is the merge base of `1232b013953eefdba0fafe2610ded23443a572a2` and `ef6582603305cd5facdb5b1e08057b2b3ad92e8d`. 1 changed C/C++ files under src/, 1 of them .c/.cpp.
+
+| Check | New | Time |
+| --- | --- | --- |
+| cppcheck (high-signal rules) | 0 | 25 s |
+| clang-tidy (bugprone-*) | 0 | 5 s |
+| Duplicated code (PMD CPD, 100+ tokens, against all of src) | 0 | 7 s |
+| Function complexity (lizard) | 0 | 1 s |
+| Total wall time | | 26 s |
+
+## Function complexity (lizard)
+
+| Function | Location | CCN | Length | |
+| --- | --- | --- | --- | --- |
+| `locator_update_index` | `src/transaction/locator_sr.c:10892` | 124 | 705 → 709 (+4) |  |
+
+- 1 changed functions. Flag: CCN +5, length +100 lines, or a new function with CCN ≥ 15.
+
+## Setup notes
+
+- Compile database: `/home/vimkim/gh/cb/CBRD-27801/build_preset_debug_gcc/compile_commands.json`, generated for `/home/vimkim/gh/cb/CBRD-27801`.
+static-check exit=0

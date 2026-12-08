@@ -1,0 +1,11 @@
+drop table if exists t_y2c;
+drop table if exists t_y2p;
+create table t_y2p (a int, b int, primary key (a, b));
+create table t_y2c (a int, b int, w int, primary key (a, b), foreign key (a, b) references t_y2p (a, b));
+insert into t_y2p values (1, 1);
+insert into t_y2c values (1, 1, 5);
+delete from t_y2c where a = 1;
+create table t_y3c (a int, b int, w int, constraint fk_named foreign key (a, b) references t_y2p (a, b), constraint pk_named primary key (a, b));
+drop table if exists t_y3c;
+drop table if exists t_y2c;
+drop table if exists t_y2p;

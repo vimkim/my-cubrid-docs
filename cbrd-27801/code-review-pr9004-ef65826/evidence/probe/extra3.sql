@@ -1,0 +1,11 @@
+drop table if exists t_z2c;
+drop table if exists t_z2p;
+create table t_z2p (a int, b int, primary key (a, b));
+create table t_z2c (a int, b int, w int, foreign key (a, b) references t_z2p (a, b));
+alter table t_z2c add constraint pk_z2c primary key (a, b);
+insert into t_z2p values (1, 1);
+insert into t_z2c values (1, 1, 5);
+update t_z2c set w = 6 where a = 1;
+delete from t_z2c where a = 1;
+drop table if exists t_z2c;
+drop table if exists t_z2p;

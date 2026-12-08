@@ -1,0 +1,35 @@
+process info : cub_server ha27801 
+
+[33] 0x000000000073369d: er_dump_call_stack_internal(print_output&) at src/base/stack_dump.c:388
+[32] 0x0000000000733b7d: er_dump_call_stack(_IO_FILE*) at src/base/stack_dump.c:520
+[31] 0x00000000006b90aa: er_print_crash_callstack at src/base/error_manager.c:3444
+[30] 0x00000000000070f0: abort_handler(int, siginfo_t*, void*) at src/executables/server.c:264
+[29] 0x000000000003ebf0: __restore_rt at ??:?
+[28] 0x000000000008bedc: __pthread_kill_implementation at ??:?
+[27] 0x000000000003eb46: __GI_raise at :?
+[26] 0x0000000000028833: __GI_abort at :?
+[25] 0x000000000002875b: _nl_load_domain.cold at ??:?
+[24] 0x0000000000037886: __assert_fail at ??:?
+[23] 0x0000000000cc5707: disk_is_sector_reserved(cubthread::entry*, disk_volume_header const*, int, bool) at src/storage/disk_manager.c:4394
+[22] 0x0000000000cc55e4: disk_is_page_sector_reserved_with_debug_crash(cubthread::entry*, short, int, bool) at src/storage/disk_manager.c:4356
+[21] 0x0000000000dcd124: pgbuf_is_valid_page(cubthread::entry*, vpid const*, bool) at src/storage/page_buffer.c:11990
+[20] 0x0000000000dbb283: pgbuf_fix_debug(cubthread::entry*, vpid const*, PAGE_FETCH_MODE, PGBUF_LATCH_MODE, PGBUF_LATCH_CONDITION, char const*, int, char const*) at src/storage/page_buffer.c:2308
+[19] 0x0000000000bf3305: btree_fix_root_with_info(cubthread::entry*, btid*, PGBUF_LATCH_MODE, vpid*, btree_root_header**, btid_int*) at src/storage/btree.c:1959
+[18] 0x0000000000c51567: btree_fix_root_for_delete(cubthread::entry*, btid*, btid_int*, db_value*, char**, bool*, btree_search_key_helper*, bool*, bool*, void*) at src/storage/btree.c:36649
+[17] 0x0000000000c3920a: btree_search_key_and_apply_functions(cubthread::entry*, btid*, btid_int*, db_value*, int (*)(cubthread::entry*, btid*, btid_int*, db_value*, char**, bool*, btree_search_key_helper*, bool*, bool*, void*), void*, int (*)(cubthread::entry*, btid_int*, db_value*, char**, char**, bool*, btree_search_key_helper*, bool*, bool*, void*), void*, int (*)(cubthread::entry*, btid_int*, db_value*, char**, btree_search_key_helper*, bool*, void*), void*, btree_search_key_helper*, char**) at src/storage/btree.c:28906
+[16] 0x0000000000c50fce: btree_delete_internal(cubthread::entry*, btid*, db_identifier*, db_identifier*, btree_mvcc_info*, db_value*, or_buf*, int*, int, btree_unique_stats*, btree_mvcc_info*, log_lsa*, btree_object_info*, btree_op_purpose) at src/storage/btree.c:36563
+[15] 0x0000000000c505d2: btree_vacuum_object(cubthread::entry*, btid*, or_buf*, db_identifier*, db_identifier*, unsigned long) at src/storage/btree.c:36293
+[14] 0x0000000000ba9ac2: vacuum_process_log_block(cubthread::entry*, vacuum_data_entry*, bool) at src/query/vacuum.c:3819
+[13] 0x0000000000bb8c76: vacuum_worker_task::execute(cubthread::entry&) at src/query/vacuum.c:940
+[12] 0x000000000082642c: cubthread::worker_pool_impl<(cubthread::stats_t)1>::wrapped_task::execute(cubthread::entry&) at src/thread/thread_worker_pool_impl.hpp:2109
+[11] 0x0000000000825419: cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::execute_current_task() at src/thread/thread_worker_pool_impl.hpp:1864
+[10] 0x0000000000823e2d: cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::run() at src/thread/thread_worker_pool_impl.hpp:1758 (discriminator 1)
+[09] 0x00000000008226ed: cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::run_in_thread() at src/thread/thread_worker_pool_impl.hpp:1773
+[08] 0x000000000082b883: void std::__invoke_impl<void, void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*>(std::__invoke_memfun_deref, void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*&&)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*&&) at /usr/include/c++/11/bits/invoke.h:74 (discriminator 4)
+[07] 0x000000000082b1cb: std::__invoke_result<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*>::type std::__invoke<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*>(void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*&&)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*&&) at /usr/include/c++/11/bits/invoke.h:97
+[06] 0x000000000082a9d1: void std::thread::_Invoker<std::tuple<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*> >::_M_invoke<0ul, 1ul>(std::_Index_tuple<0ul, 1ul>) at /usr/include/c++/11/bits/std_thread.h:259
+[05] 0x000000000082963c: std::thread::_Invoker<std::tuple<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*> >::operator()() at /usr/include/c++/11/bits/std_thread.h:266
+[04] 0x0000000000827468: std::thread::_State_impl<std::thread::_Invoker<std::tuple<void (cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl::*)(), cubthread::worker_pool_impl<(cubthread::stats_t)1>::core_impl::worker_impl*> > >::_M_run() at /usr/include/c++/11/bits/std_thread.h:211
+[03] 0x0000000001581364: execute_native_thread_routine at thread.o:?
+[02] 0x000000000008a19a: start_thread at ??:?
+[01] 0x000000000010f210: __clone3 at :?
