@@ -6,24 +6,93 @@
 - Locking and concurrency edge cases, and resource and error handling.
 - Whether TC PR #5070 tests the prepared-transaction restart scenario adequately.
 
-**Most consequential result.** The engine change has no confirmed defect (verified at initial snapshot `aff1baed6394`, delta `681ee7ac4ba8`, and latest delta `54eb489e5b96`).
+**Most consequential result.** The engine change has no confirmed defect (verified at initial snapshot `aff1baed6394`, delta `681ee7ac4ba8`, delta `54eb489e5b96`, and latest delta `42a798436a1f`, 2026-12-08).
 - **Exactly-once:** two reviewers on different models independently concluded that a commit decision applies each delta exactly once at every crash point. The only exception is a TM rollback after an interrupted commit, which violates the protocol and which the PR documents.
-- **The new TC catches the bug.** It passes on the PR head (`aff1baed`, `681ee7ac4b`, and `54eb489e5b`), fails on the base as the bug predicts, and passed in the PR's CI (`45339799450` and `45852709587`). It needs an engine built with `SUPPORT_XA=true`.
+- **The new TC catches the bug.** It passes on the PR head (`aff1baed`, `681ee7ac4b`, `54eb489e5b`, and `42a798436a` with TC `560aeafb4`: OK 69/69), fails on the base as the bug predicts, and passed in the PR's CI (`45339799450` and `45852709587`). It needs an engine built with `SUPPORT_XA=true`.
 
 | Item | Value |
 |---|---|
 | Engine PR | https://github.com/CUBRID/cubrid/pull/8674 (author hornetmj; reviewers lht1199, vimkim) |
-| Current snapshot (2026-11-28 KST) | base `bed13689ebde7b66c7d32a5c57c6ac5f559ced42` / head `54eb489e5b961647d5d35f048a7aebef833b1f22` / merge-base `bed13689ebde7b66c7d32a5c57c6ac5f559ced42` |
-| Current comparison | `git diff bed13689ebde7b66c7d32a5c57c6ac5f559ced42 54eb489e5b961647d5d35f048a7aebef833b1f22` (sha256 `ec12a63991fb5f021d2c68a7cc7fb0de3b15b070bae93533a422370f55c46113`); 7 files under `src/transaction/` (`log_2pc.c`, `log_impl.h`, `log_manager.c`, `log_recovery.c`, `log_tran_table.c`, `recovery.c`, `recovery.h`), +465/−11 |
-| Prior snapshots | `aff1baed6394` (2026-11-26, +447/−11); `681ee7ac4ba8` (2026-11-27, +451/−11) |
-| TC PR | cubrid-testcases-private-ex#5070 (private), current base `c8407983135120a5f3f32d02d7d16fa3af2eedc7`, head `9c1d242f5f03e24bd3589547bc3d4081d41b5769` (clean `develop` merge over `053fbe5820b0`; `vimkim` approved); 2 new shell testcase files (+400) |
+| Current snapshot (2026-12-08 KST) | base `develop` `2e2092fc5d0464f5c889c8d570567a8aef84d85c` / head `42a798436a1fa27060646c39eaba83baf7da64c7` / merge-base `2e2092fc5d0464f5c889c8d570567a8aef84d85c` |
+| Current comparison | `git diff 2e2092fc5d0464f5c889c8d570567a8aef84d85c 42a798436a1fa27060646c39eaba83baf7da64c7` (sha256 `8076f0cbc406233e353ea345fff47f25784c3b88b6298eb2dbcf04840b4892f1`); same 7 files under `src/transaction/`, +540/−14. Delta since the last approved head `b8cded62461fd7b6afb0a72c99dc6b32e790bf0d`: `git diff 42a798436a^ 42a798436a` (only non-merge commit) plus the 146→148 renumbering in merge `b7a51a2e9c` |
+| Prior snapshots | `aff1baed6394` (2026-11-26, +447/−11); `681ee7ac4ba8` (2026-11-27, +451/−11); `54eb489e5b96` (2026-11-28, +465/−11; approval submitted on its clean `develop` merge `b8cded62461f`) |
+| TC PR | cubrid-testcases-private-ex#5070 (private), head `560aeafb4a8096010ddde20812c6356ca0e2b4e9` (prior reviewed `9c1d242f5f03e24bd3589547bc3d4081d41b5769`); 2 new shell testcase files (`cbrd_28200.sh`, `XaProbe.java`, +422) |
 | Public TC PR | cubrid-testcases#4372, no changed files |
 
 ## Verdict and follow-up
 
-- **Verdict: `no-confirmed-findings`.** Recommendation: **APPROVE** (engine PR #8674 at `54eb489e5b96`; TC PR #5070 already approved at `9c1d242f5f`), with the remaining non-blocking comments below.
+- **Verdict: `no-confirmed-findings`.** Recommendation: **APPROVE** (engine PR #8674 at `42a798436a1f`; TC PR #5070 at `560aeafb4a80`), with the remaining non-blocking comments below (new in round 3: `N6`, `N7`, `U3`, `T6`, `P-2`).
 - **Follow-up review required: no.** All remaining suggestions are optional.
 - **Merge-gate note:** the PR is not vimkim's, so merging belongs to the author. The TC Merge Gate is still open (both TC PRs open).
+
+## Delta re-review, round 3 (2026-12-08 KST, `b8cded62461f` -> `42a798436a1f` / TC `9c1d242f5f03` -> `560aeafb4a80`)
+
+**Result: no confirmed defect in the delta. Every earlier comment is addressed (resolved, or answered with a recorded reason).** The new commit closes the U1 commit-path crash and the N3 suggestion. Its existence check works at sector granularity, so a narrow residual remains (`U3`, pre-existing and narrowed, non-blocking).
+
+### What changed
+
+| Commit | Kind | Change |
+|---|---|---|
+| `b7a51a2e9c` | `develop` merge, 2 conflicted files | develop took rcvindex 146 (`RVHF_BESTSPACE_MAP_INIT`) and 147 (`RVHF_BESTSPACE_MAP_LINK`). `RVBT_2PC_UNIQUE_STATS` moves to **148**, its `RV_fun` entry moves to the end, and `RV_LAST_LOGID` follows. The entry is byte-identical to the old 146 entry. |
+| `8abccd8e94`, `48ea8e936d` | `develop` merges | 0 combined-diff hunks. Every non-recovery PR hunk at `48ea8e936d` is byte-identical to the approved `b8cded62` PR patch once line numbers are stripped. |
+| `42a798436a` | review fix, `log_tran_table.c` +85/−13 | (a) `logtb_tran_update_delta_hash_func` skips an index that no longer exists. The new `logtb_unique_stats_index_exists` checks the global stats cache first, then `disk_is_page_sector_reserved (root page) != DISK_INVALID`. (b) A per-index failure no longer stops `mht_map_no_key`. The first error is returned. (c) Prepare leaves out deleted and all-zero entries. When none remain, it writes no 148 record. |
+| TC `560aeafb4` | TC change, `cbrd_28200.sh` +34/−12 | Each table gains `w INT UNIQUE` (NULL in every row). The new `check_unique` compares `SHOW INDEX HEADER` columns 6–8 (`Num_oids`, `Num_nulls`, `Num_keys`) of `u` (`rows 0 rows`) and `w` (`rows rows 0`) at every check point. Every INSERT now lists `(id, u, v)`. |
+
+### Earlier comments: status
+
+| ID (round) | Comment | Status at `42a798436a` |
+|---|---|---|
+| N2 (11-26) | Compatibility wording | Resolved earlier. The text still holds after the 148 renumbering: on an old release binary, `RV_fun[148]` is out of bounds. |
+| U1 / 의견 2 (11-26) | Restored BTID whose index is gone | **Resolved on the commit path (`42a798436a`)**: the skip plus continue-after-error. The author's gdb injection (a BTID on a nonexistent volume) crashed before the fix and applied the other two indexes after it. Not reproduced in this review. Residual: `U3`. |
+| N3 / 의견 3a (11-26) | Leave zero and deleted entries out of the record | **Resolved (`42a798436a`)**. Equivalence was checked: commit already ignores deleted entries, and `logtb_update_global_unique_stats_by_delta` returns early for an all-zero delta (`log_tran_table.c:5870`). |
+| N4 / 의견 3b (11-26) | Producer adjacency assert | Resolved earlier (`a117284`). It still holds when no record is written: nothing is logged between `stats_lsa` and `LOG_2PC_PREPARE`. |
+| T1 (11-26) | Wait for checkpoint end (−978) | Resolved earlier (`8f19dbd`). |
+| T2 (11-26) | UNIQUE index, null and key counts are only checked by `checkdb` | **Resolved (TC `560aeafb4`)**. 44 `SHOW INDEX HEADER` checks now run per pass. |
+| T5 (11-26) | Needs a `CCI_XA` build | Acknowledged, no change. CI uses `build.sh` defaults, so it is unaffected. |
+| D1, D2 (11-27) | Length checks before reads | Resolved earlier (`d79390ec95`). |
+| P-1 (11-26) | The prepare/commit-decision state is set outside the mutex | Filed as [CBRD-28422](https://jira.cubrid.org/browse/CBRD-28422). Fix in draft PR CUBRID/cubrid#8852. |
+
+### Safety facts checked for the delta
+
+- **The existence check has no false negatives (shared question, 2 independent reviewers, level 3).** For a live permanent index, `disk_is_page_sector_reserved` returns `DISK_INVALID` only for a missing volume, a page id out of range or a clear sector bit, and none of these can hold. `DISK_ERROR` counts as "exists". A cache hit skips the disk check. An ordinary commit therefore never drops stats silently.
+- **Lock-free and mutex handling (level 2).** `lf_hash_find` on this `LF_EM_USING_MUTEX` hash returns the entry locked, with the lock-free transaction already ended (`lock_free.c:1255-1305`). The single `pthread_mutex_unlock` is balanced. The new latch order is `m_active_trans_mutex` → volume-header/sector-table READ latch, only on a cache miss. No reverse order was found.
+- **Pack arithmetic and the restore parser (level 3).** The buffer is sized for the full count and zero-filled. `length = 4 + 40 × pack.count` is recomputed, and the restore side checks `length == 4 + count × 40`. Older records, which include deleted and zero entries, still parse.
+- **Exactly-once with the filtered record (level 3).** An abstract model ran 79,200 schedules: 6 entries, gone-sets, 11 crash plans, interleaved committers and checkpoints. The filtered record gives 0 violations, the same as the unfiltered round-2 model. A negative control with the skip removed gives 54,000 violations. The crash-point table (after the 148 record, after PREPARE, after k of n stats-commit records, after `LOG_COMMIT`, repeated restarts, checkpoint before or after S) holds.
+- **Continue-after-error (level 3).** Each per-index failure in `logtb_update_global_unique_stats_by_delta` happens before any in-memory or log mutation. Before, the failing index and every later one were lost. Now only the failing index is lost. The caller still asserts in debug and continues in release, as before.
+- **rcvindex 148 (level 4, source-text check).** The enum runs 0..148 without gaps. The 149 `RV_fun` entries match position for position, at HEAD and at every delta commit. Nothing reads `RV_LAST_LOGID`, and no reader compares rcvindex numerically. The HA applier, CDC, flashback, vacuum and `diagdb` handle 148 exactly as they handled 146. Databases holding 146-numbered records from earlier PR heads are refused at boot by the storage-format revision gate (`boot_sr.c:2362`) before recovery runs.
+- **The develop merges do not interact with the PR (level 2–3).** `log_recovery_2pc_restore_unique_stats` still runs after parallel redo stops and under `LOG_CS`. Develop's bestspace-map recovery touches only page state. `disk_is_page_sector_reserved` is byte-identical between `6576b556` and `2e2092fc5d04`.
+- **TC parsing (level 2, plus a run).** `csql -t --skip-column-names` prints tab-separated data rows only, and columns 6–8 are `Num_oids`, `Num_nulls`, `Num_keys` (`show_meta.c:442-444`). Default index names `u_t_<label>_<col>` match `schema_manager.c`. `SHOW INDEX HEADER` takes `SCH_S_LOCK`, which does not block behind the in-doubt IX locks.
+
+### New non-blocking comments
+
+| ID | Priority | Comment |
+|---|---|---|
+| N6 | P4, performance, source only (both reviewers found it independently) | `logtb_unique_stats_index_exists` runs **before** the zero-delta early return in `logtb_update_global_unique_stats_by_delta` (`log_tran_table.c:3991` vs `:5870`). Zero entries were a no-op before. Now they pay an `lf_hash_find` and a mutex round trip on every commit, under `m_active_trans_mutex` when the transaction has an MVCCID. Zero entries come from COUNT(*) (`logtb_create_unique_stats_from_repr`), net-zero DML and skip-zeroed entries. A zero entry never populates the cache, so on a cache miss it also pays `disk_is_page_sector_reserved` (two page fixes) on every commit. Suggestion: test `num_oids == num_nulls == num_keys == 0` first and return. This does not change behavior. Not measured. |
+| N7 | P4, PR text | The PR body's "수정 후" diagram ("해시 전체를 RVBT_2PC_UNIQUE_STATS…로 기록") and the B2 bullet ("unique 통계 해시 전체를 묶어") still say the whole hash is logged. Since `42a798436a`, deleted and all-zero entries are left out, and no record is written when nothing remains. Section D describes this correctly. |
+| U3 | P3, unverified risk, pre-existing and narrowed by this delta | **The gone-index check is sector-granular.** `disk_is_page_sector_reserved` cannot tell which file owns the sector now. If a new file reserves the destroyed index's sector before the coordinator resends its decision, the check passes. `btree_get_unique_statistics` then reads a foreign page; the page type is checked only in debug (`btree.c:6928`). The next checkpoint's `btree_reflect_global_unique_statistics` can write three counts into that page. A new B-tree on **another** class that gets the same BTID would receive T's delta instead; same-class DDL is blocked by the in-doubt IX lock. Before `42a798436a` there was no check at all, and `btree_rv_undo_global_unique_stats_commit` (`btree.c:28777`) uses the same approximation. Suggestion (optional): check the page type and file ownership too, or, when restart undo runs `btree_rv_remove_unique_stats`, mark that BTID `deleted` in the restored hash of every `TRAN_UNACTIVE_2PC_PREPARE` transaction (restart undo is single-threaded and runs after the restore). Alternatively, record this as a known limit. Evidence: source, level 2–3. Decisive check: an XA in-doubt transaction, a rolled-back online unique build, a new table created before `xa_commit`, then `checkdb`. |
+| T6 | P4, TC diagnostics | When `check_unique` fails, `write_nok` gets only `'$got'` (`cbrd_28200.sh:215-218`). If `SHOW INDEX HEADER` errors out or times out, `got` is empty and the cause is lost, because `cleanup` removes `*.log`. Suggestion: `nok_log ${step}_${t}_${idx}_header.log "<message>"` (the TC already defines `nok_log`; shell writing rules ask for the log or a cause). The older COUNT check in `check()` has the same pattern. Also, "Both must equal…" (lines 24-27) is now ambiguous after the inserted SHOW INDEX HEADER sentence. |
+| P-2 | P4, pre-existing, not introduced | `btree_get_unique_statistics` returns without `pgbuf_unfix` when `btree_get_root_header` returns NULL (`btree.c:6932-6936`), which leaks a READ latch on that page. It is reachable only through foreign-page cases such as `U3`. Separate issue. |
+
+Rejected candidate: **SS-3** (a TM rollback of a restored in-doubt transaction visits a gone index in `log_update_global_btid_online_index_stats`). It is not newly exposed by the restore: undo of `RVBT_MVCC_INCREMENTS_UPD` re-creates the same entries (`btree.c:23364-23398`), so the pre-PR abort path already visited those indexes. The deeper question, undo into a B-tree destroyed by restart undo, is pre-existing and outside this PR.
+
+### TC coverage of `42a798436a`
+
+The `w` index (keys 0, nulls and oids non-zero) catches a pack filter that tested only `num_keys == 0`. The TC does not exercise the gone-index skip, continue-after-error, or the "no record" prepare. These were verified by source reading, the model and the author's gdb injection.
+
+### Checks run for round 3
+
+| Check | Result | Evidence (run directory) |
+|---|---|---|
+| Debug `configure` + build (`debug_gcc`, `SUPPORT_XA=true`) of `42a798436a` | All engine, client and JDBC targets built. **2 `unit_tests/oos` objects fail to compile**: `test_oos_vacuum_server.cpp:1243` and `test_oos_real_vacuum_server.cpp` call `heap_alloc_new_pages` with 5 arguments, but it now takes 6 (develop CBRD-27761 bestspace map). This is **pre-existing on base `2e2092fc5d04`**; the PR touches no `unit_tests/` or `heap_file.h`. The build was finished with `-k 0` and installed (`cubrid_rel`: `11.5.0.3229-42a7984`). 0 warnings in the 7 changed files. | `evidence/debug-build*.log`, `debug-install*.log` |
+| Release `-O2 -DNDEBUG -Wall -Werror`, SERVER and SA, the 5 changed `.c` files | 0 errors | `evidence/release-compile.log` |
+| GNU `indent -l120 -lc120`, 7 files | 0 diff lines | `evidence/indent-check.txt` |
+| `RV_fun` ↔ enum | 149 entries (0..148), 0 mismatches; 146/147 bestspace, 148 `RVBT_2PC_UNIQUE_STATS` | `evidence/rvfun-check.txt` |
+| `cubrid-static-check 48ea8e936d..42a798436a` (fix commit only) | 0 cppcheck, 0 clang-tidy, 0 CPD; highest CCN is `logtb_tran_log_unique_stats_for_2pc` 6→8 | `evidence/static-check-fix-commit.md` |
+| Native focused shell TC `cbrd_28200`, head `42a798436a` + TC `560aeafb4` | **OK 69 / NOK 0** (`RUNNER_EXIT=0`, verify `total=1, success=1, fail=0`; 44 unique-index header checks). The first attempt failed in setup because the review worktree had no `cubrid-jdbc` submodule (`XaProbe.java` could not compile). It passed after `git submodule update --init cubrid-jdbc` and a reinstall. | `evidence/tc-verdicts.txt`, `evidence/testkit-verify-final.txt` |
+| Base TC run (develop `2e2092fc5d04`, TC `560aeafb4`) | **Not run.** The author reports NOK 40 (26 index-stat mismatches). The HA reviewer's source model gives 39 (+1 checkdb) NOK. Earlier rounds showed that base fails. | `reviewer-ha-integration-tc/tc_verdict_model.txt` |
+| PR CI on `42a798436a` (`gha-ci 47531527367`) | build (debug and release), `test_medium` and `test_sql` pass. `cubrid-tc-health pr 8674` reports **1 failing TC**: `shell/_40_guava/cbrd_28270` (known develop blocker, unrelated). `Check TC PRs` fails because the TC PRs are still open (expected). | `evidence/ci-tc-health-pr8674.txt` |
+
+Not run: the `U3` probe, a rerun of the gdb gone-index injection, a benchmark for `N6`, and `rv_check_rvfuns` at runtime (covered by the source-text check).
 
 ## Delta re-review (2026-11-28 KST, `681ee7ac4ba8` -> `54eb489e5b96` / TC `053fbe5820b0` -> `9c1d242f5f03`)
 
@@ -112,7 +181,7 @@ None.
 |---|---|---|---|
 | N1 | P3, documented | Open (documented) | **Rollback after a crashed commit.** If the commit was interrupted after some stats-commit records became durable, a TM rollback leaves those k′ values while the rows roll back (statistics 601, heap 600). Optional fix: on abort of a restored in-doubt transaction, log compensating absolute values for the zeroed indexes. |
 | N2 | P3, documentation | **Resolved** | **Compatibility wording.** PR #8674 `## Remarks -> 호환성` and footnote `²` now accurately describe the redo-range crash condition vs. clean-shutdown safety. |
-| N3 | P3 | Open | Indexes with zero deltas and `deleted` indexes are still packed into 146. A read-only XA branch with a non-empty hash also writes the record. Consider skipping zero entries. |
+| N3 | P3 | **Resolved (`42a7984`)** | Indexes with zero deltas and `deleted` indexes are still packed into 146. A read-only XA branch with a non-empty hash also writes the record. Consider skipping zero entries. |
 | N4 | P3 | **Resolved (`a117284`)** | Producer adjacency rule (`146` is immediately before `LOG_2PC_PREPARE`) is now enforced by debug assert in `log_2pc.c`. |
 | N5 | P3, pre-existing pattern | Open (comment updated) | The commit-side `log_append_redo_data2` still drops the stats-commit record silently on OOM. `new char[]` in `log_rv_get_unzip_log_data` is unguarded and reachable from the restore pass (fatal on failure, now noted in `log_recovery.c` comment). |
 | D1 | P3, pre-existing hygiene | **Resolved (`d79390ec95`)** | `logtb_rv_2pc_restore_unique_stats` now checks `length < OR_INT_SIZE` before `OR_GET_INT (datap)`. |
@@ -145,7 +214,7 @@ The private TC adds an XA prepared-transaction restart shell test modeled on the
 | ID | Priority | Status | Comment |
 |---|---|---|---|
 | T1 | P3, TC defect | **Resolved (`8f19dbd`)** | `case3` now waits for checkpoint completion (`-978`) rather than start (`-977`); `case2` adds a guard checking no checkpoint ran between decision and kill. |
-| T2 | P3, coverage | Open | `COUNT(*)` observes only the PK index's object count. The UNIQUE index, null count and key count are checked only by the final `checkdb -S`. |
+| T2 | P3, coverage | **Resolved (TC `560aeafb4`)** | `COUNT(*)` observes only the PK index's object count. The UNIQUE index, null count and key count are checked only by the final `checkdb -S`. |
 | T3 | P2, coverage (manual by author) | Open | Not automated in the TC: a 146 record spanning a log page or compressed, and a commit interrupted after a stats-commit record (verified manually by the author with fault injection and strace). |
 | T4 | P3, coverage | Open | NULL keys, and branches whose net statistics change is zero. |
 | T5 | info | Open | Requires a `CCI_XA` (`SUPPORT_XA=true`) engine build and CTP `wait_until`. |
@@ -154,7 +223,7 @@ The private TC adds an XA prepared-transaction restart shell test modeled on the
 
 | ID | Priority | Risk | Next check |
 |---|---|---|---|
-| U1 | P3 | **A restored BTID whose index is gone.** An online unique-index build can be rolled back at restart while a prepared transaction still has that index in its restored hash (`logtb_complete_mvcc` asserts in debug on commit; rollback path iterates restored entries). Attribute: no-restart variant pre-existing; restart variant new. Evidence: source only, level 2. | Online unique index + XA branch + kill during the build, then commit and rollback. Hardening: validate restored BTIDs or skip on failure. |
+| U1 | P3, **resolved on the commit path (`42a7984`); residual `U3`** | **A restored BTID whose index is gone.** An online unique-index build can be rolled back at restart while a prepared transaction still has that index in its restored hash (`logtb_complete_mvcc` asserts in debug on commit; rollback path iterates restored entries). Attribute: no-restart variant pre-existing; restart variant new. Evidence: source only, level 2. | Online unique index + XA branch + kill during the build, then commit and rollback. Hardening: validate restored BTIDs or skip on failure. |
 | U2 | — | Author-measured scenarios not independently replayed in this review: delay injection between stats-commit record and `LOG_COMMIT`, compressed/page-spanning 146 records read from archives, and old/new binary compatibility. | Optional |
 
 ## Pre-existing defect (separate issue, not caused by this PR)
@@ -180,4 +249,5 @@ Not run: gdb crash-point injection, the U1 probe, old-binary restart, `diagdb -d
 
 - **Initial review (`aff1bae`, 2026-11-26):** Five specialist reviewers (recovery, 2PC state/concurrency, systems/C++, HA/storage/perf, TC adequacy) + build/TC worker; bounded mode.
 - **Delta re-review (`681ee7ac4b`, 2026-11-27):** Two specialist reviewers (`rev-rec`, `rev-tc`) covering engine delta `a117284`, `develop` merge `681ee7ac4b`, TC delta `8f19dbd` + `053fbe58`, CI run `45852709587`, and independent `SQ-Delta`, plus a shell build/test worker (`build`).
+- **Delta re-review round 3 (`42a798436a`, 2026-12-08):** Three specialist reviewers (systems+storage on opus, recovery+concurrency on sonnet, HA+integration+TC on opus; shared question on `logtb_unique_stats_index_exists` given to the first two) plus coordinator build, static check and TC run. Bounded mode, no hard cap, account ai3. Reviewer reports, model and evidence are kept in the local run directory `CBRD-28200-pr8674-delta-42a798436a`.
 - **Mini delta re-review (`54eb489e5b`, 2026-11-28):** Coordinator source/merge audit of `d79390ec95` (+16/−2) + `develop` merge `54eb489e5b` + shell build/test worker (`build`); bounded mode without a hard cap. Account-wide usage cannot be attributed to individual agents.

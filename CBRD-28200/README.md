@@ -6,4 +6,4 @@ Related PRs: [CUBRID/cubrid#8674](https://github.com/CUBRID/cubrid/pull/8674) (e
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
-| [pr8674-review.md](pr8674-review.md) | Code review of PR #8674 through head `54eb489e5b` (prior `aff1baed63` + `681ee7ac4b` + delta `d79390ec95` / merge `54eb489e5b` + TC `9c1d242f5f`): no confirmed findings, exactly-once crash-point analysis, safety facts, head/base TC runs (head OK 25/25), resolved `N2`/`N4`/`T1`/`D1`/`D2`, pre-existing 2PC checkpoint window | 2026-11-26 | 2026-11-28 | Review PR #8674 and its TC PR and decide approval |
+| [pr8674-review.md](pr8674-review.md) | Code review of PR #8674 through head `42a798436a` (prior `aff1baed63` + `681ee7ac4b` + `54eb489e5b`; round 3 delta `42a798436a` + rcvindex 148 renumbering + TC `560aeafb4`, head OK 69/69): no confirmed findings, new non-blocking `N6`/`N7`/`U3`/`T6`/`P-2`, exactly-once crash-point analysis, safety facts, head/base TC runs (head OK 25/25), resolved `N2`/`N4`/`T1`/`D1`/`D2`, pre-existing 2PC checkpoint window | 2026-11-26 | 2026-12-08 | Review PR #8674 and its TC PR and decide approval |
