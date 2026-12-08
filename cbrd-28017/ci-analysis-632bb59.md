@@ -1,4 +1,92 @@
-# CI analysis — PR #8837 (CBRD-28017) at 632bb59a78 (warning report)
+# CI analysis — PR #8837 (CBRD-28017) at 632bb59a78
+
+This file holds two snapshots of the same head and run. The 2026-12-08 shell-scoped analysis comes first. The 2026-12-03 warning report follows it unchanged.
+
+## 2026-12-08 update: `test_shell` analysis with exact merge-base comparison
+
+Analysis date: 2026-12-08 21:57 KST. Requested by Herdr Commander (Space `ci-analyze-8837-8889`): find the cause of the `likely_new` shell failure `bug_bts_6428.sh` and decide whether a force merge is safe.
+
+### Result
+
+- **`bug_bts_6428.sh` is not a PR regression. It is a CTP runner race.** Both testcase checks passed in 28 s. The CTP `TestMonitor` then added ` : NOK timeout`. Its own log reads `[RESOLVE] 1200 timeout detected (actual: 1796229470 seconds)`. 1796229470 is the Unix time of the case start (2026-12-03 01:37:50 KST). So the monitor subtracted the sentinel `startTime = -1`, not a real start time. The same signature occurs on `develop` run 47535943006 (`bug_bts_8270.sh`, 108 s, `actual: 1796489432 seconds`), which contains no PR code. PR relation: **unlikely**. Confidence: **high**.
+- The other 2 head failures (`cbrd_27139`, `cbrd_28270`) are `also_observed_on_base` on the exact merge base `fc874e82ad`. They are now covered by `cubrid-tcr` rules and `cubrid-tc-health` reports them as `known_blocker` (CBRD-28579, CBRD-28580).
+- **Force merge is not possible now.** `pr-final-merge-handoff force-merge-plan --pr 8837` has one blocker: `likely_new failure(s) cannot be force-merged: bug_bts_6428.sh`. `cubrid-tc-health` still reports `likely_new` and `force_merge_eligible: false`. The engine reviewer gate passes (H2SU and hornetmj APPROVED). Both TC PRs change 0 files (action `close`).
+- **Next action:** rerun the failed shell cases with `/run rerun 46894622520` through `cubrid-ci-trigger`. The runner race is very unlikely to repeat on the same case. When the only remaining failures are `known_blocker`, run `/cubrid-pr-merge 8837`. A code change is not needed. No `/run` or comment was posted by this analysis.
+
+### Scope and evidence
+
+| Item | Value |
+|---|---|
+| Head | `632bb59a78ebe8faad1fb128734c3df4a7d4c94a`, run [46894622520](https://github.com/CUBRID/cubrid/actions/runs/46894622520) attempt 1 |
+| Requested suites | `test_shell` only. The default 4-suite collection again failed `test_sql` with an immutable-evidence mismatch on `test_sql/raw/github/collect.log` (`identity_or_integrity`, collect exit 4, `report_mode: warning`). `gha-ci: test_sql` is SUCCESS at this head. The shell-only collection is complete. |
+| Collector | `cubrid-ci 0.2.0 (16d01291fab2, release)`. Shell-only collect exit 0, verify exit 0, assessment `complete`/`validated`, `report_mode: full`, `comparison_scope: validated_cases_only` |
+| Head observation | `pr-8837/632bb59a78.../observations/20261208T124640.037881601Z-3908532-0` |
+| Exact merge base | `fc874e82ad819596628c9503d260dfd7b7b0756a` (target `develop` at `09a34bf50c`), run [46915165735](https://github.com/CUBRID/cubrid/actions/runs/46915165735) attempt 1, `baseline: validated_exact`, observation `commits/fc874e82ad.../observations/20261208T124652.462153463Z-3909855-0` |
+| Testcase revisions | head: private-ex `c6092102c7` (`tc/pr-8837`); base: `0c6a7c0450` (`develop`). `shell/_06_issues/_12_2h/bug_bts_6428/` is identical in both revisions. |
+| CTP | `ctp_sha 44c5ee87065f` (`develop`, "Deploy new build artifacts refer to 719b58167e"), `testcase_timeout_in_secs=1200` (`main_snapshot.properties` in shard 18 `ctp_log.tgz`) |
+
+| Suite | Head counts | Base counts |
+|---|---|---|
+| `test_shell` | 3767 tests: 3734 passed, 2 failures, 1 error, 30 skipped | 3767 tests: 3735 passed, 2 failures, 0 errors, 30 skipped |
+
+### Failure inventory (`test_shell`)
+
+| Testcase | Shard | Result | Baseline | tc-health (cached 2026-12-08T12:56Z) | tcr verdict | PR relation | Confidence |
+|---|---|---|---|---|---|---|---|
+| `shell/_06_issues/_12_2h/bug_bts_6428/cases/bug_bts_6428.sh` | 18 | error (`NOK timeout`) | `additional_on_head` | `likely_new` | `no_match` (signature added, see below) | unlikely | high |
+| `shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh` | 41 | failure | `also_observed_on_base` | `known_blocker` (CBRD-28579) | `known` | unlikely | high |
+| `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh` | 15 | failure | `also_observed_on_base` | `known_blocker` (CBRD-28580) | `unknown` (fix presence unknown) | unlikely | high |
+
+Reconciliation: head 3 = shared 2 + additional 1 + uncomparable 0. Base-only: 0.
+
+### Root cause of `bug_bts_6428.sh`: CTP monitor uses `startTime = -1`
+
+Observed:
+
+- JUnit (shard 18): `time="29.245"`, one `<error>`. The result list is ` : NOK timeout` (empty case name), `bug_bts_6428-1 : OK`, `bug_bts_6428-2 : OK`. The console shows the whole script (`createdb`, 3× `csql -i create.sql`, no `ERROR`, no core, `server stop`, `deletedb`, `finish`).
+- The shard artifact `ctp_log.tgz` holds `monitor_local.log`, which has 2 lines: `[RESOLVE] 1200 timeout detected (actual: 1796229470 seconds) for .../bug_bts_6428.sh, cleaning up processes...` and `[RESOLVE] KILL TESTCASE TREE (bug_bts_6428.sh):` (empty).
+- `feedback.log` has `[RESOLVE] 1200 + timeout (actual: 1796229470 seconds)`. The `ps` output in it shows no `cub_*` process and only CTP helper shells at 01:37, so the cleanup ran before the case script started any server.
+- The previous case on this worker (`_07_ltrim.sh`) ended at 01:37:49. `bug_bts_6428.sh` began at 01:37:50 (`begin_time=1796229470`). The `Run CTP` step took 2228 s, equal to the sum of the shard's case times (2225 s). There is no hidden long run.
+- CTP source at `44c5ee87065f`:
+  - `CTP/shell/src/com/navercorp/cubridqa/shell/main/Test.java:149` sets `startTime` after the per-case reset.
+  - `Test.java:224` sets `startTime = -1` in `finally`. Neither write takes the `test` lock.
+  - `TestMonitor.java:216` returns when `test.startTime <= 0`.
+  - `TestMonitor.java:221` and `TestMonitor.java:225` read the volatile `test.startTime` again to compare and compute the elapsed time.
+  - `TestMonitor.java:237-241` adds `NOK timeout` to the current case's result list when `isTimeOut` is false.
+- A 12-day Chronicle scan of 440 retained shell ERROR executions found 26 `NOK timeout` cases. 24 ran for more than 1200 s, which are real timeouts. 2 ran for less than 1200 s: this case, and `develop` run [47535943006](https://github.com/CUBRID/cubrid/actions/runs/47535943006) shard 48 `bug_bts_8270.sh` (108 s, all 3 checks OK, `actual: 1796489432 seconds`, which is again the case-start Unix time).
+
+Inference: the monitor read a positive `startTime` at line 216, from the case that was ending. The worker then reached `finally` (`startTime = -1`) and started `bug_bts_6428.sh`, which reset `isTimeOut` and cleared the result list. The monitor then read `-1` at lines 221/225. Thus `now + 1 ms` exceeded 1200 s, and the monitor wrote `NOK timeout` into the new case's result list. The exact interleaving is inferred. The `-1` operand is shown by the `actual:` value.
+
+- Unknown: the exact thread interleaving and how often the race occurs per shard.
+- Falsifier: a `NOK timeout` on this case whose `actual:` value is a real elapsed time (≥ 1200 s), or a repeat of this failure on a rerun of the same head.
+- Next action (CI owner, not this PR): read `startTime` once into a local in `resolveTimeout`, and check it under the same lock that `Test.runAll` uses for its per-case reset. File it in the CUBRIDQA project (CTP). Not filed by this analysis.
+
+### PR relation
+
+PR #8837 changes `src/storage/oos_file.{cpp,hpp}` (OOS best-page header-access errors) and `unit_tests/oos/test_oos_growth_sweep.cpp`. The failing item is written by the CTP Java monitor, not by the testcase or the engine. Both testcase checks passed. The same item appears on `develop` without this PR. The exact merge base passed `bug_bts_6428.sh` (it is not in the base failure list).
+
+### History, duplicates, and registry writes
+
+- `cubrid-tcc 0.3.0`: `sync-data --run 46894622520 --suite test_shell --revisit-limit 0` succeeded. `history` for `bug_bts_6428.sh` returns `UNKNOWN_HISTORY` (coverage gaps). Run 46894622520 shard 18 is the only indexed failure. `cubrid-tc-health`: 1 failure / 1894 passes (14 days), `flaky_groups: 0`.
+- `cubrid-jira-dup candidate-find`: no CBRD match for the CTP monitor race (nearest: CBRD-27155, CBRD-24305, both unrelated). CTP issues are in CUBRIDQA, which the tool does not index.
+- `cubrid-tcr 0.2.1` writes (actor `claude-ci-analyze-8837-8889`):
+  - signature `bug-bts-6428-ctp-monitor-spurious-timeout` (`--text " : NOK timeout"`). The rerun `check --record` gives `added`.
+  - note on `bug_bts_6428.sh` (CTP monitor evidence) and note on `bug_bts_8270.sh` (the `develop` recurrence).
+  - `cubrid-tc-health refresh --wait` completed. The classification stays `likely_new`, because only a rule changes it.
+- Proposed rule (not approved; user decision): after a CUBRIDQA issue exists for the CTP race, `cubrid-tcr rule add` for `bug_bts_6428.sh` matching `bug-bts-6428-ctp-monitor-spurious-timeout`. This is an alternative to the rerun for unblocking `/cubrid-pr-merge`.
+
+### TC merge gate
+
+`github-actions: Check TC PRs` is still FAILURE. Both TC PRs (cubrid-testcases#4575, private-ex#5276) change 0 files. `/cubrid-pr-merge 8837` handles them (action `close`). This is separate from the regression result.
+
+### Evidence files (temporary)
+
+`/mnt/nvme/data-5/tmp/claude-1000/-home-vimkim-temp-ci-analyze-8837-8889/b713a2a7-0658-48bd-9c51-8bf934d4b9ef/scratchpad/`:
+`pr8837-shell/{status,result,verify,assessment,base-result,base-verify}.json` (`status.json` is in `pr8837/`), `art-8837-s18/{feedback.log,ctp_log.tgz}`, `art-dev-47535943006-s48/feedback.log`, `TestMonitor-44c5ee8.java`, `Test-44c5ee8.java`, `timeout_scan.tsv`, `tcr-8837-2.json`, `dup-ctp.json`, `fmplan-8837.json`.
+
+---
+
+## 2026-12-03 warning report (preserved)
 
 > **WARNING: This is a bounded warning report. The snapshot does not support a regression conclusion or a root-cause conclusion.**
 > The `cubrid-ci verify` result for the head observation is `incomplete`. The collector could not validate `test_sql`, because its JUnit and `summary_info` do not agree (19 PL/CSQL cases are missing from the JUnit). `report_mode.py` permits `warning` only (`regression_conclusions_allowed: false`, `comparison_scope: none`). The exact merge-base baseline is `unavailable`, because the merge-base CI run is still running.
