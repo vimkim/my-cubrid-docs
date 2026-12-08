@@ -1,0 +1,35 @@
+    Start 41: test_oos_delete_server
+2/3 Test #41: test_oos_delete_server ...........SIGTRAP***Exception:   1.29 sec
+##### Starting SERVER_MODE Server For OOS Vacuum Testing #####
+[ RUN      ] OosDeleteServerTest.OosDeleteBasic
+[       OK ] OosDeleteServerTest.OosDeleteBasic (0 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteThenReadFails
+[       OK ] OosDeleteServerTest.OosDeleteThenReadFails (0 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteMultiChunk
+[       OK ] OosDeleteServerTest.OosDeleteMultiChunk (0 ms)
+[ RUN      ] OosDeleteServerTest.OosUpdatePattern
+[       OK ] OosDeleteServerTest.OosUpdatePattern (0 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteRestoresFreeSpace
+[       OK ] OosDeleteServerTest.OosDeleteRestoresFreeSpace (0 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteLarge160KBMultiChunk
+[       OK ] OosDeleteServerTest.OosDeleteLarge160KBMultiChunk (3 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteSlotBecomesUnknown
+[       OK ] OosDeleteServerTest.OosDeleteSlotBecomesUnknown (0 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteStampMismatchAndGoneHeadAreCleanNoOps
+[       OK ] OosDeleteServerTest.OosDeleteStampMismatchAndGoneHeadAreCleanNoOps (0 ms)
+[ RUN      ] OosDeleteServerTest.OosDeleteStaleReferenceAfterSlotReuseKeepsLiveChain
+[       OK ] OosDeleteServerTest.OosDeleteStaleReferenceAfterSlotReuseKeepsLiveChain (0 ms)
+[ RUN      ] OosDeleteServerTest.ProbeFailedDeleteKeepsItsErrorWhenOosHeaderIsBusy
+PROBE header_held=1 oos_delete_rc=-2 er_errid_after=0
+/home/vimkim/gh/cb/CBRD-28278-pr-9040/unit_tests/oos/test_oos_delete_server.cpp:532: Failure
+Expected equality of these values:
+  stacked
+    Which is: 0
+  rc
+    Which is: -2
+the deferred header best[] flush cleared the error oos_delete returned
+    Start  3: oos_cleanup_db
+3/3 Test  #3: oos_cleanup_db ...................   Passed    0.19 sec
+67% tests passed, 1 tests failed out of 3
+The following tests FAILED:
+ctest exit=8 (test_oos_delete_server SIGTRAP on the probe's EXPECT failure)

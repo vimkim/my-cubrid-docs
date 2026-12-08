@@ -1,0 +1,42 @@
+$ git rev-parse HEAD
+00bdddbcacdda69da8f566e5176abf3104e8acd6
+exit=0
+
+$ grep -n "can_vacuum\|oos_vfid" src/query/vacuum.c
+528:  VFID oos_vfid;		/* OOS file identifier (if any). */
+531:  MVCC_SATISFIES_VACUUM_RESULT can_vacuum;	/* Result of vacuum check. */
+717:static int vacuum_heap_prepare_oos_vfid (THREAD_ENTRY * thread_p, VACUUM_HEAP_HELPER * helper, bool * pages_released);
+1721:  helper.can_vacuum = VACUUM_RECORD_CANNOT_VACUUM;
+1723:  VFID_SET_NULL (&helper.oos_vfid);
+1842:	  /* can_vacuum was evaluated during prepare_record (before any OOS VFID lookup). */
+1843:	  if (helper.can_vacuum == VACUUM_RECORD_REMOVE)
+1848:	  else if (helper.can_vacuum == VACUUM_RECORD_DELETE_INSID_PREV_VER)
+2020:      assert (!VFID_ISNULL (&helper.oos_vfid));
+2021:      error_code = vacuum_oos_reclaim_empty_pages (thread_p, &helper.oos_vfid, &oos_emptied_pages);
+2066:  helper->can_vacuum = VACUUM_RECORD_CANNOT_VACUUM;
+2185:      helper->can_vacuum = mvcc_satisfies_vacuum (thread_p, &helper->mvcc_header, threshold_mvccid);
+2186:      if (helper->can_vacuum == VACUUM_RECORD_REMOVE && !oos_header_waited)
+2188:	  error_code = vacuum_heap_prepare_oos_vfid (thread_p, helper, &oos_header_waited);
+2279:      helper->can_vacuum = mvcc_satisfies_vacuum (thread_p, &helper->mvcc_header, threshold_mvccid);
+2310:      helper->can_vacuum = mvcc_satisfies_vacuum (thread_p, &helper->mvcc_header, threshold_mvccid);
+2311:      if (helper->can_vacuum == VACUUM_RECORD_REMOVE && !oos_header_waited)
+2313:	  error_code = vacuum_heap_prepare_oos_vfid (thread_p, helper, &oos_header_waited);
+2347: * vacuum_heap_prepare_oos_vfid () - Find the OOS file of the heap if the current record needs it.
+2360:vacuum_heap_prepare_oos_vfid (THREAD_ENTRY * thread_p, VACUUM_HEAP_HELPER * helper, bool * pages_released)
+2366:  if (!VFID_ISNULL (&helper->oos_vfid) || !heap_recdes_contains_oos (&helper->record))
+2371:  if (!heap_oos_find_vfid_nowait (thread_p, &helper->hfid, &helper->oos_vfid))
+2382:      error_code = vacuum_oos_find_vfid_for_heap_record (thread_p, &helper->hfid, &helper->record, &helper->oos_vfid);
+2406:  if (VFID_ISNULL (&helper->oos_vfid))
+2430:  assert (helper->can_vacuum == VACUUM_RECORD_DELETE_INSID_PREV_VER);
+2487:      vacuum_log_vacuum_heap_page (thread_p, helper->forward_page, 1, &helper->forward_oid.slotid, &helper->can_vacuum,
+2601:  assert (helper->can_vacuum == VACUUM_RECORD_REMOVE);
+2628:  bool has_oos = (!VFID_ISNULL (&helper->oos_vfid)
+2696:	  int oos_err = vacuum_heap_oos_log_reclaim_intent (thread_p, &helper->oos_vfid, &helper->record, &owner_oid);
+2768:	  int oos_err = vacuum_heap_oos_log_reclaim_intent (thread_p, &helper->oos_vfid, &helper->record, &owner_oid);
+8151:  MVCC_SATISFIES_VACUUM_RESULT can_vacuum;
+8190:	  can_vacuum = VACUUM_RECORD_DELETE_INSID_PREV_VER;
+8195:	  can_vacuum = VACUUM_RECORD_CANNOT_VACUUM;
+8200:      can_vacuum = mvcc_satisfies_vacuum (thread_p, &rec_header, log_Gl.mvcc_table.get_global_oldest_visible ());
+8204:  assert (can_vacuum != VACUUM_RECORD_REMOVE);
+8206:  if (can_vacuum == VACUUM_RECORD_DELETE_INSID_PREV_VER)
+exit=0

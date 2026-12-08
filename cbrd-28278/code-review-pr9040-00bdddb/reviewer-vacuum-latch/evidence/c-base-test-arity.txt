@@ -1,0 +1,7 @@
+$ git show e228a2a9d0:src/storage/heap_file.h | grep -n -A1 "extern int heap_alloc_new_pages"
+886:extern int heap_alloc_new_pages (THREAD_ENTRY * thread_p, HFID * hfid, int npages, VPID * new_page_vpids,
+887-				 PGBUF_WATCHER * new_pg_watcher, cubstorage::bestspace * bestspace);
+$ git show e228a2a9d0:unit_tests/oos/test_oos_real_vacuum_server.cpp | grep -n "heap_alloc_new_pages ("
+1048:  ASSERT_EQ (heap_alloc_new_pages (thread_p, &hfid, 1, &last_vpid, &last_watcher), NO_ERROR);
+1096:	  allocation_finished = heap_alloc_new_pages (thread_p, &hfid, 1, &next_vpid, &next_watcher) == NO_ERROR;
+1431:      ASSERT_EQ (heap_alloc_new_pages (thread_p, &hfid, 1, &home_vpid, &home_watcher), NO_ERROR);
