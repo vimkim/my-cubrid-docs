@@ -1,0 +1,17 @@
+2207a2208,2215
+> 
+> static std::string probe_incompressible (std::size_t n, unsigned seed)
+> {
+>   std::string s (n, 'a');
+>   unsigned x = seed * 2654435761u + 1u;
+>   for (std::size_t i = 0; i < n; ++i) { x = x * 1103515245u + 12345u; s[i] = (char) ('a' + ((x >> 16) % 26)); }
+>   return s;
+> }
+2248c2256
+<     std::string big (6000, 'x');
+---
+>     std::string big = probe_incompressible (6000, 1);
+2277c2285
+<     std::string big (6000, 'y');
+---
+>     std::string big = probe_incompressible (6000, 2);

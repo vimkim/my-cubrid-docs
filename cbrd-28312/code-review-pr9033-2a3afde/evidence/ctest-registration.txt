@@ -1,0 +1,30 @@
+## ctest -N -R deferred_write
+Test project /home/vimkim/gh/cb/CBRD-28312-pr-9033/build_preset_debug_gcc
+  Test  #2: oos_setup_db
+  Test  #3: oos_cleanup_db
+  Test #73: test_oos_sql_deferred_write_preparation
+  Test #74: test_oos_sql_deferred_write_routing
+  Test #75: test_oos_sql_deferred_write_duplicates
+  Test #76: test_oos_sql_deferred_write_updates
+
+Total Tests: 6
+## ctest --show-only=json filters
+oos_setup_db -E env CUBRID=/home/vimkim/.cub/install/CBRD-28312-pr-9033/d
+oos_cleanup_db -E env CUBRID=/home/vimkim/.cub/install/CBRD-28312-pr-9033/d
+test_oos_sql_deferred_write_preparation --gtest_filter=OosSqlDeferredWrite.Ownerless*:OosSqlDeferred
+test_oos_sql_deferred_write_routing --gtest_filter=OosSqlDeferredWrite.RawCopyArea*:OosSqlDeferr
+test_oos_sql_deferred_write_duplicates --gtest_filter=OosSqlDeferredWrite.LoaderQueue*:OosSqlDeferr
+test_oos_sql_deferred_write_updates --gtest_filter=OosSqlDeferredWrite.Update*:OosSqlDeferredWri
+  DuplicateProbesPreserveMultipleUniqueConstraintsAndForeignKeys
+  NonpartitionedUpdateChecksForeignKeysAfterFinalization
+  ScratchReuseAndCleanupAcrossOutcomes
+  NestedPendingRecordsStayIndependent
+  ForeignKeyCascadeWithOosCleansScratch
+  SpilloverMixedOwnershipAndWideColumns
+oos_setup_db runs=48 new_tests=4
+oos_cleanup_db runs=48 new_tests=4
+test_oos_sql_deferred_write_preparation runs=12 new_tests=0
+test_oos_sql_deferred_write_routing runs=13 new_tests=0
+test_oos_sql_deferred_write_duplicates runs=11 new_tests=0
+test_oos_sql_deferred_write_updates runs=8 new_tests=0
+binary total: 48

@@ -1,0 +1,12 @@
+
+=================================================================
+==579546==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 64 byte(s) in 1 object(s) allocated from:
+    #0 0x7fb4bb8b4a07 in __interceptor_malloc (/lib64/libasan.so.6+0xb4a07)
+    #1 0x40260b in prepare /home/vimkim/.local/state/cubrid-code-review/runs/pr-9033-2a3afdeaf9-a1/reviewer-systems-storage/evidence/probe_ss1_leak_pattern.cpp:26
+    #2 0x40291c in run /home/vimkim/.local/state/cubrid-code-review/runs/pr-9033-2a3afdeaf9-a1/reviewer-systems-storage/evidence/probe_ss1_leak_pattern.cpp:38
+    #3 0x402bc6 in main /home/vimkim/.local/state/cubrid-code-review/runs/pr-9033-2a3afdeaf9-a1/reviewer-systems-storage/evidence/probe_ss1_leak_pattern.cpp:47
+    #4 0x7fb4bb0295cf in __libc_start_call_main (/lib64/libc.so.6+0x295cf)
+
+SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).

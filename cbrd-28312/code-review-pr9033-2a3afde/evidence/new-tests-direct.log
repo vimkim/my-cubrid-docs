@@ -1,0 +1,43 @@
+[0mdirenv: loading ~/gh/cb/CBRD-28312-pr-9033/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-28312-pr-9033/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-28312-pr-9033/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-28312-pr-9033/build_preset_debug_gcc
+Note: Google Test filter = OosSqlDeferredWrite.ScratchReuseAndCleanupAcrossOutcomes:OosSqlDeferredWrite.NestedPendingRecordsStayIndependent:OosSqlDeferredWrite.ForeignKeyCascadeWithOosCleansScratch:OosSqlDeferredWrite.SpilloverMixedOwnershipAndWideColumns
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+##### Starting Server For OOS SQL Testing #####
+will be written at ./test_oos_sql_log
+[----------] 4 tests from OosSqlDeferredWrite
+[ RUN      ] OosSqlDeferredWrite.ScratchReuseAndCleanupAcrossOutcomes
+/home/vimkim/gh/cb/CBRD-28312-pr-9033/unit_tests/oos/sql/test_oos_sql_deferred_write.cpp:2257: Failure
+Expected: (thread_p->m_pending_record_scratch.payload_buf) != (nullptr), actual: NULL vs (nullptr)
+
+/home/vimkim/gh/cb/CBRD-28312-pr-9033/unit_tests/oos/sql/test_oos_sql_deferred_write.cpp:2287: Failure
+Expected: (heap_oos_finalize_record (thread_p, &class_oid, &rec, &failed)) != (0), actual: 0 vs 0
+
+[  FAILED  ] OosSqlDeferredWrite.ScratchReuseAndCleanupAcrossOutcomes (94 ms)
+[ RUN      ] OosSqlDeferredWrite.NestedPendingRecordsStayIndependent
+/home/vimkim/gh/cb/CBRD-28312-pr-9033/unit_tests/oos/sql/test_oos_sql_deferred_write.cpp:2342: Failure
+Expected equality of these values:
+  heap_oos_finalize_record (thread_p, &class_oid, &inner_rec, &inner)
+    Which is: -2
+  0
+
+[  FAILED  ] OosSqlDeferredWrite.NestedPendingRecordsStayIndependent (210 ms)
+[ RUN      ] OosSqlDeferredWrite.ForeignKeyCascadeWithOosCleansScratch
+[       OK ] OosSqlDeferredWrite.ForeignKeyCascadeWithOosCleansScratch (129 ms)
+[ RUN      ] OosSqlDeferredWrite.SpilloverMixedOwnershipAndWideColumns
+[       OK ] OosSqlDeferredWrite.SpilloverMixedOwnershipAndWideColumns (40 ms)
+[----------] 4 tests from OosSqlDeferredWrite (475 ms total)
+
+[----------] Global test environment tear-down
+##### Stopping Server For OOS SQL Testing #####
+[==========] 4 tests from 1 test suite ran. (733 ms total)
+[  PASSED  ] 2 tests.
+[  FAILED  ] 2 tests, listed below:
+[  FAILED  ] OosSqlDeferredWrite.ScratchReuseAndCleanupAcrossOutcomes
+[  FAILED  ] OosSqlDeferredWrite.NestedPendingRecordsStayIndependent
+
+ 2 FAILED TESTS
+direct exit=1
