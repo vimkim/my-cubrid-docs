@@ -1,0 +1,27 @@
+# F1 regression: new test vs old libcubrid (install from 00bdddbc, LD_LIBRARY_PATH precedence) and vs new libcubrid
+## run with stale install (libcubrid md5 30ceab08..., installed 16:42 from 00bdddbc)
+41: [ RUN      ] OosDeleteServerTest.FailedDeleteKeepsItsErrorWhenOosHeaderIsBusy
+41: /home/vimkim/gh/cb/CBRD-28278-pr-9040/unit_tests/oos/test_oos_delete_server.cpp:532: Failure
+41: Expected equality of these values:
+41:   stacked
+41:     Which is: 0
+41:   rc
+41:     Which is: -2
+41: the deferred header best[] flush cleared the error oos_delete returned
+41: 
+13/82 Test #41: test_oos_delete_server ........................SIGTRAP***Exception:   1.31 sec
+	 41 - test_oos_delete_server (SIGTRAP)
+## second stale run
+41: [ RUN      ] OosDeleteServerTest.FailedDeleteKeepsItsErrorWhenOosHeaderIsBusy
+41: /home/vimkim/gh/cb/CBRD-28278-pr-9040/unit_tests/oos/test_oos_delete_server.cpp:532: Failure
+41: Expected equality of these values:
+41:   stacked
+41:     Which is: 0
+41:   rc
+41:     Which is: -2
+41: the deferred header best[] flush cleared the error oos_delete returned
+41: 
+## run with fresh install of ea5ffbdf (build lib mtime 20:20:59 kept by cmake install; installed md5 a3eb317f..., previously 30ceab08...)
+13/82 Test #41: test_oos_delete_server ........................   Passed    2.32 sec
+41: [       OK ] OosDeleteServerTest.FailedDeleteKeepsItsErrorWhenOosHeaderIsBusy (10 ms)
+41: [ RUN      ] OosDeleteServerTest.FailedDeleteKeepsItsErrorWhenOosHeaderIsBusy
