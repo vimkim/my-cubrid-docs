@@ -1,0 +1,11 @@
+# CBRD-28187
+
+Documents for JIRA [CBRD-28187](https://jira.cubrid.org/browse/CBRD-28187) (Evaluate removing or lightening the OOS read head-page sector-allocation check). Engine branch `vimkim/cubrid:CBRD-28187` (`e4c3c1ccb7`) over `develop` `e228a2a9d0`.
+
+Last modified: 2026-12-08 (Asia/Seoul).
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [report.md](report.md) | Safety analysis (`CBRD-26950`, `CBRD-27981`, CDC/flashback, `CBRD-27579`, `CBRD-27237`), lock-free `DISK_STAB_SNAPSHOT` design, before/after `release_gcc` benchmarks, and `debug_gcc`/`release_gcc_unit` test results | 2026-12-08 | 2026-12-08 | Evidence-backed design choice and verification record for CBRD-28187 |
+| [pr-body.md](pr-body.md) | PR body (Korean) for `vimkim/cubrid:CBRD-28187` targeting `CUBRID/cubrid:develop` | 2026-12-08 | 2026-12-08 | Draft PR to `CUBRID/cubrid:develop` |
+| [pr-context.md](pr-context.md) | PR draft context: source commit, static check dispositions, authorized operations, and execution results | 2026-12-08 | 2026-12-08 | Publication bookkeeping |
