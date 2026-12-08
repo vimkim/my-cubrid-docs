@@ -1,6 +1,6 @@
 # CBRD-28187
 
-Documents for JIRA [CBRD-28187](https://jira.cubrid.org/browse/CBRD-28187) (Evaluate removing or lightening the OOS read head-page sector-allocation check). Engine branch `vimkim/cubrid:CBRD-28187` (`e4c3c1ccb7`) over `develop` `e228a2a9d0`.
+Documents for JIRA [CBRD-28187](https://jira.cubrid.org/browse/CBRD-28187) (Evaluate removing or lightening the OOS read head-page sector-allocation check). Engine branch `vimkim/cubrid:CBRD-28187` (`e4c3c1ccb7`) over `develop` `e228a2a9d0`; PR: [CUBRID/cubrid#9030](https://github.com/CUBRID/cubrid/pull/9030) (Draft).
 
 Last modified: 2026-12-08 (Asia/Seoul).
 

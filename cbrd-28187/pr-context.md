@@ -38,7 +38,7 @@ Standing authorization in kickoff prompt (2026-12-08):
 
 ## Publication Log
 
-- Docs checks & landing: pending
-- Source push to `vk`: pending
-- Draft PR create: pending
-- `cubrid-pr-flow start`: pending
+- Docs checks & initial landing (`main`): `c7bbbbfe` (passed `check-pr-material.sh`)
+- Source push to `vk`: `e4c3c1ccb708ed7684ab0ef68b93d5116a1155a1` (`vk/CBRD-28187`)
+- Draft PR create: [CUBRID/cubrid#9030](https://github.com/CUBRID/cubrid/pull/9030) (`isDraft: true`, body matches `cbrd-28187/pr-body.md`)
+- `cubrid-pr-flow start --pr 9030 --ticket CBRD-28187 --json`: started (`review.tab_id: w2YX:t2`, `greptile_state: requested`, `ci.request_id: 212`, receipt `https://github.com/CUBRID/cubrid/pull/9030#issuecomment-7507644098`)
