@@ -5,7 +5,7 @@ OOS(Out-of-row Overflow Storage) 구현에 대한 최종 리뷰([PR #7990](https
 - 동시 OOS INSERT 시 `heap_oos_find_vfid_internal`의 불필요한 힙 헤더 `PGBUF_LATCH_WRITE` 경합 제거 (#1)
 - OOS reclaim 경로(`oos_delete_chain` / `oos_stats_record_delete`)에서 단일 청크·동일 페이지 연속 청크의 이중 페이지 fix 제거 및 OOS 헤더 통계 갱신 배치화 (#2)
 - `VACUUM_RECORD_DELETE_INSID_PREV_VER` 전용 live OOS 행에 대한 힙 헤더 OOS VFID 조회 생략 (#3B)
-- `heap_attrinfo_determine_disk_layout`의 행당 컬럼 크기 벡터(`std::vector<int>`) 동적 할당 및 일반 행(non-OOS) 대상 중복 크기 계산 제거 (#4)
+- 9개 이상 컬럼을 가진 테이블에서 `heap_attrinfo_determine_disk_layout`의 행당 컬럼 크기 벡터(`std::vector<int>`) 동적 할당 제거 (#4)
 - `OR_CLASSREP::has_oos_force_outline` 플래그 및 `HEAP_SCANCACHE` 캐싱으로 non-`FORCE_OUTLINE` 테이블의 client copyarea/workspace 경로(`locator_finalize_oos_record`)에서 행당 `heap_classrepr_get` 반복 호출 제거 (#5)
 - `cubload::server_object_loader::collect_class_recdes` 배치 플러시 한계 판정의 `capacity()` 오용을 `size()`로 수정 (#6)
 - 설계·의존성 사유로 미변경한 #3A(ADR-0008 크래시 안전성), #7(`CBRD-28274` 게이트), #8(wide table 측정 과제)의 정량 실측 근거 확보
@@ -21,14 +21,15 @@ OOS(Out-of-row Overflow Storage) 구현에 대한 최종 리뷰([PR #7990](https
 ### 2. OOS reclaim 동일 페이지/단일 청크 최적화 및 헤더 통계 배치화 (`src/storage/oos_file.cpp`)
 - `oos_delete_chain`에 단일 청크(`next_chunk_oid`가 null) 직접 `WRITE` 고정 fast path를 추가해 `oos_collect_chain_prefix`의 선행 `READ` 고정을 제거했습니다(단, 결함 주입 테스트 `FI_TEST_OOS_RECLAIM_HEAD_FIX_TIMEOUT` 활성 시 기존 2단계 경로 유지).
 - 다중 청크 체인 삭제 루프에서 다음 청크가 동일 페이지이면 `pgbuf` `WRITE` 래치를 유지한 채 연속 처리하고 페이지 이탈/완료 시에만 `oos_reclaim_finish_page` 및 unfix를 수행합니다.
-- `oos_stats_record_delete` / `oos_stats_flush_header_updates` 및 `oos_reclaim_batch_context`를 도입해 reclaim 배치(`oos_rv_reclaim_on_postpone`, 2건 이상 `oos_reclaim_notified_chains`) 동안 동일 페이지 `WRITE` 래치 유지 및 OOS 헤더 페이지(`best[]`) 갱신 지연·중복 병합(최대 `32`개 페이지 엔트리 버퍼) 후 1회 conditional flush를 수행하도록 개선했습니다.
+- `oos_delete_chain` / `oos_collect_chain_prefix`에 이미 읽은 `known_head_header`를 전달해 다중 청크 체인 회수 시 head 페이지 중복 `READ`/`WRITE` 고정을 피하도록 개선했습니다.
+- `oos_stats_record_delete` / `oos_stats_flush_header_updates` 및 `oos_reclaim_batch_context`를 도입해 reclaim 배치(`oos_rv_reclaim_on_postpone`, 2건 이상 `oos_reclaim_notified_chains`) 동안 동일 페이지 `WRITE` 래치 유지 및 OOS 헤더 페이지(`best[]`) 갱신 지연·중복 병합(최대 `32`개 페이지 엔트리 버퍼) 후 1회 conditional flush를 수행하도록 개선했습니다(`er_stack_push`/`er_stack_pop` 보호로 지연 헤더 갱신 시 반환 오류 스택 보존).
 
 ### 3. Vacuum live OOS 행 VFID 조회 생략 및 #3A 유지 근거 (`src/query/vacuum.c`)
 - `vacuum_heap_prepare_record`가 `MVCCID threshold_mvccid`를 받아 `REC_RELOCATION`, `REC_BIGONE`, `REC_HOME`에 대해 `helper->can_vacuum = mvcc_satisfies_vacuum(...)`를 먼저 평가하고, `VACUUM_RECORD_REMOVE`일 때만 `vacuum_heap_prepare_oos_vfid`를 호출합니다.
 - **#3A (`has_oos` `REC_HOME` 삭제 시 전체 홈 레코드 undo 로깅)**: ADR-0008에 따라 `RVVAC_HEAP_RECORD_VACUUM` sysop과 `LOG_SYSOP_START_POSTPONE` 사이의 크래시/실패 복구 시 힙 슬롯 복원을 보장하기 위해 compact stub 기반 홈 레코드 undo가 필수이므로 변경하지 않고, 실제 WAL 발생량(1,000행 삭제 시 log append 3,308건 / log page I/O write 98페이지)을 측정해 보고서에 기록했습니다.
 
-### 4. 비-OOS 행 레이아웃 계산 시 행당 벡터 할당 제거 (`src/storage/heap_file.c`)
-- `heap_attrinfo_determine_disk_layout`에서 `small_column_size[8]` 및 `std::vector<int> large_column_size`를 제거해, 대부분의 비-OOS 행에서 발생하던 행당 힙 동적 할당과 사전 크기 계산을 없앴습니다. OOS 강등이 실제로 필요한 경우(`header_size + payload_size + mvcc_extra > oos_inline_target_size`)에만 `pr_data_writeval_disk_size`를 계산합니다.
+### 4. 비-OOS 다중 컬럼 행 레이아웃 계산 시 행당 벡터 할당 제거 (`src/storage/heap_file.c`)
+- `heap_attrinfo_determine_disk_layout`에서 `small_column_size[8]` 및 9개 이상 컬럼 테이블에서 발생하던 행당 `std::vector<int> large_column_size` 힙 동적 할당을 제거했습니다. 첫 번째 루프의 `pr_data_writeval_disk_size` 인라인 크기 합산은 유지하고, 행이 기준(`oos_inline_target_size`)을 초과해 OOS 강등 후보를 선별해야 하는 경우에만 후보 루프에서 컬럼별 크기를 다시 계산하도록 변경했습니다.
 
 ### 5. `FORCE_OUTLINE` 여부 스키마·스캔 캐시 전파 (`src/base/object_representation_sr.{h,c}`, `src/storage/heap_file.{h,c}`, `src/storage/heap_oos.{hpp,cpp}`, `src/transaction/locator_sr.c`)
 - `OR_CLASSREP`에 `has_oos_force_outline` 비트필드를 추가해 클래스 representation 로드 시 `OR_ATTRIBUTE_OOS_STORAGE_FORCE_OUTLINE` 컬럼 유무를 1회 계산합니다.
@@ -61,8 +62,8 @@ OOS(Out-of-row Overflow Storage) 구현에 대한 최종 리뷰([PR #7990](https
 
 ### Test Plan
 
-- **Unit tests (`debug_gcc`)**: `ctest --output-on-failure --no-tests=error` — **82/82 (100%) PASS** (`test_oos_server`, `test_oos_reclaim`, `test_oos_sql_deferred_write`, `test_oos_real_vacuum_snapshots`, `test_oos_real_vacuum_latch_timeout` 등 신규·수정 케이스 포함)
+- **Unit tests (`debug_gcc`)**: `ctest --output-on-failure --no-tests=error` — **82/82 (100%) PASS** (`FailedDeleteKeepsItsErrorWhenOosHeaderIsBusy`, `ForgedSamePageChainsAreReclaimedTailFirstAndTheRerunFinishes`, `BatchStaleStampOnTheHeldPageDeletesNothingTheStampDoesNotName`, `UpdateOverEightColumnsDemotesAndReusesStubs`, `UpdateScancacheOosPrepGateCachesAndResets` 등 신규·보강 케이스 포함)
 - **TLA+ 모델 검증**: `vacuum-slot-undo` 5개 불변식 (`HomeSlotUndoFindsEmptySlot`, `ForwardSlotUndoFindsEmptySlot`, `OosChunkUndoFindsEmptySlot`, `OosReclaimDeletesOnlyItsChain`, `OosReclaimFinishesChain`) — **5/5 PASS** (`6,062 distinct states`, TLC 1.7.4)
-- **CS 동시 OOS INSERT 검증 (`release_gcc`)**: `test_oos_concurrent_insert.py --sessions 8 --rows 1000 --rounds 2` — **PASS** (`failures: []`)
+- **CS 동시 OOS INSERT 검증 (`release_gcc`)**: `test_oos_concurrent_insert.py --sessions 8 --rows 1000 --rounds 2` — **PASS** (`failures: []`, `00bdddbcac` 기준 · 이후 `heap_oos_find_vfid_internal` 무변경)
 - **포맷 검사**: 변경 파일 대상 `indent` / `astyle` 및 `git diff --check` — 이상 없음 (pre-commit codestyle 통과)
-- **정적 분석 및 전체 회귀**: 정적 분석(`cppcheck`) 확인 및 CI (`/run all` — SQL, Medium, Shell, Isolation) 검증 예정
+- **정적 분석 및 전체 회귀**: `cppcheck`(완료 파일 신규 0건; `object_representation_sr.c` 180s 타임아웃) · PMD CPD(신규 0건) 확인 및 CI (SQL, Medium, Shell, Isolation) 검증 예정
