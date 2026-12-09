@@ -18,8 +18,9 @@ https://jira.cubrid.org/browse/CBRD-28017
 
 ## Remarks
 
-- 헤더는 파일의 sticky first page라서 파일이 있는 동안 늘 있습니다. 그래서 페이지 검색 단계(`oos_find_best_page`)의 헤더 접근 실패는 모두 실제 오류로 보고 전달합니다.
-- 새 페이지를 할당하는 growth 단계(`oos_alloc_page_with_reclaim`)는 다르게 동작합니다. 이 단계의 reclaim sweep도 헤더 latch를 잡지만, sweep이 실패하면 `ER_INTERRUPTED` 가 아닌 한 `er_clear ()` 후 할당을 계속합니다. 그래서 검색 단계에서 growth로 fallback했다면 INSERT는 성공할 수 있었습니다. 이 차이는 의도한 것입니다. 검색 단계의 헤더 실패는 이 INSERT가 받은 인터럽트, latch timeout, I/O 오류를 그대로 알립니다. growth 단계의 sweep은 공간 회수를 위한 부가 작업이라서, 인터럽트가 아닌 실패로 INSERT를 실패시키지 않습니다.
+- 헤더는 파일의 sticky first page라서 파일이 있는 동안 늘 있습니다. 그래서 검색 단계(`oos_find_best_page`의 처음 헤더 접근과 동기화 뒤 재fix)의 헤더 접근 실패는 모두 실제 오류로 보고 전달합니다.
+- 새 페이지 할당(`file_alloc`)은 OOS 헤더 페이지를 잡지 않습니다. 그래서 할당으로 넘어갔다면 latch timeout이나 I/O 오류에서도 INSERT는 성공했을 것입니다. 그래도 오류를 돌려주는 이유는 두 가지입니다. 인터럽트나 query timeout을 무시한 채 파일을 키우지 않기 위해서이고, 남은 오류가 다음 단계로 새지 않게 하기 위해서입니다.
+- 반대로 성장 단계의 reclaim sweep(`oos_alloc_page_with_reclaim`) 실패는 `ER_INTERRUPTED`가 아니면 경고 로그를 남기고 `er_clear ()` 뒤 할당을 계속합니다. reclaim은 빈 페이지를 다시 쓰기 위한 최적화일 뿐이고, 회수하지 못한 페이지는 디스크에서 다시 찾을 수 있습니다. 검색 단계의 헤더 실패는 오류로 끝나고 성장 단계의 실패는 무시되는데, 이 차이는 의도한 것입니다.
 - 리뷰어 결정 사항
   - 인터럽트뿐 아니라 latch timeout, I/O 오류도 전달합니다. 일시적 latch timeout에서 INSERT가 실패할 수 있습니다. 특히 `lock_timeout = 0` 세션에서는 다른 스레드가 헤더 latch를 쥐고 있으면 INSERT가 `ER_LK_PAGE_TIMEOUT` 으로 실패합니다. 기본 설정(무한 대기)에서는 latch를 기다립니다.
   - stats 레코드가 없는 헤더는 새 오류 코드 대신 `ER_HEAP_OOS_CORRUPTED_RECORD` 로 알립니다.
@@ -31,3 +32,5 @@ https://jira.cubrid.org/browse/CBRD-28017
 - debug 빌드(`-DUNIT_TEST_OOS=ON`)에서 OOS ctest 전체 73개가 통과했습니다(`ctest -R oos`).
 - 헤더 VPID 전달 변경(`622de8c12c`) 뒤 debug 빌드에서 `ctest -R oos` 73개가 통과했습니다(`test_oos_bestspace`, `test_oos_growth_sweep` 포함). `test_oos_vacuum_server`, `test_oos_real_vacuum_server` 두 실행 파일의 테스트 7개는 실행하지 못했습니다. 두 파일은 `develop` 에서도 `heap_alloc_new_pages ()` 의 인자 수가 맞지 않아 컴파일되지 않습니다(이 PR과 무관).
 - CI: `/run all`
+
+
