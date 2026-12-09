@@ -12,12 +12,14 @@ https://jira.cubrid.org/browse/CBRD-28017
   - `oos_find_best_page_fix_header ()` 를 추가했습니다. 헤더 페이지를 WRITE latch로 fix하고 stats를 읽습니다. 실패하면 오류 코드를 돌려주고 페이지를 쥐지 않습니다. 헤더에 stats 레코드가 없으면 기존 오류 `ER_HEAP_OOS_CORRUPTED_RECORD` 를 설정합니다.
   - `oos_find_best_page ()` 의 처음 헤더 접근(`file_get_sticky_first_page`, fix, stats)과 bestspace 동기화 뒤의 재fix가 모두 이 규칙을 따릅니다. 실패하면 `nullptr` 을 돌려주고 오류는 그대로 남깁니다. 재fix가 `ER_INTERRUPTED` 만 전달하던 예외도 없앴습니다. release 빌드에서 `file_get_sticky_first_page` 가 오류를 남기지 않고 실패하면 `ER_HEAP_OOS_CORRUPTED_RECORD` 를 설정합니다.
   - `file_create`, `recdes_allocate_data_area`, `file_alloc` 실패 뒤의 `assert (false)` 세 개를 지웠습니다. `assert_release_error` 와 오류 반환은 그대로입니다.
+  - `oos_stats_find_page_in_bestspace ()` 는 호출자가 이미 구한 헤더 VPID를 인자로 받습니다. 같은 검색 안에서 `file_get_sticky_first_page` 를 다시 부르지 않으므로, 그 호출에서 잡힌 인터럽트가 오류를 남긴 채 검색이 계속되는 경로가 없어졌습니다. unit test용 `bridge_oos_stats_find_page_in_bestspace ()` 는 지금처럼 헤더 VPID를 직접 구해서 넘깁니다.
 - 두 호출자(`oos_insert_within_page`, `oos_insert_single_page_batch`)는 이미 `nullptr` 이면 `er_errid ()` 를 돌려주므로 바꾸지 않았습니다.
 - `unit_tests/oos/test_oos_growth_sweep.cpp`: 헤더 fix를 한 번 실패시키는 unit-test 전용 hook을 두었습니다. 처음 fix는 `ER_INTERRUPTED`, `ER_PAGE_LATCH_TIMEDOUT`, `ER_GENERIC_ERROR` 세 경우를, 동기화 뒤의 재fix는 `ER_INTERRUPTED`, `ER_PAGE_LATCH_TIMEDOUT` 두 경우를 시험합니다. INSERT가 주입한 오류를 돌려주고, 오류 영역이 그 오류를 유지하고, 파일이 커지지 않는지 확인합니다.
 
 ## Remarks
 
-- 헤더는 파일의 sticky first page라서 파일이 있는 동안 늘 있습니다. 그래서 헤더 접근 실패는 모두 실제 오류로 보고 전달합니다. 새 페이지 할당도 같은 헤더 latch를 다시 잡으므로 fallback으로 얻는 이점이 없습니다.
+- 헤더는 파일의 sticky first page라서 파일이 있는 동안 늘 있습니다. 그래서 페이지 검색 단계(`oos_find_best_page`)의 헤더 접근 실패는 모두 실제 오류로 보고 전달합니다.
+- 새 페이지를 할당하는 growth 단계(`oos_alloc_page_with_reclaim`)는 다르게 동작합니다. 이 단계의 reclaim sweep도 헤더 latch를 잡지만, sweep이 실패하면 `ER_INTERRUPTED` 가 아닌 한 `er_clear ()` 후 할당을 계속합니다. 그래서 검색 단계에서 growth로 fallback했다면 INSERT는 성공할 수 있었습니다. 이 차이는 의도한 것입니다. 검색 단계의 헤더 실패는 이 INSERT가 받은 인터럽트, latch timeout, I/O 오류를 그대로 알립니다. growth 단계의 sweep은 공간 회수를 위한 부가 작업이라서, 인터럽트가 아닌 실패로 INSERT를 실패시키지 않습니다.
 - 리뷰어 결정 사항
   - 인터럽트뿐 아니라 latch timeout, I/O 오류도 전달합니다. 일시적 latch timeout에서 INSERT가 실패할 수 있습니다. 특히 `lock_timeout = 0` 세션에서는 다른 스레드가 헤더 latch를 쥐고 있으면 INSERT가 `ER_LK_PAGE_TIMEOUT` 으로 실패합니다. 기본 설정(무한 대기)에서는 latch를 기다립니다.
   - stats 레코드가 없는 헤더는 새 오류 코드 대신 `ER_HEAP_OOS_CORRUPTED_RECORD` 로 알립니다.
@@ -27,4 +29,5 @@ https://jira.cubrid.org/browse/CBRD-28017
 
 - 수정 전 코드에 새 테스트를 돌리면 INSERT가 `NO_ERROR` 를 돌려주며 실패했습니다(fall-through 재현). 재fix 분기만 수정 전 동작으로 되돌리면 재fix latch timeout 테스트가 같은 방식으로 실패합니다. 수정 후 다섯 테스트가 모두 통과합니다.
 - debug 빌드(`-DUNIT_TEST_OOS=ON`)에서 OOS ctest 전체 73개가 통과했습니다(`ctest -R oos`).
+- 헤더 VPID 전달 변경(`622de8c12c`) 뒤 debug 빌드에서 `ctest -R oos` 73개가 통과했습니다(`test_oos_bestspace`, `test_oos_growth_sweep` 포함). `test_oos_vacuum_server`, `test_oos_real_vacuum_server` 두 실행 파일의 테스트 7개는 실행하지 못했습니다. 두 파일은 `develop` 에서도 `heap_alloc_new_pages ()` 의 인자 수가 맞지 않아 컴파일되지 않습니다(이 PR과 무관).
 - CI: `/run all`
