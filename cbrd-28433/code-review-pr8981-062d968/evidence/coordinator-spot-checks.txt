@@ -1,0 +1,45 @@
+## spot checks at 062d9689d33e087306d83a1caf3af9b94d14ee71
+    {
+      assert (watcher_object->next == NULL);
+      holder->last_watcher = watcher_object->prev;
+    }
+  else if (watcher_object->next != NULL)
+    {
+      (watcher_object->next)->prev = watcher_object->prev;
+    }
+  watcher_object->next = NULL;
+  watcher_object->prev = NULL;
+  watcher_object->pgptr = NULL;
+  watcher_object->curr_rank = PGBUF_ORDERED_RANK_UNDEFINED;
+  holder->watch_count -= 1;
+---
+ */
+void
+heap_clean_get_context (THREAD_ENTRY * thread_p, HEAP_GET_CONTEXT * context)
+{
+  assert (context != NULL);
+
+  if (context->scan_cache != NULL && context->scan_cache->cache_last_fix_page
+      && context->home_page_watcher.pgptr != NULL)
+    {
+      /* Save home page (or NULL if it had to be unfixed) to scan_cache. */
+      pgbuf_replace_watcher (thread_p, &context->home_page_watcher, &context->scan_cache->page_watcher);
+      PGBUF_INIT_WATCHER (&context->home_page_watcher, PGBUF_ORDERED_HEAP_NORMAL, PGBUF_ORDERED_NULL_HFID);
+      PGBUF_INIT_WATCHER (&context->fwd_page_watcher, PGBUF_ORDERED_HEAP_NORMAL, PGBUF_ORDERED_NULL_HFID);
+    }
+
+  if (scan_cache != NULL && scan_cache->cache_last_fix_page && scan_cache->page_watcher.pgptr != NULL)
+    {
+      /* switch to local page watcher */
+      pgbuf_replace_watcher (thread_p, &scan_cache->page_watcher, &context->home_page_watcher);
+    }
+---
+  ret_pgptr = NULL;
+
+  req_page_has_watcher = false;
+  if (req_watcher->pgptr != NULL)
+    {
+      assert_release (false);
+      er_status = ER_FAILED_ASSERTION;
+---
+0b4182f42e Thu Aug 13 14:19:39 2015 +0000 [CUBRIDSUS-17473][CR] Unfix cached page for error exit cases in redistribute operation.
