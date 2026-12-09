@@ -1,6 +1,24 @@
 # CBRD-28550 CI analysis: PR #8889, run 46935939492 (head 5ce783e7e6)
 
-This file holds two snapshots of the same head and run. The 2026-12-08 update comes first. The 2026-12-04 analysis follows it unchanged.
+This file holds the 2026-12-09 rerun result, the 2026-12-08 update for run 46935939492, and the 2026-12-04 analysis (unchanged), newest first.
+
+## 2026-12-09 update: `/run rerun` result and force-merge readiness
+
+- **Operation:** `/run rerun 46935939492` was posted with user approval ([comment](https://github.com/CUBRID/cubrid/pull/8889#issuecomment-7541282766), 2026-12-09T05:21:34Z). New run: [48235412276](https://github.com/CUBRID/cubrid/actions/runs/48235412276). Engine head `5ce783e7e6` and testcase SHA `90fa8cdeb3` (`tc/pr-8889`) are the same as in the source run. Builds were reused. `test_sql`, `test_medium`, and `test_sql_by_cci` carried forward `pass`.
+- **Testcase baseline:** `cubrid-pr-tc-base-check` reported `tc/pr-8889` as stale against the current `develop` in both testcase repositories, because `develop` moved after the source run. The rerun deliberately used the unchanged snapshot. `cbrd_26860` did not change on `develop` after the `tc/pr-8889` base.
+- **`test_shell` rerun (verified bundle, 1 `cubrid-arc-light` shard, 4 cases):**
+
+| Testcase | Rerun result | Classification after the rerun |
+|---|---|---|
+| `shell/_06_issues/_26_1h/cbrd_26860/cases/cbrd_26860.sh` | **pass** (238 s) | no longer failing |
+| `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh` | pass (527 s) | no longer failing |
+| `shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh` | failure | `known_blocker` (CBRD-28579) |
+| `shell/_40_guava/cbrd_26403/cases/cbrd_26403.sh` | failure | `flaky` (CBRD-28419) |
+
+- **Interpretation:** The `pl_executor.cpp:614` assert did not recur on the same head and testcase SHA. This agrees with the 2026-12-08 verdict (rare intermittent PL callback protocol failure, PR relation unlikely). One pass cannot exclude a low-rate PR effect. The open unknown in the 2026-12-08 section (whether PL catalog rows reach the changed OOS or copyarea path) stays open.
+- **Gates after `cubrid-tcc sync-data` and `cubrid-tc-health refresh`:** `cubrid-tc-health pr 8889` reports `force_merge_eligible: true`, recommended action `FORCE_MERGE` (1 `known_blocker`, 1 `flaky`, 0 `likely_new`). `pr-final-merge-handoff force-merge-plan --pr 8889` reports `ready: true` with no blockers. Engine approval: hornetmj (PASS). Both TC PRs have 0 changed files.
+- **Recommendation (not executed):** Run `/cubrid-pr-merge 8889`.
+- **Records:** `cubrid-tcr` note on `cbrd_26860` (rerun pass). work-tracker #1229.
 
 ## 2026-12-08 update: exact merge-base comparison and force-merge decision
 

@@ -1,6 +1,23 @@
 # CI analysis — PR #8837 (CBRD-28017) at 632bb59a78
 
-This file holds two snapshots of the same head and run. The 2026-12-08 shell-scoped analysis comes first. The 2026-12-03 warning report follows it unchanged.
+This file holds the 2026-12-09 rerun result, the 2026-12-08 shell-scoped analysis of run 46894622520, and the 2026-12-03 warning report (unchanged), newest first.
+
+## 2026-12-09 update: `/run rerun` result and force-merge readiness
+
+- **Operation:** `/run rerun 46894622520` was posted with user approval ([comment](https://github.com/CUBRID/cubrid/pull/8837#issuecomment-7541281784), 2026-12-09T05:21:30Z). New run: [48235403524](https://github.com/CUBRID/cubrid/actions/runs/48235403524). Engine head `632bb59a78` and testcase SHA `c6092102c7` (`tc/pr-8837`) are the same as in the source run. Builds were reused. `test_sql`, `test_medium`, and `test_sql_by_cci` carried forward `pass`.
+- **Testcase baseline:** `cubrid-pr-tc-base-check` reported `tc/pr-8837` as stale against the current `develop` in both testcase repositories, because `develop` moved after the source run. The rerun deliberately used the unchanged snapshot. `bug_bts_6428` did not change on `develop` after the `tc/pr-8837` base.
+- **`test_shell` rerun (verified bundle, 1 `cubrid-arc-light` shard, 3 cases):**
+
+| Testcase | Rerun result | Classification after the rerun |
+|---|---|---|
+| `shell/_06_issues/_12_2h/bug_bts_6428/cases/bug_bts_6428.sh` | **pass** (32 s) | no longer failing |
+| `shell/_06_issues/_26_2h/cbrd_27139/cases/cbrd_27139.sh` | failure | `known_blocker` (CBRD-28579) |
+| `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh` | failure | `known_blocker` (CBRD-28580) |
+
+- **Interpretation:** The pass on the same head and testcase SHA agrees with the 2026-12-08 verdict (CTP `TestMonitor` spurious timeout, not a PR regression). One pass does not prove the race. The source evidence (`actual: 1796229470 seconds`) remains the primary proof.
+- **Gates after `cubrid-tcc sync-data` and `cubrid-tc-health refresh`:** `cubrid-tc-health pr 8837` reports `force_merge_eligible: true`, recommended action `FORCE_MERGE` (2 `known_blocker`, 0 `likely_new`). `pr-final-merge-handoff force-merge-plan --pr 8837` reports `ready: false`. Its only blocker is the unaddressed H2SU review [6239294729](https://github.com/CUBRID/cubrid/pull/8837#pullrequestreview-6239294729). That review is APPROVED but contains two opinions: (1) correct the PR body's rationale sentence for `oos_file.cpp:3223`, because the growth reclaim sweep calls `er_clear()` and continues; (2) optionally pass `hdr_vpid` to `oos_stats_find_page_in_bestspace()` to remove the second `file_get_sticky_first_page()` call at `oos_file.cpp:612`.
+- **Recommendation (not executed):** Reply to the H2SU review or update the PR body. Then run `/cubrid-pr-merge 8837`. If opinion 2 is applied as a code commit, the head moves and a new `/run all` is needed before the merge.
+- **Records:** `cubrid-tcr` note on `bug_bts_6428` (rerun pass). work-tracker #1229.
 
 ## 2026-12-08 update: `test_shell` analysis with exact merge-base comparison
 
