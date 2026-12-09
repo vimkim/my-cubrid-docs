@@ -57,7 +57,7 @@ Review goal: check whether PR #8901 fixes two bugs. First, partition redistribut
   | after `commit`: heap path | `1 3 4 5` | `1 3 4 5` |
   | after `commit`: covering | `1 3 4 5` (correct) | **`1 2 3 4 5`** (X1, the bug this PR fixes) |
 
-  - The base-equivalent build is the `CBRD-28571-pr-8972` debug install at `eace3b777d`, an ancestor of base. Its `locator_sr.c`, `heap_file.c`, `btree.c` and `mvcc.h` are identical to base. The only `execute_schema.c` difference is a `realloc` size fix for more than 10 partition names, which this test does not reach.
+  - The base-equivalent build is the `CBRD-28571-pr-8972` debug install at `eace3b777d` (the head of PR #8972, not an ancestor of base). Its `locator_sr.c`, `heap_file.c`, `btree.c`, `mvcc.h`, `mvcc.c`, `log_tran_table.c` and `scan_manager.c` are byte-identical to base. It differs from base only in `page_buffer.c` and `fault_injection.h` (the PR #8972 page-buffer trylock change) and in an `execute_schema.c` `realloc` size fix for more than 10 partition names. This test reaches neither difference in a way that affects MVCC visibility. (Corrected 2026-12-09: an earlier revision called this build an ancestor of base.)
   - Raw transcripts are in the review run directory, under `evidence/coordinator-c1/` in `work/R.out` and `work-base/R.out`.
 - **Impact:**
   - Query results inside the DDL transaction depend on the plan, until the transaction ends.
