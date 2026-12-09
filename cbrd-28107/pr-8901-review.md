@@ -82,7 +82,7 @@ Review goal: check whether PR #8901 fixes two bugs. First, partition redistribut
   - Both call stacks are saved as `evidence/coordinator-c1/o1-{base,head}-cub_server-callstack.txt`.
 - **Cause (source-level, concurrency seat):** `heap_insert_adjust_recdes_header` clears PREV_VERSION for every redistributed record (`heap_file.c:28145`). R's snapshot therefore cannot reach the pre-update version, while the key's INSID = R is visible to R.
 - **Not tested:** release-build behaviour.
-- This is independent of #8901, so it should get a separate CBRD issue.
+- This is independent of #8901. It is filed as [CBRD-28788](https://jira.cubrid.org/browse/CBRD-28788) (2026-12-09), which also covers the variant where another session runs the redistribution: the updated row vanishes from the heap path and index paths return no rows.
 
 ## Safety facts and effects outside the diff
 
