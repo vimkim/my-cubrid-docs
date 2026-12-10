@@ -14,3 +14,4 @@ Last modified: 2026-11-04, Asia/Seoul.
 | [concurrent-insert-debug-stall.md](concurrent-insert-debug-stall.md) | 동시 INSERT CTest의 debug 정지가 PR #8350의 기존 latch 순환임을 보인 진단 | 2026-11-04 | 2026-11-04 | PR #8330 리뷰 답글에서 상세 근거로 연결 |
 ||||||| 0c5c05f
 | [code-review.md](code-review.md) | Independent five-specialist review, fresh native verification and remaining checks | 2026-11-04 | 2026-11-04 | Preserve the pinned PR review and its evidence limits |
+| [tc-reason-comment.md](tc-reason-comment.md) | CBRD-28817 TC 공백 보강: CTP TC를 추가하지 않는 사유 JIRA 댓글(QA 멘션) | 2026-12-10 | 2026-12-10 | 확률적 재현이라 결정적 TC가 불가함을 QA에 남김 |
