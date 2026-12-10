@@ -1,6 +1,6 @@
 # Draft: TC PR body for the cbrd_26659_utility workspace checks (CBRD-27424)
 
-Status: local draft, not published. Created 2026-12-10 (Asia/Seoul) for the guava OOS TC coverage work
+Status: published 2026-12-10 as the body of CUBRID/cubrid-testcases-private-ex#5704 (Korean version: `tc-pr-body.md`; carrier PR CUBRID/cubrid#9139 body: `tc-carrier-pr-body.md`). Originally a local draft. Created 2026-12-10 (Asia/Seoul) for the guava OOS TC coverage work
 ([CBRD-28817](https://jira.cubrid.org/browse/CBRD-28817)). The text between the two rules below is
 the proposed body of the `CUBRID/cubrid-testcases-private-ex` TC PR.
 
