@@ -2,7 +2,7 @@
 
 [CBRD-27933](https://jira.cubrid.org/browse/CBRD-27933) tracks the defect raised in the [PR #8350 review comment](https://github.com/CUBRID/cubrid/pull/8350#discussion_r4452180248). The fix PR is [#8417](https://github.com/CUBRID/cubrid/pull/8417) (ready for review), with its body in [pr-body.md](pr-body.md). The source revision is `1ef6ed6125eb6028c06b0e05282dc0041bde3f48`, the PR #8350 head before its squash merge as `d52b1889e`. The reproduction tests are the local CUBRID commits `ec3edd1ab` and `a8065e5fe` on branch `CBRD-27933-vacuum-oos-vfid-lookup-error`, now rebased onto `d52b1889e` as `36a31b6d3` and `85fc8b67f`. The related latch-cycle fix is in [cbrd-27860](../cbrd-27860/README.md).
 
-Last modified: 2026-11-06, Asia/Seoul.
+Last modified: 2026-12-10, Asia/Seoul.
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
@@ -14,3 +14,6 @@ Last modified: 2026-11-06, Asia/Seoul.
 | [code-review-pr8417-1f9f09f/report.md](code-review-pr8417-1f9f09f/report.md) | PR #8417 head `1f9f09f36` 코드 리뷰 결과. 확인된 결함 없음, 남은 설계 위험, 기각과 기존 결함, 커버리지와 리뷰어 보고서 | 2026-11-06 | 2026-11-06 | PR을 ready로 바꾸기 전에 다중 리뷰어 검토 결과를 남기도록 작성 |
 
 Supporting files are linked from the analysis. [`run-repro.sh`](run-repro.sh) runs the reproduction cases and summarizes their evidence. [`gdb-debug-abort.sh`](gdb-debug-abort.sh) captures the debug abort stack. [`return-lookup-error-prototype.patch`](return-lookup-error-prototype.patch) and [`retry-block-later-prototype.patch`](retry-block-later-prototype.patch) are the throwaway engine changes for prototypes A and B.
+| [tc-infeasibility.md](tc-infeasibility.md) | FI 800000 shell TC가 결정적이지 않은 근거: 후보별 실측, 시도 기록, 단위 시험 결과 | 2026-12-10 | 2026-12-10 | QA TC 공백 요청에 TC 대신 사유를 남기도록 작성 |
+| [reason-comment.txt](reason-comment.txt) | JIRA에 올릴 사유 댓글(HOIL KWON 멘션) | 2026-12-10 | 2026-12-10 | JIRA 댓글을 게시하기 전에 본문을 남기도록 작성 |
+| [tc-draft-cbrd_27933.sh](tc-draft-cbrd_27933.sh) | 결정적으로 만들지 못한 shell TC 초안(UPDATE notify 경로) | 2026-12-10 | 2026-12-10 | 시도한 방법을 남기도록 보관 |

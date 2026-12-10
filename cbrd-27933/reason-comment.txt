@@ -1,0 +1,12 @@
+[~hikwon] CBRD-27933의 shell TC를 검토한 결과, 수정 전후를 가르는 shell TC는 안정적으로 만들 수 없어 TC를 추가하지 않으려 합니다. 근거는 아래와 같습니다.
+
+1. 요청하신 FI 700000은 develop에서 800000({{FI_TEST_VACUUM_OOS_HEADER_WAIT_TIMEOUT}})으로 번호가 바뀌었습니다(develop의 700000은 연결 관리 FI). 이 FI는 vacuum의 OOS 파일 조회를 "기다리지 않는 조회"로 바꾸고, heap header 페이지가 이미 다른 스레드에 잡혀 있을 때만 latch timeout을 주입합니다. FI만 켜서는 결함 경로에 들어가지 않습니다.
+
+2. SQL·유틸리티로 heap header를 초 단위로 잡아 둘 방법을 찾아 직접 시험했지만 없었습니다.
+* 첫 multipage 행 insert(overflow 파일 생성 중 header를 쥠) + 디스크 예약 hold FI 100002: OOS가 들어간 develop은 한 페이지를 넘는 행을 거부합니다(ERROR: ... A record must fit in one page).
+* heap 증가 + FI 100002: hold 동안 잡히는 것은 heap 파일 헤더이고 heap header 페이지는 아닙니다. 실측에서 vacuum은 hold 중에도 조회에 성공해 회수를 끝냈고 -1402({{ER_VACUUM_OOS_LOOKUP_DEFERRED}})는 0건이었습니다. DELETE 경로는 vacuum이 조회 전에 heap 파일 헤더를 기다리므로 hold가 끝난 뒤 마이크로초 단위 경쟁만 남습니다.
+* 그 밖(전체 페이지 순회 통계, 동시 insert 부하)은 테이블 크기나 타이밍에 달려 CI pod에서 결정적이지 않습니다.
+
+3. 결함 경로는 develop 단위 시험이 직접 검증합니다. {{unit_tests/oos}} 의 {{test_oos_real_vacuum_latch_timeout}}(HOME·RELOCATION 행, 같은 블록의 다른 행·다른 heap 진행), {{_retry}}(실행마다 1회 조회, 1초 간격), {{_shutdown}}, {{_reclaim_hold}} 가 테스트 스레드로 header를 잡고 실제 vacuum worker를 돌립니다. develop dd84074ab8(debug_gcc_unit)에서 네 시험 모두 통과했고, 수정만 되돌린 로컬 빌드에서는 네 시험 모두 {{vacuum_oos_find_vfid_for_heap_record}} 의 assertion으로 중단되어, 이 단위 시험이 수정 여부를 가립니다.
+
+근거 자료(명령, 결과, 시도 기록): https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-27933/tc-infeasibility.md
