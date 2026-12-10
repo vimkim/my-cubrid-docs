@@ -27,4 +27,8 @@
 
 ## Results
 
-(recorded after publication)
+- 2026-12-10: pushed `vimkim:CBRD-28377-ci` = `4424f9f59b`; created draft https://github.com/CUBRID/cubrid/pull/9137 (assignee `vimkim`, body matches `tc-carrier-pr-body.md`). JIRA transition skipped (Resolved).
+- TC Branch Sync run 48535047390 success; created `tc/pr-9137` and draft private-ex #5702 (cubrid-testcases also got an empty `tc/pr-9137`).
+- Cherry-picked `0bfaa6c6a` as `09013e1cc` onto `origin/tc/pr-9137` (`914ff1d2a`), pushed. Edited #5702 title and body (`tc-pr-body.md`); it stays draft.
+- `cubrid-pr-tc-base-check`: aligned-latest. `cubrid-tc-rules-check --pr 9137`: 0 errors (shell skipped).
+- `/run shell` at 2026-12-10T20:28:03+09:00 (https://github.com/CUBRID/cubrid/pull/9137#issuecomment-7584450208), gha-ci run 48535674438, `cubrid-ci-watch` request 236.
