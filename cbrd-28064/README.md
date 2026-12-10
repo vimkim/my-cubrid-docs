@@ -1,6 +1,6 @@
 # CBRD-28064
 
-Documents for JIRA [CBRD-28064](https://jira.cubrid.org/browse/CBRD-28064) (reuse OOS read buffers and reduce per-value read cost). Engine branch `vimkim/cubrid:CBRD-28064` (`28a97b1a3b`, rebased onto `develop` `dd84074ab8`; earlier reviews at `576206120b` and `c3441ea94d`) ; PR: [CUBRID/cubrid#9031](https://github.com/CUBRID/cubrid/pull/9031) (Draft).
+Documents for JIRA [CBRD-28064](https://jira.cubrid.org/browse/CBRD-28064) (reuse OOS read buffers and reduce per-value read cost). Engine branch `vimkim/cubrid:CBRD-28064` (`28a97b1a3b`, rebased onto `develop` `dd84074ab8`; earlier reviews at `576206120b` and `c3441ea94d`); PR: [CUBRID/cubrid#9031](https://github.com/CUBRID/cubrid/pull/9031) (ready for review).
 
 Last modified: 2026-12-10 (Asia/Seoul).
 
