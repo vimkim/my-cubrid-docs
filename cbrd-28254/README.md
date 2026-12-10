@@ -1,6 +1,6 @@
 # CBRD-28254 SQL TC for OOS index keys after DROP COLUMN
 
-TC-only change for [CBRD-28254](https://jira.cubrid.org/browse/CBRD-28254), tracked under [CBRD-28817](https://jira.cubrid.org/browse/CBRD-28817). A draft engine PR carries the TC for CI and is closed without merging.
+TC-only change for [CBRD-28254](https://jira.cubrid.org/browse/CBRD-28254), tracked under [CBRD-28817](https://jira.cubrid.org/browse/CBRD-28817). Engine carrier draft PR [CUBRID/cubrid #9126](https://github.com/CUBRID/cubrid/pull/9126) runs CI and is closed without merging; the TC is in [cubrid-testcases #4944](https://github.com/CUBRID/cubrid-testcases/pull/4944).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

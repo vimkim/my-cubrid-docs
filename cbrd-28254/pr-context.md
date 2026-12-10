@@ -35,4 +35,13 @@ Proposed operations after confirmation:
 
 ## Publication results
 
-- Pending.
+- User confirmation. 2026-12-10, "게시해." after the drafts were presented.
+- Published fingerprints. pr-body.md sha256 6708359caaba42653d2e9353f764d16b50a133f604e842cc10d27cc53bbbf2ff; tc-pr-body.md sha256 3dc9f05fa2d6a9ef1b3733e610a6c76053a021d9c0b7d29982ce25b4f44f738b (uploaded with `<N>` replaced by 9126 only).
+- Source push. vimkim/cubrid CBRD-28254 = dfc31637b9891c76ce291cd2a590ebaa94590089 (verified by ls-remote).
+- Engine draft PR. https://github.com/CUBRID/cubrid/pull/9126 (draft, base develop, assignee vimkim, title and body verified; body differs from the file only by the trailing newline).
+- TC Branch Sync. Run 48491604474 succeeded; created tc/pr-9126 and draft TC PRs cubrid-testcases #4944 and cubrid-testcases-private-ex #5689.
+- TC push. cubrid-testcases tc/pr-9126 = a26c02f1f756b5cab7b2ca876d425f8d4c19b9da (cherry-pick of 5292704ef, files identical). Rules check PASS (0 errors, 1 warning). TC baseline check aligned-latest in both repositories.
+- TC PR. https://github.com/CUBRID/cubrid-testcases/pull/4944 title and body updated; still draft. private-ex #5689 unchanged (draft, closed later by TC Branch Finalize).
+- CI. `/run sql` at 2026-12-10T07:00:42Z, https://github.com/CUBRID/cubrid/pull/9126#issuecomment-7578069946; gha-ci run https://github.com/CUBRID/cubrid/actions/runs/48492016884 attempt 1 picked up build (debug), build (release), test_sql. Watch request 231 on the shared poller.
+- JIRA transition. Skipped: CBRD-28254 already Resolved.
+- Next. After test_sql passes: mark #4944 ready and request review from hornetmj. Merge #4944 first, then close #9126 without merging.
