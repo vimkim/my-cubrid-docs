@@ -2,7 +2,7 @@
 
 Vacuum runs an interrupted log block again after a wait that doubles from 1 second up to 5 minutes, and logs fewer repeated "is interrupted" lines (PR-1: items 1 and 2A of the ticket).
 
-Related PRs: engine Draft PR to be created from `vimkim:CBRD-28276`.
+Related PRs: [CUBRID/cubrid#9124](https://github.com/CUBRID/cubrid/pull/9124) (engine, Draft).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

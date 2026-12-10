@@ -53,4 +53,10 @@ Raw evidence (logs, gdb scripts, exit codes) is kept in the local confirmed-issu
 
 ## Execution record
 
-(Filled after publication.)
+2026-12-10, under the standing instruction above:
+
+1. Material checker passed; uploaded body SHA-256 `f51af83c469e19900de7290d8172eb400a322327bc02aa1c4c07b5b7fa45cc12`.
+2. Source push: `vk` `CBRD-28276` created at `16a127e3137e04e61a7b1aa09a99450ff0488610` (verified with `git ls-remote`).
+3. Draft PR created: [CUBRID/cubrid#9124](https://github.com/CUBRID/cubrid/pull/9124), base `develop`, assignee `vimkim`, Draft. The GitHub body equals the uploaded file.
+4. JIRA: `Confirmed` -> `Analysis` (`Start Analysis`, transition id 21).
+5. `cubrid-pr-flow start --pr 9124 --ticket CBRD-28276 --json`: Greptile requested, `/run` CI started (watch request 228, `ci_state` running). The self-review launch failed 3 times (`review_state` exhausted, backend herdr): "Only a Space Lead, Commander, or external orchestrator may target workspace tabs." The session that started the flow is a Herdr Tab Lead and may not create tabs; the review needs a restart from the Space Lead, the Commander or an external orchestrator.
