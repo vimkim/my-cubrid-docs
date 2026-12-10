@@ -26,5 +26,8 @@ https://jira.cubrid.org/browse/CBRD-28276
   - 메모리 부족이 계속되는 블록 2개: 60초 동안 블록마다 43회 → 6회 실행, 오류 로그는 모두 172줄 → 24줄.
   - OOS 파일 조회가 계속 실패하는 블록: 75초 동안 21회 → 6회 실행. 주입을 멈추면 두 경우 모두 다음 실행에서 블록이 끝났습니다.
 - 영구 오류 블록이 남아 있는 동안 log archive 삭제가 막히는 것은 바뀌지 않습니다. 이번 변경은 그 사실을 로그에 알리기만 합니다.
-- 범위 밖(별도 이슈): 블록 일부만 다시 실행하는 부분 재실행, OOS bestspace 힌트, 커밋된 OOS 회수의 fail-stop(OOS-ADR-0008 결정 3).
-- [CBRD-27979](https://jira.cubrid.org/browse/CBRD-27979)(#8533)가 병합되면 release 빌드의 heap 페이지 오류도 이 재시도 경로로 옵니다. 두 PR은 서로를 전제로 하지 않습니다.
+- 범위 밖: 블록 일부만 다시 실행하는 부분 재실행([CBRD-28819](https://jira.cubrid.org/browse/CBRD-28819)), 커밋된 OOS 회수의 fail-stop(OOS-ADR-0008 결정 3, CBRD-28276에서 별도 결정). OOS bestspace 힌트는 [CBRD-28578](https://jira.cubrid.org/browse/CBRD-28578)(#8903)에서 고쳤습니다.
+- [CBRD-27979](https://jira.cubrid.org/browse/CBRD-27979)(#8533)와의 범위 구분
+  - #8533이 병합되면 release 빌드의 heap 페이지 오류도 이 재시도 경로로 옵니다. 이 PR은 블록의 재실행 간격과 master가 남기는 "Processing log block N is interrupted" 줄만 다룹니다.
+  - #8533이 실패한 페이지마다 남기는 오류 로그(페이지의 오류와 "Vacuum heap page …, error_code=" 줄)는 #8533의 범위입니다. 이 PR은 그 줄을 재실행 횟수가 줄어든 만큼만 줄입니다.
+  - 두 PR은 서로를 전제로 하지 않고 충돌 없이 합쳐집니다(#8533 head `a3aa5fbe46` 기준 `git merge-tree`). 두 head(#9124 `d4ef610062`, #8533 `a3aa5fbe46`)를 합친 release 빌드에서 [CBRD-27979](https://jira.cubrid.org/browse/CBRD-27979) 첨부 `vacuum-heap-page-error-v2.sh` 와 #8533의 `UnrelatedRowInSameBlockVacuumedWhileHomePageFixTimesOut`(3.4초)가 통과했습니다. 실패가 계속되는 같은 시나리오에서 블록 재실행 간격은 1, 2, 4, 8, 16, 32초로 늘었고, 재실행마다 페이지별 줄 16개와 "is interrupted" 줄 1개가 남았습니다.
