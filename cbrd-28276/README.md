@@ -8,3 +8,4 @@ Related PRs: [CUBRID/cubrid#9124](https://github.com/CUBRID/cubrid/pull/9124) (e
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of the engine Draft PR, uploaded as is | 2026-12-10 | 2026-12-10 | Publish the PR description |
 | [pr-context.md](pr-context.md) | Authorization, design summary, verification evidence and execution record of PR-1 | 2026-12-10 | 2026-12-10 | Resume and audit the PR publication |
+| [code-review.md](code-review.md) | Self-review of PR #9124 at head 16a127e313: verdict changes-required (F1: bad_alloc in the retry schedule strands a block), minor test/log items, TC PR check | 2026-12-10 | 2026-12-10 | Record the cubrid-pr-flow code review and its evidence |
