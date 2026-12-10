@@ -15,3 +15,4 @@
 | [code-review-pr8805-fa0cdaa/evidence/float_log2_probe.cpp](code-review-pr8805-fa0cdaa/evidence/float_log2_probe.cpp) | Probe comparing the float log2 with the exact value for 2^0..2^24 | 2026-12-02 | 2026-12-02 | Root-cause replay |
 | [code-review-pr8805-fa0cdaa/evidence/float_log2_probe.out](code-review-pr8805-fa0cdaa/evidence/float_log2_probe.out) | Probe output (g++ 11.5, -O0/-O2) | 2026-12-02 | 2026-12-02 | Root-cause replay |
 | [code-review-pr8805-fa0cdaa/tc-5233-review.md](code-review-pr8805-fa0cdaa/tc-5233-review.md) | Light review of TC PR private-ex#5233 at c10bfdfd40 | 2026-12-02 | 2026-12-02 | Companion TC review |
+| [tc-review-pr5233-646b78d/report.md](tc-review-pr5233-646b78d/report.md) | Delta review of TC PR private-ex#5233 at 646b78d213: the count(*) check fix, csql replay, verdict no-confirmed-findings | 2026-12-10 | 2026-12-10 | Re-review after the TC head moved from c10bfdfd40 |
