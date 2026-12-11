@@ -1,0 +1,44 @@
+# Coordinator probe: checkdb -S and repeated ;.hist on with a branch in doubt (head debug)
+engine 9b435e8933974c874f24b163752711a3b8e26d27 debug_gcc; probe = disposable copy of TC 7109d164d01d cbrd_28199.sh with two coordinator-only steps inserted before case5 (corpus /home/vimkim/tk/r9020c-corpus, never pushed)
+
+## inserted steps (diff vs TC head)
+208a209,228
+> # ---- probe6 (coordinator-only): checkdb -S with a branch in doubt -------
+> run_bounded 600 probe6.log cubrid checkdb -S $db
+> rc=$?
+> if [ $rc -eq 0 ]; then
+>     write_ok "probe6: cubrid checkdb -S with a branch in doubt ends with rc 0"
+> else
+>     nok_log probe6.log "probe6: cubrid checkdb -S ended with rc=$rc; $(grep -m1 -E 'Assert|Segmentation|ERROR' probe6.log)"
+> fi
+> # ---- probe7 (coordinator-only): csql -S ;.hist on twice in one session ----
+> cat > probe7.sql <<'EOS'
+> ;.hist on
+> SELECT 'R|probe7|' || v || '|' FROM t WHERE id + 0 = 1001;
+> ;.dump_hist
+> ;.hist off
+> ;.hist on
+> SELECT 'R|probe7|' || v || '|' FROM t WHERE id + 0 = 1001;
+> ;.dump_hist
+> EOS
+> sa_run probe7 "R|probe7|1|;R|probe7|1|" probe7.sql && write_ok "probe7: csql -S with ;.hist on/off/on and a branch in doubt ends with rc 0"
+> 
+
+attempt /home/vimkim/tk/r9020c runner_exit=0
+[TESTCASE] /home/vimkim/tk/r9020c-corpus/shell/_probe/cbrd_28199_probe/cases/cbrd_28199_probe.sh EnvId=local [OK]
+[SHELL] ELAPSE TIME: 40 seconds
+
+suite=shell
+total=1
+success=1
+fail=0
+result_dir=/home/vimkim/tk/r9020c/CTP/result/shell/current_runtime_logs
+verify_exit=0
+
+cbrd_28199_probe-1 : OK  case1: csql -S with ;.hist on ends with rc 0 and collects Num_data_page_fetches > 0
+cbrd_28199_probe-2 : OK  case2: csql -S with a branch in doubt ends with rc 0 and reads v = 1 of row 1001
+cbrd_28199_probe-3 : OK  case3: csql -S with ;.hist on ends with rc 0 and collects Num_data_page_fetches > 0
+cbrd_28199_probe-4 : OK  case4: csql -S with a branch in doubt runs SET TRACE ON and SHOW TRACE and ends with rc 0
+cbrd_28199_probe-5 : OK  probe6: cubrid checkdb -S with a branch in doubt ends with rc 0
+cbrd_28199_probe-6 : OK  probe7: csql -S with ;.hist on/off/on and a branch in doubt ends with rc 0
+cbrd_28199_probe-7 : OK  case5: branch a stayed in doubt after the standalone runs, and its rollback leaves v = 1 of row 1001

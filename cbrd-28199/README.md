@@ -1,0 +1,17 @@
+# CBRD-28199
+
+A database that holds an in-doubt 2PC transaction crashes when it is opened in standalone (SA) mode (`csql -S`, `cubrid checkdb -S`, ...). The crash happens at exit, or on `;.hist on`: debug builds assert, release builds fail with SIGSEGV. The cause is that SA perfmon has rows only for transaction indexes 0 and 1, but the in-doubt transaction keeps a slot after restart, so the SA client gets index 2 or higher. The fix maps every positive SA transaction index to perfmon row 1 (`perfmon_tran_slot`).
+
+- Engine PR: [CUBRID/cubrid#9020](https://github.com/CUBRID/cubrid/pull/9020) (author hornetmj)
+- TC PR: [CUBRID/cubrid-testcases-private-ex#5543](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5543) (`tc/pr-9020`). cubrid-testcases#4808 carries no change.
+- Related: CBRD-28198 (SA vacuum and in-doubt changes, sibling issue), CBRD-27079 and CBRD-28166 (in-doubt TCs)
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [code-review-pr9020-9b435e8/report.md](code-review-pr9020-9b435e8/report.md) | Code review of engine #9020 at 9b435e8933 and TC #5543 at 7109d164d0: both no-confirmed-findings, safety facts, P3 notes | 2026-12-11 | 2026-12-11 | Requested review (Batch 5 Unit 13) |
+| [code-review-pr9020-9b435e8/coverage.md](code-review-pr9020-9b435e8/coverage.md) | Coverage table per path and invariant | 2026-12-11 | 2026-12-11 | Review coverage record |
+| [code-review-pr9020-9b435e8/manifest.md](code-review-pr9020-9b435e8/manifest.md) | Pinned SHAs, budget, agents, run record | 2026-12-11 | 2026-12-11 | Review identity record |
+| [code-review-pr9020-9b435e8/reviewers/engine-systems.md](code-review-pr9020-9b435e8/reviewers/engine-systems.md) | Engine systems, concurrency, and storage reviewer report (opus) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
+| [code-review-pr9020-9b435e8/reviewers/engine-recovery.md](code-review-pr9020-9b435e8/reviewers/engine-recovery.md) | Engine recovery, HA, and SA-runtime reviewer report (sonnet) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
+| [code-review-pr9020-9b435e8/reviewers/tc.md](code-review-pr9020-9b435e8/reviewers/tc.md) | TC reviewer report (sonnet) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
+| [code-review-pr9020-9b435e8/evidence/](code-review-pr9020-9b435e8/evidence/) | Focused TC replay verdict, checkdb/hist probe verdict, static-check result, CI failure triage | 2026-12-11 | 2026-12-11 | Execution evidence cited by the report |

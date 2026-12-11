@@ -1,0 +1,29 @@
+# Coordinator replay: cbrd_28199 on head debug build
+engine 9b435e8933974c874f24b163752711a3b8e26d27 (debug_gcc, installed_commit=9b435e8, cubrid-jdbc f747cda06e0c), TC 7109d164d01d877769cd52c550f335347ce2215b, CTP 3c2e99197967 (9 behind origin/develop), testkit f01005295d3f
+attempt: /home/vimkim/tk/r9020b  runner_exit=0
+
+## run.log summary
+[TESTCASE] /home/vimkim/gh/cb/CBRD-28199-pr-5543/shell/_06_issues/_26_2h/cbrd_28199/cases/cbrd_28199.sh EnvId=local [OK]
+Total Case:22
+Total Execution Case:1
+Total Success Case:1
+Total Fail Case:0
+Total Skip Case:21
+[SHELL] ELAPSE TIME: 38 seconds
+
+## verify
+suite=shell
+total=1
+success=1
+fail=0
+result_dir=/home/vimkim/tk/r9020b/CTP/result/shell/current_runtime_logs
+
+## case verdicts
+cbrd_28199-1 : OK  case1: csql -S with ;.hist on ends with rc 0 and collects Num_data_page_fetches > 0
+cbrd_28199-2 : OK  case2: csql -S with a branch in doubt ends with rc 0 and reads v = 1 of row 1001
+cbrd_28199-3 : OK  case3: csql -S with ;.hist on ends with rc 0 and collects Num_data_page_fetches > 0
+cbrd_28199-4 : OK  case4: csql -S with a branch in doubt runs SET TRACE ON and SHOW TRACE and ends with rc 0
+cbrd_28199-5 : OK  case5: branch a stayed in doubt after the standalone runs, and its rollback leaves v = 1 of row 1001
+
+## earlier attempt /home/vimkim/tk/r9020a (setup failure, retained)
+NOK: XaProbe.java compile failed - package cubrid.jdbc.driver does not exist (install lacked jdbc/cubrid_jdbc.jar because the cubrid-jdbc submodule was not initialized). Fixed by git submodule update --init cubrid-jdbc + reinstall. Not a TC/engine defect.
