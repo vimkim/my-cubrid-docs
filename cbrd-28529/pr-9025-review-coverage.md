@@ -21,7 +21,7 @@ The reviewed pair is engine `8196f6307f51…`→`b80e9c67fb0eade11bf74245fe4ea49
 | Threads waiting for direct victims, `flushed_bcbs` queue | concurrency/recovery | No new interleaving (SF8) |
 | DWB path (`dwb_add_page`, `dwb_flush_block`) and the PR's scope claim | systems/storage | Correct for SERVER_MODE with the DWB flush daemon. SA, DWB-off and temp-volume cases are covered by the PR text |
 | TDE and DWB-slot failures that leave BCBs FLUSHING (CBRD-27262) | both | Existed before the PR; the set of stuck BCBs is the same and is reached sooner (P-3) |
-| Checkpoint redo LSA versus a failed in-flight write | concurrency/recovery | Existed before the PR. Source-only risk P-1, to be filed separately |
+| Checkpoint redo LSA versus a failed in-flight write | concurrency/recovery | Existed before the PR. Risk P-1, already tracked as [CBRD-28527](https://jira.cubrid.org/browse/CBRD-28527) |
 | HA and replication | concurrency/recovery | Not applicable: no log record or LSA change (SF10) |
 | Static analysis | coordinator | 0 new findings |
 

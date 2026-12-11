@@ -6,5 +6,5 @@
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
-| [pr-9025-review.md](pr-9025-review.md) | Code review of engine #9025 at head `b80e9c67fb` and TC #5549 at head `b98b5e8594`. No confirmed defect in either. Includes safety facts, debug-build replay and a two-failing-page probe, P3 notes, and pre-existing risks found while tracing (P-1: checkpoint redo LSA versus a failed in-flight victim write) | 2026-12-12 | 2026-12-12 | First full review of the engine and TC PRs |
+| [pr-9025-review.md](pr-9025-review.md) | Code review of engine #9025 at head `b80e9c67fb` and TC #5549 at head `b98b5e8594`. No confirmed defect in either. Includes safety facts, debug-build replay and a two-failing-page probe, P3 notes, and pre-existing risks found while tracing (P-1, checkpoint redo LSA versus a failed in-flight victim write, is already tracked as CBRD-28527; P-2 matches CBRD-28528) | 2026-12-12 | 2026-12-12 | First full review of the engine and TC PRs |
 | [pr-9025-review-coverage.md](pr-9025-review-coverage.md) | Coverage table for that review: owner, invariant, evidence and result for each changed path and shared question | 2026-12-12 | 2026-12-12 | Support the review's coverage claims |

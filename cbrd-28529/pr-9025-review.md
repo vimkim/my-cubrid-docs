@@ -92,16 +92,16 @@ The rest of the flush code already handles errors this way: the neighbor-batch f
 
 ## Pre-existing risks found while tracing (not caused by this PR)
 
-These are not attributed to #9025, and the PR does not need to fix them. They are listed so they can be filed separately.
+These are not attributed to #9025, and the PR does not need to fix them. A later duplicate search (2026-12-12) found that P-1 and P-2 are already tracked, so no new issue was filed.
 
-- **P-1 (recovery, source-only L3, unproven at runtime): a failed victim write can let the checkpoint redo LSA pass an unflushed change.**
+- **P-1 (recovery): a failed victim write can let the checkpoint redo LSA pass an unflushed change. Already tracked as [CBRD-28527](https://jira.cubrid.org/browse/CBRD-28527)** (Analysis), which reproduces it with gdb on guava and 11.4.7: after a restart, the committed value is lost.
   - While a victim write is in flight, the BCB's dirty flag is cleared (11730) and `oldest_unflush_lsa` is NULL (11768).
   - Checkpoint collection skips non-dirty BCBs (4746-4752), so the page does not lower `smallest_lsa`.
   - If the write then fails, an older `oldest_unflush_lsa` is restored (11840), which may be below the new checkpoint's redo LSA.
   - **Effects:** a crash before the next successful flush could skip redo for that change. A debug build would hit `assert (false)` at 4767 on the next checkpoint.
-  - **Relation to #9025:** the same window exists on the base. This PR only means more failing candidates reach a write in each round. Related area: CBRD-28526 (checkpoint failure handling).
-  - **Next check:** on a debug build, hold a failing flush in gdb after 11770, run a checkpoint, then let the write fail.
-- **P-2 (WAL, L3).** If a page that was clean when its flush began is modified by a concurrent writer during the write, and the write then fails, the restore at 11840 writes NULL over that writer's `oldest_unflush_lsa`. `data_buffer_neighbor_flush_nondirty=no` (the default) narrows this case.
+  - **Relation to #9025:** the same window exists on the base. This PR only means more failing candidates reach a write in each round. Related: [CBRD-28526](https://jira.cubrid.org/browse/CBRD-28526) (checkpoint counts a failed waited-for flush as success).
+  - **Coordinator probe (2026-12-12, inconclusive):** in a debug-build probe on head `b80e9c67fb`, the victim flush did not write the target page before the checkpoint. The first held write came from the checkpoint's own flush, which is the CBRD-28526 path rather than the P-1 window. The value after restart was `'y'`. CBRD-28527's reproduction stands as the evidence.
+- **P-2 (WAL, L3).** If a page that was clean when its flush began is modified by a concurrent writer during the write, and the write then fails, the restore at 11840 writes NULL over that writer's `oldest_unflush_lsa`. `data_buffer_neighbor_flush_nondirty=no` (the default) narrows this case. The race is the same as [CBRD-28528](https://jira.cubrid.org/browse/CBRD-28528): the unlocked first-LSA set in `pgbuf_set_lsa` against the failure restore. That issue's goal, keeping the earlier LSA in the BCB, also covers this NULL-restore variant.
 - **P-3 (CBRD-27262).** TDE encryption or DWB-slot failures leave the BCB FLUSHING and not dirty (11740-11757). The PR's Remarks say this already: the change reaches the same set of stuck BCBs sooner.
 - **P-4 (cosmetic).** Three `UINT64` counters are printed with `%d` in the end-of-round debug log. This is undefined behavior but harmless on LP64.
 
