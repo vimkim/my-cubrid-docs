@@ -1,0 +1,88 @@
+No symbol table is loaded.  Use the "file" command.
+Make breakpoint pending on future shared library load? (y or [n]) [answered N; input not from terminal]
+Warning: 'set logging on', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled on'.
+
+Warning: 'set logging off', an alias for the command 'set logging enabled', is deprecated.
+Use 'set logging enabled off'.
+
+Function "tr_before_object" not defined.
+Breakpoint 1 (tr_before_object) pending.
+Function "locator_mflush" not defined.
+Breakpoint 2 (locator_mflush) pending.
+Download failed: No route to host.  Continuing without separate debug info for system-supplied DSO at 0x7ffff7fc5000.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libm.so.6.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libgcc_s.so.1.
+Download failed: No route to host.  Continuing without separate debug info for /lib64/libc.so.6.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+[Detaching after fork from child process 1262929]
+#1  0x00007ffff6350f02 in obt_apply_assignments (template_ptr=0x555555647410, check_uniques=0, level=0) at ../src/object/object_template.c:2531
+2531			  if ((error = tr_before_object (trstate, object, temp)))
+=== tr_before_object: event-frame obt_apply_assignments
+$1 = false
+$2 = true
+$3 = (DB_OBJECT *) 0x555558c9d190
+$4 = 0
+$5 = 0
+$6 = 0
+$7 = (void *) 0x555558c8e8d8
+$8 = (void *) 0x555558c8e8d8
+$9 = {
+  pageid = 5377,
+  slotid = 1,
+  volid = 0
+}
+#1  0x00007ffff6350f02 in obt_apply_assignments (template_ptr=0x555555647470, check_uniques=1, level=0) at ../src/object/object_template.c:2531
+2531			  if ((error = tr_before_object (trstate, object, temp)))
+=== tr_before_object: event-frame obt_apply_assignments
+$10 = false
+$11 = true
+$12 = (DB_OBJECT *) 0x555558cb0660
+$13 = 0
+$14 = 0
+$15 = 0
+$16 = (void *) 0x555558c8ec00
+$17 = (void *) 0x555558c8ec00
+$18 = {
+  pageid = 5377,
+  slotid = 2,
+  volid = 0
+}
+#1  0x00007ffff6350f02 in obt_apply_assignments (template_ptr=0x555555647410, check_uniques=0, level=0) at ../src/object/object_template.c:2531
+2531			  if ((error = tr_before_object (trstate, object, temp)))
+=== tr_before_object: event-frame obt_apply_assignments
+$19 = true
+$20 = false
+$21 = (DB_OBJECT *) 0x555558cb0660
+$22 = 1
+$23 = 0
+$24 = 0
+$25 = (void *) 0x555558c8ec00
+$26 = (void *) 0x555558c8ec00
+$27 = {
+  pageid = 5377,
+  slotid = 2,
+  volid = 0
+}
+=== locator_mflush visits the outer template's mop: dirty=1 pinned=0 decached=0
+#0  locator_mflush (mop=0x555558cb0660, mf=0x7fffffff5f20) at ../src/transaction/locator_cl.c:4492
+#1  0x00007ffff63ee2db in ws_map_dirty_internal (function=0x7ffff698210c <locator_mflush(MOP, void*)>, args=0x7fffffff5f20, classes_only=false) at ../src/object/work_space.c:1821
+#2  0x00007ffff63ee475 in ws_map_dirty (function=0x7ffff698210c <locator_mflush(MOP, void*)>, args=0x7fffffff5f20) at ../src/object/work_space.c:1890
+#3  0x00007ffff698361b in locator_all_flush () at ../src/transaction/locator_cl.c:5358
+#4  0x00007ffff64f4159 in do_flush_before_trigger () at ../src/query/execute_statement.c:18816
+#5  0x00007ffff63e44c7 in eval_action (trigger=0x555558c63240, current=0x555558cb0660, temp=0x555558ca2050, reject=0x7fffffff612b) at ../src/object/trigger_manager.c:4970
+#6  0x00007ffff63e4a9b in execute_activity (trigger=0x555558c63240, tr_time=TR_TIME_BEFORE, current=0x555558cb0660, temp=0x555558ca2050, rejected=0x7fffffff612b) at ../src/object/trigger_manager.c:5230
+#7  0x00007ffff63e4bb7 in tr_execute_activities (state=0x555558c9cd30, tr_time=TR_TIME_BEFORE, current=0x555558cb0660, temp=0x555558ca2050) at ../src/object/trigger_manager.c:5293
+=== locator_mflush visits the outer template's mop: dirty=1 pinned=0 decached=0
+#0  locator_mflush (mop=0x555558cb0660, mf=0x7fffffff63c0) at ../src/transaction/locator_cl.c:4492
+#1  0x00007ffff63ee862 in ws_map_class_dirty (class_op=0x555558c6c1c0, function=0x7ffff698210c <locator_mflush(MOP, void*)>, args=0x7fffffff63c0) at ../src/object/work_space.c:2095
+#2  0x00007ffff698355d in locator_flush_for_multi_update (class_mop=0x555558c6c1c0) at ../src/transaction/locator_cl.c:5311
+#3  0x00007ffff635fbcb in sm_flush_for_multi_update (class_mop=0x555558c6c1c0) at ../src/object/schema_manager.c:6734
+#4  0x00007ffff64e1c72 in update_objs_for_list_file (parser=0x555558c67430, list_id=0x555558c9de00, statement=0x555558c69f10, savepoint_started=false) at ../src/query/execute_statement.c:9965
+#5  0x00007ffff64e4f49 in do_execute_update (parser=0x555558c67430, statement=0x555558c69f10) at ../src/query/execute_statement.c:11427
+#6  0x00007ffff64d90eb in do_check_internal_statements (parser=0x555558c67430, statement=0x555558c69f10, do_func=0x7ffff64e4998 <do_execute_update(parser_context*, parser_node*)>) at ../src/query/execute_statement.c:5098
+#7  0x00007ffff64dc1e6 in check_trigger (event=TR_EVENT_STATEMENT_UPDATE, do_func=0x7ffff64e4998 <do_execute_update(parser_context*, parser_node*)>, parser=0x555558c67430, statement=0x555558c69f10) at ../src/query/execute_statement.c:7128
+2 rows affected. (12.084481 sec) 
+Execute OK. (0.000237 sec) 
+[Inferior 1 (process 1261610) exited normally]

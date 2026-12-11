@@ -1,0 +1,4 @@
+CREATE TABLE tu (id INT PRIMARY KEY, x INT, y INT, b BLOB);
+INSERT INTO tu (id, x, y) VALUES (1, 0, 0), (2, 0, 0);
+CREATE TRIGGER tu_bu BEFORE UPDATE ON tu EXECUTE UPDATE tu SET y = y + 1 WHERE id = obj.id + 1;
+COMMIT;

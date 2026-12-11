@@ -1,0 +1,2 @@
+UPDATE tu SET x = x + 10;
+ROLLBACK;

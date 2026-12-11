@@ -1,0 +1,33 @@
+== p1
+Execute OK. (0.008338 sec) 
+2 rows affected. (0.001100 sec) 
+Execute OK. (0.003378 sec) 
+
+=== <Result of SELECT Command in Line 4> ===
+
+           id   blob_to_bit(b)     
+===================================
+            1  X'aa'               
+            2  X'bb'               
+
+2 rows selected. (0.000809 sec) 
+exit=0
+== files after p1
+<scratch>/dbs/tdprobe/lob/64116400/ces_129/dba.t.00001796990741560842_2533
+<scratch>/dbs/tdprobe/lob/64116400/ces_566/dba.t.00001796990741561082_1922
+== p2 (failing update, then commit)
+
+In the command from line 1,
+
+ERROR: Operation would have caused one or more unique constraint violations. INDEX pk_t_id(B+tree: 1|576|577) ON CLASS dba.t(CLASS_OID: 0|195|4). key: *UNKNOWN-KEY*.
+
+Execute OK. (0.005014 sec) 
+exit=0
+== files after p2
+== p3
+
+In the command from line 1,
+
+ERROR: External file "64116400/ces_129/dba.t.00001796990741560842_2533" was not found.
+
+exit=0
