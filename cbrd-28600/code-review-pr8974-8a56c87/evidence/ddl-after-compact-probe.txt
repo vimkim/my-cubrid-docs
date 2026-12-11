@@ -1,0 +1,33 @@
+compact2=0
+gdb2_exit=0
+2
+offset_size=1
+#0  catcls_get_or_value_from_buffer (thread_p=0x55555566ef70, buf_p=0x7ffffffde170, value_p=0x555556cdb040, repr_p=0x555555664ba0) at ../src/storage/catalog_class.c:3375
+#1  0x00007ffff6abd243 in catcls_get_or_value_from_record (thread_p=0x55555566ef70, record_p=0x7ffffffe2960, class_oid_p=0x555556c96670) at ../src/storage/catalog_class.c:3627
+#2  0x00007ffff6abe78d in catcls_update_instance (thread_p=0x55555566ef70, value_p=0x555556c96670, oid_p=0x7ffffffe2c90, class_oid_p=0x555556c96670, hfid_p=0x555555664b68, scan_p=0x7ffffffe2a50, force_in_place=UPDATE_INPLACE_NONE) at ../src/storage/catalog_class.c:4165
+--
+offset_size=1
+#0  catcls_get_or_value_from_buffer (thread_p=0x55555566ef70, buf_p=0x7ffffffde170, value_p=0x555556cc6ea0, repr_p=0x555555664450) at ../src/storage/catalog_class.c:3375
+#1  0x00007ffff6abd243 in catcls_get_or_value_from_record (thread_p=0x55555566ef70, record_p=0x7ffffffe2960, class_oid_p=0x555556cd9b30) at ../src/storage/catalog_class.c:3627
+#2  0x00007ffff6abe78d in catcls_update_instance (thread_p=0x55555566ef70, value_p=0x555556cd9b30, oid_p=0x7ffffffe2c90, class_oid_p=0x555556cd9b30, hfid_p=0x555555664418, scan_p=0x7ffffffe2a50, force_in_place=UPDATE_INPLACE_NONE) at ../src/storage/catalog_class.c:4165
+ERROR: In line 3, column 56 before '\x27 order by def_order; '
+Syntax error: unexpected 'x27b', expecting UNSIGNED_INTEGER or UNSIGNED_REAL
+checkdb=0
+
+=== <Result of SELECT Command in Line 1> ===
+
+<00001> attr_name        : 'k'
+        data_type        : 'INTEGER'
+        domain_class_name: NULL
+<00002> attr_name        : 'o_r'
+        data_type        : 'OBJECT'
+        domain_class_name: NULL
+<00003> attr_name        : 'v1'
+        data_type        : 'VARBIT'
+        domain_class_name: NULL
+<00004> attr_name        : 'z'
+        data_type        : 'INTEGER'
+        domain_class_name: NULL
+
+4 rows selected. (0.034424 sec) Committed. (0.000268 sec) 
+rc=0
