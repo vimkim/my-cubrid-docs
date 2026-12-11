@@ -1,0 +1,24 @@
+diff --git a/shell/_06_issues/_26_2h/cbrd_28272/cases/cbrd_28272.sh b/shell/_06_issues/_26_2h/cbrd_28272/cases/cbrd_28272.sh
+index e10f04d8d3..97b74cd8ec 100644
+--- a/shell/_06_issues/_26_2h/cbrd_28272/cases/cbrd_28272.sh
++++ b/shell/_06_issues/_26_2h/cbrd_28272/cases/cbrd_28272.sh
+@@ -52,16 +52,9 @@ query_value ()
+ 
+ relocated_slots ()
+ {
+-  local header hpage npages page n total=0
+-  header=$(csql -u dba $db -l -c "show heap header of _db_serial" < /dev/null 2>&1)
+-  hpage=$(echo "$header" | awk -F': ' '/Header_page_id/ {print $2}')
+-  npages=$(echo "$header" | awk -F': ' '/Num_pages/ {print $2}')
+-  [ -n "$hpage" ] && [ -n "$npages" ] || return 1
+-  for page in $(seq "$hpage" $((hpage + npages - 1))); do
+-    n=$(csql -u dba $db -c "show slotted page slots of volume=0 and page=$page" < /dev/null 2> /dev/null | grep -c RELOCATION)
+-    total=$((total + n))
+-  done
+-  echo "$total"
++  # REC_RELOCATION slots the engine counts along the heap chain (bestspace and map pages skipped)
++  csql -u dba $db -l -c "show heap capacity of _db_serial" < /dev/null 2>> query.log \
++    | awk -F': ' '/Num_relocated_recs/ {print $2}'
+ }
+ 
+ restart_server ()
