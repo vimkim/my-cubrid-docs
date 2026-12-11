@@ -32,3 +32,6 @@
 - Cherry-picked `0bfaa6c6a` as `09013e1cc` onto `origin/tc/pr-9137` (`914ff1d2a`), pushed. Edited #5702 title and body (`tc-pr-body.md`); it stays draft.
 - `cubrid-pr-tc-base-check`: aligned-latest. `cubrid-tc-rules-check --pr 9137`: 0 errors (shell skipped).
 - `/run shell` at 2026-12-10T20:28:03+09:00 (https://github.com/CUBRID/cubrid/pull/9137#issuecomment-7584450208), gha-ci run 48535674438, `cubrid-ci-watch` request 236.
+- CI run 48535674438: builds passed; `test_shell` FAILURE only from `cbrd_28399` (untriaged_repeated) and `cbrd_28482` (lax_flaky), both PR-unrelated. `cbrd_28377` PASS (shard 39, optdebug, TC `09013e1cc`).
+- 2026-12-11: #5702 marked ready, reviewer `hornetmj` requested (user approval). `hornetmj` APPROVED at `09013e1cc`; approval gate PASS (`--exclude vimkim --head`).
+- 2026-12-11: #5702 squash-merged as private-ex `develop` `ee5a19bb03` "[CBRD-28377] Add a shell TC for the deferred OOS reclaim of vacuum (#5702)". #9137 closed without merging. TC Branch Finalize run 48739569998 success: `tc/pr-9137` deleted in both TC repos, cubrid-testcases #4957 closed.
