@@ -2,6 +2,8 @@
 
 ## 요약
 
+> 최신 관측(2026-12-12): head `d2680dc7b3`, run 48304880673. 실패는 모두 이 PR과 무관하다고 판단한다. 문서 끝의 "develop 동기화 뒤 전체 실행" 절을 본다. 아래 요약은 첫 실행(head `5928035e35`)의 것이다.
+
 - 분석 대상: [PR #8899](https://github.com/CUBRID/cubrid/pull/8899) (CBRD-28567), head `5928035e3591156c4c0b6d05fd054714386086ae`.
 - 결과:
   - test_sql 실패 1건과 test_sql_by_cci 실패 1건은 같은 testcase `cbrd_27993.sql`이고, 이 PR이 직접 원인이다.
@@ -349,3 +351,104 @@
 - test_sql raw 판정: GitHub job 145019981310 (`sql / shard sql 00`) 로그. 마지막 줄 `Total:2009 Success:2009 Fail:0`.
 - baseline bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/fc874e82ad819596628c9503d260dfd7b7b0756a/`
 - Chronicle: `cubrid-tcc sync-data --run 47326456991 --suite shell` (partial snapshot 1, unavailable file 1). `sync_hint`의 2026-11-20 ~ 11-25 구간은 동기화하지 않았다.
+
+## develop 동기화 뒤 전체 실행: run 48304880673 (CI watch #227, 2026-12-12 분석)
+
+### 요약
+
+- 대상: head `d2680dc7b396df21097778de5cc1e81c038762f7`. #8845 head `093acb1549`와 develop `7cba3fe9e4`를 머지한 커밋이다. `/run all`([comment](https://github.com/CUBRID/cubrid/pull/8899#issuecomment-7551421012))로 시작한 [run 48304880673](https://github.com/CUBRID/cubrid/actions/runs/48304880673) attempt 1.
+- **실패한 testcase는 모두 merge-base에서도 실패하거나, develop에서 자주 실패하는 flaky TC다. 이 PR이 원인이라는 증거는 없다.**
+  - test_shell 3건: `bug_bts_14565`(crash), `cbrd_27287`, `cbrd_28403`.
+  - test_sql 1건: `cbrd_28643`.
+  - test_sql_by_cci 327건: merge-base와 목록이 정확히 같다.
+- `bug_bts_14565`의 crash(`classobj_find_constraint_by_name`)는 CBRD-28653이다. 수정 [#9022](https://github.com/CUBRID/cubrid/pull/9022)(`1283b596bc`)는 develop에 2026-12-09T23:02Z에 들어갔다. 이 head에는 아직 없다.
+- 다음 할 일: develop을 다시 동기화한다. 이때 private-ex `tc/pr-8899`의 `cbrd_20683/cases/volume.answer`가 develop(CBRD-28671)과 다시 충돌하므로 값을 다시 재야 한다.
+
+### 한계 (보고 모드: warning)
+
+- `report_mode.py` 결과는 `warning`이다(`observation: incomplete`, `requested_summaries: partial`, baseline `partial_exact`). 이 스냅샷만으로 회귀나 근본 원인을 확정하지 않는다. 아래의 PR 관계 판정은 검증된 suite 증거, merge-base 비교, 다른 PR의 증거, JIRA를 합친 판단이다.
+- test_sql은 head와 merge-base 모두 `collection_failed`이다. 수집기 무결성 검사 결과: shard 01 JUnit에 PL/CSQL testcase 19개가 빠져 있다(summary_info 3562/0/0, JUnit 3543/0/0). 빠진 19개는 summary_info에서 모두 pass다. 같은 누락이 merge-base run 48336706054에도 있으므로, 이 PR의 문제가 아니라 CI 산출물 문제로 본다.
+- test_sql 판정은 검증된 요약이 아니라 raw 증거에서 읽었다: `test_sql/raw/collect/failed.list`(shard 03 `cbrd_28643.sql` 1건)와 shard별 `summary_info`(shard 03만 fail 1, 나머지 0).
+- test_sql_by_cci는 Chronicle에 suite가 없어서 testcase 이력을 조회하지 못했다.
+
+### CI 스냅샷
+
+| Suite | 상태 | 판정 | 계수 | 근거 |
+|---|---|---|---|---|
+| build (debug/release) | SUCCESS | - | - | status |
+| test_medium | completed, validated | PASS | 975/975 | summary |
+| test_sql | collection_failed (shard 01 JUnit 19건 누락) | FAIL | raw: fail 1 (shard 03) | `failed.list`, `summary_info` |
+| test_shell | completed, validated | FAIL | 3843 중 passed 3810, failure 2, error 1, skipped 30 | summary |
+| test_sql_by_cci (optional) | completed, validated | FAIL | 18036 중 passed 17709, failure 327 | summary |
+
+- testcase 리비전: cubrid-testcases `659949064da4` (`tc/pr-8899`), cubrid-testcases-private-ex `e767146c1` (`tc/pr-8899`).
+- 수집기: `cubrid-ci 0.2.0 (16d01291fab2, release)`, 관측 `20261212T083156.310750391Z`. collect exit 4, verify exit 3.
+- `Check TC PRs` FAILURE는 TC merge gate다. 회귀 결과와 따로 다루고 최종 merge handoff에서 정리한다.
+
+### 실패 목록과 기준선 비교
+
+merge-base: develop `7cba3fe9e4513ad6c695dbe8c3ca7e950ad31e22`, [run 48336706054](https://github.com/CUBRID/cubrid/actions/runs/48336706054). 기준선은 `partial_exact`다(test_sql collection_failed, 나머지 validated).
+
+| Suite | Testcase | 결과 | 증상 | 기준선 | 분류 | PR 관계 | 확신 |
+|---|---|---|---|---|---|---|---|
+| shell | `shell/_06_issues/_15_1h/bug_bts_14565/cases/bug_bts_14565.sh` | error | csql core `classobj_find_constraint_by_name` (class_object.c:3917) ← `qo_is_prefix_index`, `i__db_class_class_of` | also_observed_on_base (같은 함수의 core) | 알려진 버그, 수정이 head에 없음 (CBRD-28653) | unlikely | high |
+| shell | `shell/_06_issues/_26_2h/cbrd_28403/cases/cbrd_28403.sh` | failure | `cbrd_28403-23 : NOK s2: 3 fallback runs came after the holder sent its rollback` | additional_on_head | strict flaky (CBRD-28729) | unlikely | high |
+| shell | `shell/_06_issues/_26_2h/cbrd_27287/cases/cbrd_27287.sh` | failure | `cbrd_27287-10` (JDBC round 3) NOK: `TRACE NULL`, send queue full `only the callback channel may wait` | additional_on_head | strict flaky | unlikely | medium |
+| sql | `sql/_13_issues/_26_2h/cases/cbrd_28643.sql` | failure | 질의 재작성 출력에 `on ? <> ?`가 남음 (optimizer) | also_observed_on_base (raw `failed.list`) | 반복 실패, TCR 미등록 | unlikely | high |
+| sql_by_cci | 327건 (timezone 240, `_17_sql_extension2` 19, `_23_apricot_qa` 14 등) | failure | 예: CCI 결과의 timestamptz 밀리초 표시가 기대값과 다름 | also_observed_on_base (327/327 같은 목록) | known noisy job (`sql-by-cci-every-branch-20270108`) | unlikely | high |
+
+계수 대조: head 실패 shell 3 + sql 1 + sql_by_cci 327 = 331. 그중 also_observed_on_base 329, additional_on_head 2(`cbrd_28403`, `cbrd_27287`), uncomparable 0. base_only: shell `check_option.sh`(failure), `cbrd_22509.sh`(error).
+
+### 원인 분석
+
+#### A. `bug_bts_14565`: CBRD-28653 (deadlock 희생 뒤 해제된 클래스 정보 사용)
+
+- 관측: head core는 `classobj_find_constraint_by_name` ← `classobj_find_class_index` ← `qo_is_prefix_index` ← `qo_search_planner`이다. csql 프로세스(클라이언트)의 crash다. merge-base run 48336706054와 PR #9030 run 48048219788(head `97693b6`, #8899 커밋 없음)에서도 같은 함수의 core가 나왔다.
+- 관측: CBRD-28779(같은 stack, 같은 `i__db_class_class_of`)는 CBRD-28653의 Duplicate로 Resolved다. CBRD-28653(Closed, Fixed)의 수정 #9022 `1283b596bc`는 develop에 있지만 head `d2680dc7b3`의 조상이 아니다.
+- 추론: DROP TABLE이 UPDATE STATISTICS와 교착되어 희생되면 워크스페이스의 클래스 정보가 해제되고, 옵티마이저가 해제된 정보로 계획을 계속 세운다. 이 PR이 바꾸는 서버 쪽 카탈로그 행 저장 방식(OOS)과는 경로가 다르다.
+- 반증 조건: develop 재동기화(`1283b596bc` 포함) 뒤에도 같은 core가 이 PR에서만 나오면 다시 분석한다.
+- 다음 할 일: develop 재동기화.
+
+#### B. `cbrd_28403`, `cbrd_27287`: develop에서 자주 실패하는 flaky TC
+
+- 관측(cubrid-tc-health 캐시, 최근 14일): `cbrd_28403` 실패 103 / 통과 433(19.2%, 66개 PR), `cbrd_27287` 실패 66 / 통과 377(14.9%, 49개 PR). 둘 다 같은 커밋과 설정에서 PASS와 FAIL이 섞인 strict flaky다.
+- 관측(Chronicle): `cbrd_28403` 실패 115건 중 develop 96건, `cbrd_27287` 실패 74건 중 develop 62건.
+- 관측: `cbrd_28403-23`의 NOK 문구는 CBRD-28729([TC][flaky] S2 holder 롤백 뒤 비상 경로 3~6회)의 증상과 같다.
+- 추론: 두 TC 모두 시간 차이에 민감한 동시성 시나리오(fault injection, 브로커 send queue)다. 이 PR의 변경(시스템 클래스 행의 OOS 저장)과 관계가 보이지 않는다.
+- 반증 조건: 이 PR head에서만 실패율이 뚜렷이 높아지면 다시 분석한다.
+
+#### C. `cbrd_28643` (test_sql)
+
+- 관측: diff는 질의 재작성 출력(`on ? <> ?`)만 다르다. 같은 testcase가 merge-base raw `failed.list`에도 있다. cubrid-tc-health: 최근 14일 93개 PR에서 159회 실패(29.8%), `untriaged_repeated`. 추적 이슈 CBRD-28643(Resolved).
+- 추론: optimizer 출력 문제이며 이 PR과 무관하다.
+
+#### D. test_sql_by_cci 327건
+
+- 관측: head와 merge-base의 실패 목록이 327/327 같다. #8899 커밋이 없는 PR #9031(head `28a97b1a3b`)도 같은 327건에 1건을 더해 실패했다. 세 커밋 모두 `cubrid-cci` submodule이 `979c91f32a`다.
+- cubrid-tcr: 327건 모두 `known_job` (`sql-by-cci-every-branch-20270108`, develop에서도 실패).
+- 추론: develop의 CCI 경로 문제이며 이 PR과 무관하다. test_sql_by_cci는 optional context다.
+
+### 가용성과 다음 단계 판정
+
+- cubrid-tc-health(`pr 8899 --head d2680dc7b3`, 캐시): `all_pr_unrelated=true`, `force_merge_eligible=true`, `likely_new=0`. 단 test_sql_by_cci는 이 판정 범위 밖이다.
+- 엔진 PR은 develop보다 52커밋 뒤처져 있다(2026-12-12). merge-tree로는 엔진 충돌이 없다. cubrid-testcases `tc/pr-8899`는 25커밋 뒤처져 있고 충돌이 없다. private-ex `tc/pr-8899`는 42커밋 뒤처져 있고 `cbrd_20683/cases/volume.answer`가 충돌한다(develop `d01a7882b` CBRD-28671이 volume 0을 21.2M→21.0M로 바꿈). 그래서 private-ex#5368이 `CONFLICTING`이다.
+- #8845는 아직 OPEN이다.
+
+### cubrid-tcr 기록
+
+- signature 추가:
+  - `bug_bts_14565`: `classobj-find-constraint-freed-class` (text `classobj_find_constraint_by_name`)
+  - `cbrd_28403`: `cbrd28403-s2-fallback-after-rollback`
+  - `cbrd_27287`: `cbrd27287-jdbc-round3-nok`
+- link: `bug_bts_14565` → CBRD-28653 `fixed_by`; `cbrd_28403` → CBRD-28729 `tracks` (signature 연결).
+- note: `bug_bts_14565`에 CBRD-28779/28653, #9022, 관측 run 3개를 기록.
+- `check --ci-attempt test_shell --record` 재실행: record 3건 `added`. `cubrid-tc-health refresh --wait` 완료.
+- 제안(승인 필요): `bug_bts_14565`의 `classobj-find-constraint-freed-class`에 fix commit `1283b596bc`를 가진 rule. `cbrd_28403`, `cbrd_27287`의 flaky rule.
+
+### 증거 파일
+
+- head bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/pr-8899/d2680dc7b396df21097778de5cc1e81c038762f7/providers/github-actions/runs/48304880673/attempts/1/` (`test_shell/failures/*/message.txt`, `test_sql/raw/collect/failed.list`, `test_sql/raw/shards/03/linux_sql_64bit_optdebug.xml`, `test_sql_by_cci/summary.json`)
+- observation: `.../observations/20261212T083156.310750391Z-1555054-0`
+- baseline bundle: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/commits/7cba3fe9e4513ad6c695dbe8c3ca7e950ad31e22/providers/github-actions/runs/48336706054/attempts/1/`
+- 비교에 쓴 다른 PR: `pr-9030/97693b6fbba9.../runs/48048219788` (bug_bts_14565 core), `pr-9031/28a97b1a3b.../test_sql_by_cci/summary.json`
+- Chronicle: `cubrid-tcc 0.3.0`, `sync-data --run 48304880673` (shell, sql). `sync_hint`의 2026-11-30 ~ 12-03 구간은 동기화하지 않았다.
