@@ -1,6 +1,8 @@
 # CBRD-26659 documentation
 
-Last modified: 2026-11-25 (Asia/Seoul).
+Last modified: 2026-12-12 (Asia/Seoul).
+
+2026-12-12 [private#1666 Ready·리뷰 요청 가능 여부 점검](pr1666-readiness-20261212.md): OOS HA TC PR(`tc/pr-8128` `ae2bcec1f6`)은 지금 Ready로 바꾸지 않는다. 검증 결과가 `e3589ae` 기준 2 PASS·2 FAIL로 낡았고, CBRD-27800·27801 수정이 반영되지 않았고, 본문의 private-ex `02d023932` 설명이 사실과 다르다. QA HA 실행기에서 namespace harness가 도는지도 확인이 필요하다.
 
 2026-11-25 [PR #8128 CI 분석](ci-analysis.md)의 최신 스냅샷은 develop `e23905d89a` 동기화·OOS TC 갱신 뒤 run 45578200568(head `50f06c32ce`)의 경고 보고서다. 검증된 실패가 84개에서 6개(shell 3·cci 3, medium 975/975)로 줄었고, OOS TC 실패는 없다. 남은 6개는 모두 2026-11-17~25에 develop에 들어온 TC이며 PR 변경(단위 테스트 seam·주석)이 닿지 않는 경로라는 가설과 로컬 재현 권고를 기록한다. merge-base 기준선과 이력은 없다.
 

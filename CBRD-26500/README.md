@@ -11,6 +11,7 @@
 | [PR-7157-explainer_f3be52d_claude.md](PR-7157-explainer_f3be52d_claude.md) | f3be52d 기준 접근성 높은 PR 설명 | 2026-08-14 | 2026-08-14 | 대안 선택의 배경 설명 |
 | [ci_analysis_report_dba46e9_codex.md](ci_analysis_report_dba46e9_codex.md) | dba46e9의 shell 실패 1건·정답 버전 불일치·Chronicle·baseline 한계 | 2026-10-19 | 2026-10-19 | run 39216768822의 shell 실패와 다음 조치 규명 |
 ||||||| d510cb3
+| [tc-reason-comment.md](tc-reason-comment.md) | Draft JIRA comment (Korean) for QA (hikwon): why no CTP TC is added (non-atomic counter snapshot race, no FI, static calc function), fix verification and limits | 2026-12-12 | 2026-12-12 | QA guava TC gap request (due 12/18); not posted |
 # CBRD-26500
 Documents for [CUBRID/cubrid PR #7157](https://github.com/CUBRID/cubrid/pull/7157).
 | [PR-7157-explanation.md](PR-7157-explanation.md) | Original hit-ratio underflow analysis | 2026-07-02 | 2026-07-02 | Explain the source defect |

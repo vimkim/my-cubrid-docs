@@ -11,3 +11,4 @@
 | [verification-report.md](verification-report.md) | Audit of the catalog record writers, before/after reproduction, regression test results and independent review findings at `d16738b08f` | 2026-11-25 | 2026-11-25 | Record the evidence for the fix |
 | [pr-body.md](pr-body.md) | Draft PR body for the engine change | 2026-11-25 | 2026-11-25 | Prepare the PR description for review |
 | [pr-context.md](pr-context.md) | PR draft metadata, proposed operations and their authorization | 2026-11-25 | 2026-11-25 | Resume and audit the PR publication |
+| [tc-reason-comment.md](tc-reason-comment.md) | Draft JIRA comment (Korean) for QA (hikwon): why no CTP TC is added (no tool prints catalog record bytes), unit test `CatalogRecordGaps` and reproduction results | 2026-12-12 | 2026-12-12 | QA guava TC gap request (due 12/18); not posted |
