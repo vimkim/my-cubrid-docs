@@ -1,0 +1,24 @@
+== createdb rc=0
+== server start rc=0
+== backupdb rc=0
+== addvoldb rc=0
+                 31000
+    PID CMD
+2675256 cub_server db28304s
+== killed cub_server 2675256
+-rw-------. 1 vimkim vimkim  67108864 Dec 12 18:38 db28304s_x001
+== before restore: A/x001 inode/mtime/md5: 12890541160 1797068305 83438f82e257
+== gdb restore rc=1
+      1 deferred=1
+      1 hdr.chkpt_lsa=201|8832 is_shutdown=0 is_restore_incomplete=0
+== after killed restore: A/x001 inode/mtime/md5: 12890541160 1797068305 83438f82e257
+== normal start (gdb) rc=1
+START fileio_format label=<run>/probe/w4/vol_b/db28304s_dwb volid=-22
+START fileio_format label=<run>/probe/w4/vol_b/db28304s_lgar_t volid=-21
+1354	  int error_code = NO_ERROR;
+START reached vacuum_boot; stopping
+[Inferior 1 (process 2678076) exited with code 07]
+The program being debugged exited while in a function called from GDB.
+== after normal start: A/x001 inode/mtime/md5: 12890541160 1797068305 83438f82e257
+-rw-------. 1 vimkim vimkim  67108864 Dec 12 18:38 db28304s_x001
+exit=0

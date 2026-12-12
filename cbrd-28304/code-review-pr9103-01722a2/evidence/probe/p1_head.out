@@ -1,0 +1,65 @@
+== createdb rc=0
+== backupdb rc=0
+== addvoldb rc=0
+                 31000
+db28304p
+db28304p_bkvinf
+db28304p_keys
+db28304p_lgar_t
+db28304p_lgat
+db28304p_lginf
+db28304p_vinf
+db28304p_x001
+lob
+db28304p	<run>/probe/w1/vol_b	localhost	<run>/probe/w1/vol_b	file:<run>/probe/w1/vol_b/lob
+== S1 restoredb rc=0
+
+CUBRID 11.5.0 (11.5.0.3367) (64 debug build)
+
+== S1 A/x001 unchanged content
+== S1 A/x001 inode/mtime unchanged
+total 227400
+drwxr-xr-x. 2 vimkim vimkim      4096 Dec 12 17:40 .
+drwxr-xr-x. 6 vimkim vimkim      4096 Dec 12 17:40 ..
+-rw-------. 1 vimkim vimkim 134217728 Dec 12 17:40 db28304p
+-rw-------. 1 vimkim vimkim       110 Dec 12 17:40 db28304p_bkvinf
+-rw-------. 1 vimkim vimkim        65 Dec 12 17:40 db28304p_keys
+-rw-------. 1 vimkim vimkim  20971520 Dec 12 17:40 db28304p_lgar_t
+-rw-------. 1 vimkim vimkim  20971520 Dec 12 17:40 db28304p_lgat
+-rw-------. 1 vimkim vimkim       319 Dec 12 17:40 db28304p_lginf
+-rw-------. 1 vimkim vimkim       543 Dec 12 17:40 db28304p_vinf
+-rw-------. 1 vimkim vimkim  67108864 Dec 12 17:40 db28304p_x001
+  -5 <run>/probe/w1/vol_b/db28304p_vinf
+  -4 <run>/probe/w1/vol_b/db28304p_lginf
+  -3 <run>/probe/w1/vol_b/db28304p_bkvinf
+  -2 <run>/probe/w1/vol_b/db28304p_lgat
+   0 <run>/probe/w1/vol_b/db28304p
+== S1 spacedb rc=0
+    1               PERMANENT           PERMANENT DATA          1.0 M              63.0 M               64.0 M         <run>/probe/w1/vol_b/db28304p_x001
+                 31000
+  -5 <run>/probe/w1/vol_b/db28304p_vinf
+  -4 <run>/probe/w1/vol_b/db28304p_lginf
+  -3 <run>/probe/w1/vol_b/db28304p_bkvinf
+  -2 <run>/probe/w1/vol_b/db28304p_lgat
+   0 <run>/probe/w1/vol_b/db28304p
+   1 <run>/probe/w1/vol_b/db28304p_x001
+== S1 after start A/x001 unchanged
+== S1 A gone csql rc=0
+                 31000
+== S2 restoredb rc=0
+
+CUBRID 11.5.0 (11.5.0.3367) (64 debug build)
+
+db28304p
+db28304p_bkvinf
+db28304p_keys
+db28304p_lgar_t
+db28304p_lgat
+db28304p_lginf
+db28304p_vinf
+db28304p_x001
+== S2 A absent
+== S2 csql rc=0
+                 31000
+    1               PERMANENT           PERMANENT DATA          1.0 M              63.0 M               64.0 M         <run>/probe/w1/vol_b/db28304p_x001
+exit=0

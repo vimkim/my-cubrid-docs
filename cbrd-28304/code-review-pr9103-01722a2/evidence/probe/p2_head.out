@@ -1,0 +1,31 @@
+== createdb rc=0
+== backupdb rc=0
+== addvoldb rc=0
+== before restore: A/x001 inode/mtime/md5: 17105083 1797065248 8df24a8121eb
+== gdb restore rc=1
+Breakpoint 1, log_run_deferred_restart_checkpoint (thread_p=0x5555555ee800) at ../src/transaction/log_manager.c:1163
+deferred=1
+hdr.chkpt_lsa=627|7592 is_shutdown=1 is_restore_incomplete=0
+[Inferior 1 (process 1956357) exited with code 011]
+The program being debugged exited while in a function called from GDB.
+== after killed restore: A/x001 inode/mtime/md5: 17105083 1797065248 8df24a8121eb
+db28304q
+db28304q_bkvinf
+db28304q_dwb
+db28304q_lgar_t
+db28304q_lgat
+db28304q_lgat__lock
+db28304q_lginf
+db28304q_vinf
+db28304q_x001
+== normal start rc=0
+                 31000
+== after normal start: A/x001 inode/mtime/md5: 17105083 1797065248 8df24a8121eb
+    1               PERMANENT           PERMANENT DATA          1.0 M              63.0 M               64.0 M         <run>/probe/w2/vol_b/db28304q_x001
+  -5 <run>/probe/w2/vol_b/db28304q_vinf
+  -4 <run>/probe/w2/vol_b/db28304q_lginf
+  -3 <run>/probe/w2/vol_b/db28304q_bkvinf
+  -2 <run>/probe/w2/vol_b/db28304q_lgat
+   0 <run>/probe/w2/vol_b/db28304q
+   1 <run>/probe/w2/vol_b/db28304q_x001
+exit=0

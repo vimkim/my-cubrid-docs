@@ -1,0 +1,10 @@
+rc=1 /home/vimkim/gh/cb/CBRD-28304/src/transaction/log_page_buffer.c SA
+rc=0 /home/vimkim/gh/cb/CBRD-28304/src/transaction/log_recovery.c SA
+rc=0 /home/vimkim/gh/cb/CBRD-28304/src/transaction/recovery.c SA
+rc=1 /home/vimkim/gh/cb/CBRD-28304/src/storage/disk_manager.c SA
+rc=1 /home/vimkim/gh/cb/CBRD-28304/src/storage/disk_manager.c SERVER
+rc=1 /home/vimkim/gh/cb/CBRD-28304/src/transaction/log_page_buffer.c SERVER
+rc=0 /home/vimkim/gh/cb/CBRD-28304/src/transaction/log_recovery.c SERVER
+rc=0 /home/vimkim/gh/cb/CBRD-28304/src/transaction/recovery.c SERVER
+Note: -Wall -O2 -DNDEBUG -Werror is stricter than the release preset; the diagnostics are at disk_manager.c:6615 and the line(s) below, outside the PR hunks (PR hunks end near disk_manager.c:1757, log_page_buffer.c:10084). CI release build passed at head.
+/home/vimkim/gh/cb/CBRD-28304/src/transaction/log_page_buffer.c:7320:15: error: ‘char* strncpy(char*, const char*, size_t)’ specified bound 33 equals destination size [-Werror=stringop-truncation]

@@ -1,0 +1,35 @@
+== createdb rc=0
+== backupdb rc=0
+== crashed original session rc=1
+Breakpoint 1, log_final (thread_p=0x555555678b80) at ../src/transaction/log_manager.c:1926
+orig at log_final: chkpt_lsa=627|5288 is_shutdown=0
+[Inferior 1 (process 2453878) exited with code 011]
+The program being debugged exited while in a function called from GDB.
+-rw-------. 1 vimkim vimkim  20971520 Dec 12 18:16 db28304r_lgar_t
+-rw-------. 1 vimkim vimkim  67108864 Dec 12 18:16 db28304r_x001
+== before restore: A/x001 inode/mtime/md5: 12890527483 1797067008 90807cc22ddd
+== gdb restore rc=1
+deferred=1
+hdr.chkpt_lsa=627|5288 is_shutdown=0 is_restore_incomplete=0
+[Inferior 1 (process 2454751) exited with code 011]
+The program being debugged exited while in a function called from GDB.
+== after killed restore: A/x001 inode/mtime/md5: 12890527483 1797067008 90807cc22ddd
+db28304r
+db28304r_bkvinf
+db28304r_dwb
+db28304r_lgar_t
+db28304r_lgat
+db28304r_lgat__lock
+db28304r_lginf
+db28304r_vinf
+== normal start (gdb) rc=1
+Breakpoint 2, fileio_format (thread_p=0x55555566f390, db_full_name_p=0x7ffff79239c0 <boot_Db_full_name> "<run>/probe/w3/vol_b/db28304r", vol_label_p=0x7ffff7a728e0 <dwb_Volume_name> "<run>/probe/w3/vol_b/db28304r_d"..., vol_id=-22, npages=64, is_sweep_clean=true, is_do_lock=false, is_do_sync=false, page_size=16384, kbytes_to_be_written_per_sec=0, reuse_file=false) at ../src/storage/file_io.c:1985
+START fileio_format label=<run>/probe/w3/vol_b/db28304r_dwb volid=-22
+Breakpoint 2, fileio_format (thread_p=0x55555566f390, db_full_name_p=0x7ffff79239c0 <boot_Db_full_name> "<run>/probe/w3/vol_b/db28304r", vol_label_p=0x7ffff792d2a0 <log_Name_bg_archive> "<run>/probe/w3/vol_b/db28304r_l"..., vol_id=-21, npages=1280, is_sweep_clean=false, is_do_lock=false, is_do_sync=false, page_size=16384, kbytes_to_be_written_per_sec=0, reuse_file=false) at ../src/storage/file_io.c:1985
+START fileio_format label=<run>/probe/w3/vol_b/db28304r_lgar_t volid=-21
+Breakpoint 4, vacuum_boot (thread_p=0x55555566f390) at ../src/query/vacuum.c:1354
+START reached vacuum_boot; stopping
+[Inferior 1 (process 2455878) exited with code 07]
+The program being debugged exited while in a function called from GDB.
+== after normal start: A/x001 inode/mtime/md5: 12890527483 1797067008 90807cc22ddd
+exit=124
