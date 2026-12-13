@@ -559,17 +559,19 @@ Space Lead가 `dd84074ab8` 에서 결정적 인용을 직접 다시 읽었다. �
 
 2026-12-13에 Space Lead가 P0-1과 P0-2의 각 항목을 `dd84074ab8` 에서 다시 읽었다. 첫 판은 S19, S22, V13의 B-tree 부분을 "release 침묵 실패"로 분류했다. 이 분류는 틀렸으므로 아래와 같이 바로잡는다. 부록 A의 S19와 S22, 부록 B의 V13 원문은 트랙 보고 원문으로 보존하며, 이 절이 우선한다.
 
-| 결함 | 분류 | 위치 | 근거 |
-| --- | --- | --- | --- |
-| V13a | 현재 코드 버그 | `src/query/vacuum.c:1646-1655` (루프 `1593`, 전진 `1660`) | release 분기가 `page_ptr = obj_ptr` 전에 `continue` 한다. OOS 지연과 OOM은 `1612-1636` 에서 따로 처리한다 |
-| V13b | 의도된 정책 | `src/query/vacuum.c:3969-3984`, 완료 표시 `4063` | 주석 "Release should not stop. Continue." `assert_release` 는 release에서 `er_set (ER_NOTIFICATION_SEVERITY, ...)` 이다(`src/base/error_manager.h:189-190`) |
-| V14 | 잠재 결함 | `src/query/vacuum.c:3337-3338`, `3353-3362`, 용량 `477` | 헤더 필드를 먼저 초기화하고, `produce` 실패 시 `assert (false); return;`. 코드의 TODO가 유실을 인정한다 |
-| V23 | 현재 코드 버그 | `src/transaction/mvcc_table.cpp:612-613` | 진단용 필드만 틀린다. visibility 영향 없음 |
-| AA-24 | 현재 코드 버그 | `src/connection/server_support.c:1636-1641`, 호출부 `1743`, `1910` | host가 1개 이상이면 항상 false. 이 함수를 통한 STANDBY 전이가 일어나지 않는다. 실제 증상은 미확인 |
-| S02 | 방어 공백 | `src/storage/slotted_page.c:2137-2147` | S01/S03 불변식이 깨질 때만 도달한다. 현재 알려진 경로는 없다 |
-| S17 | 방어 공백 | `src/storage/page_buffer.c:9659-9664` | latch된 BCB에 대해 호출될 때만 도달한다. `pgbuf_invalidate` 는 fcnt를 확인한다(`3461-3465`) |
-| S22 | 무음 아님, 개선 대상 | `src/storage/disk_manager.c:4264-4270` | release에서 알림을 남기고 `ER_FAILED` 를 반환한다. 할당은 실패하지만 손상은 없다 |
-| S19 | 도달 불가 코드 | `src/storage/page_buffer.c:9328-9333` | `dwb_read_page` (`src/storage/double_write_buffer.cpp`)의 반환문은 모두 `return NO_ERROR;` 이다 |
+같은 날 중복 조회 뒤 V14, V23, AA-24를 JIRA에 등록했다. V13a는 이미 CBRD-27979가 추적하고 있어 새 이슈를 만들지 않고, `dd84074ab8` 과 유지보수 브랜치의 상태를 댓글로 보탰다. 나머지 항목은 이슈로 만들지 않았다.
+
+| 결함 | 분류 | 위치 | 근거 | JIRA |
+| --- | --- | --- | --- | --- |
+| V13a | 현재 코드 버그 | `src/query/vacuum.c:1646-1655` (루프 `1593`, 전진 `1660`) | release 분기가 `page_ptr = obj_ptr` 전에 `continue` 한다. OOS 지연과 OOM은 `1612-1636` 에서 따로 처리한다 | [CBRD-27979](https://jira.cubrid.org/browse/CBRD-27979) (기존 이슈) |
+| V13b | 의도된 정책 | `src/query/vacuum.c:3969-3984`, 완료 표시 `4063` | 주석 "Release should not stop. Continue." `assert_release` 는 release에서 `er_set (ER_NOTIFICATION_SEVERITY, ...)` 이다(`src/base/error_manager.h:189-190`) | - |
+| V14 | 잠재 결함 | `src/query/vacuum.c:3337-3338`, `3353-3362`, 용량 `477` | 헤더 필드를 먼저 초기화하고, `produce` 실패 시 `assert (false); return;`. 코드의 TODO가 유실을 인정한다 | [CBRD-28863](https://jira.cubrid.org/browse/CBRD-28863) |
+| V23 | 현재 코드 버그 | `src/transaction/mvcc_table.cpp:612-613` | 진단용 필드만 틀린다. visibility 영향 없음 | [CBRD-28865](https://jira.cubrid.org/browse/CBRD-28865) |
+| AA-24 | 현재 코드 버그 | `src/connection/server_support.c:1636-1641`, 호출부 `1743`, `1910` | host가 1개 이상이면 항상 false. 이 함수를 통한 STANDBY 전이가 일어나지 않는다. 실제 증상은 미확인 | [CBRD-28864](https://jira.cubrid.org/browse/CBRD-28864) |
+| S02 | 방어 공백 | `src/storage/slotted_page.c:2137-2147` | S01/S03 불변식이 깨질 때만 도달한다. 현재 알려진 경로는 없다 | - |
+| S17 | 방어 공백 | `src/storage/page_buffer.c:9659-9664` | latch된 BCB에 대해 호출될 때만 도달한다. `pgbuf_invalidate` 는 fcnt를 확인한다(`3461-3465`) | - |
+| S22 | 무음 아님, 개선 대상 | `src/storage/disk_manager.c:4264-4270` | release에서 알림을 남기고 `ER_FAILED` 를 반환한다. 할당은 실패하지만 손상은 없다 | - |
+| S19 | 도달 불가 코드 | `src/storage/page_buffer.c:9328-9333` | `dwb_read_page` (`src/storage/double_write_buffer.cpp`)의 반환문은 모두 `return NO_ERROR;` 이다 | - |
 
 ## 10. 관련 문서
 
