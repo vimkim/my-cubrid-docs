@@ -2,6 +2,8 @@
 
 > 이 문서는 [제안서](proposal.md)의 부록 A이다. 범위: slotted page, 물리 OID, heap, page buffer, DWB, file/disk manager, lock manager. `file:line` 인용의 정확성을 보존하기 위해 트랙 원문(영어)을 그대로 싣는다. 한국어 요약과 결정은 제안서에 있다.
 
+> Space Lead 정정 (2026-12-13): 아래 S19는 도달 불가 코드이고(`dwb_read_page` 는 항상 `NO_ERROR` 를 반환), S22는 무음 실패가 아니다(release에서 `ER_FAILED` 반환). 트랙 원문은 보존하며, 분류는 [제안서 9.3절](proposal.md#93-phase-0-분류-정정)이 우선한다.
+
 - Source: CUBRID `develop` worktree @ `dd84074ab80659cbc9300d01b36803c032a7a06c` (CUBRID develop, 2026-12-10). All `file:line` below are relative to the repo root at this commit.
 - Work-tracker #1258, Herdr Space w32N, track `storage`.
 - Method: four parallel read-only sub-analyses (slotted page/heap, physical OID, page buffer/DWB, file/disk/lock manager), each verifying every line with `grep -n`/`sed -n`; the decisive lines for every Critical/High finding were then re-verified by the tab lead (marked **[re-verified]**). Raw notes with longer evidence and answers to every brief question:

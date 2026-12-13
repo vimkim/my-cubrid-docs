@@ -2,6 +2,8 @@
 
 > 이 문서는 [제안서](proposal.md)의 부록 B이다. 범위: MVCCID, active set, 커밋 가시성, horizon, log-driven vacuum, ADR-0008 OOS 회수. `file:line` 인용의 정확성을 보존하기 위해 트랙 원문(영어)을 그대로 싣는다. 한국어 요약과 결정은 제안서에 있다.
 
+> Space Lead 정정 (2026-12-13): 아래 V13의 B-tree 부분(V13b, `vacuum.c:3969-3984`)은 의도된 정책이며, 현재 코드 버그는 heap 페이지 무한 재시도(V13a)뿐이다. 트랙 원문은 보존하며, 분류는 [제안서 9.3절](proposal.md#93-phase-0-분류-정정)이 우선한다.
+
 - Status: COMPLETE (2026-12-13, Asia/Seoul)
 - Source: CUBRID develop `dd84074ab80659cbc9300d01b36803c032a7a06c` (CUBRID `develop` worktree). Read-only. Nothing was built or run.
 - Herdr: Space w32N (cubrid-storage-aa-redesign), tab w32N:t3 (vacuum). Work-tracker #1258.

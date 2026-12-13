@@ -22,7 +22,7 @@
 2. **(a) Shared/Disaggregated-Storage AA(RAC/Aurora/PolarDB)는 별도 장기 연구 트랙으로 보류한다.** 차단 요소가 page buffer, lock manager, log, MVCC, space manager, catalog라는 엔진 핵심 런타임 전부에 걸쳐 있다(Storage 9건, Vacuum 7건, AA 컨텍스트 10건). 점진 개선으로 도달할 수 없고 사실상 새 엔진이 필요하다.
 3. **(c) 현 HA 확장은 목표 아키텍처로 채택하지 않는다.** 현재 HA는 4개 독립 계층(복제 발행 게이트, 서버 쓰기 게이트, HA 상태표, heartbeat)에서 단일 writer를 강제한다(AA-01, HA-01). 이 불변식을 깨는 순간 (c)는 (b)가 된다. 따라서 (c)는 목표가 아니라 (b)로 가는 이행 수단이다.
 4. **AA와 무관하게 단일 노드 엔진 자체에 근본 결함이 있다.** 가장 큰 것은 다음 세 가지다. (1) 물리 주소(OID = volid/pageid/slotid)가 행 정체성, 인덱스, lock 이름, 로그 레코드, 클라이언트 프로토콜에 그대로 쓰인다. (2) MVCC 구버전이 WAL 안에 있다(`prev_version_lsa`). 이 때문에 reader, vacuum, 로그 아카이브 보존이 한 수명에 묶인다. (3) 커밋이 durable해지기 전에 다른 트랜잭션에 보인다(V4, RC-04, LG-04).
-5. **즉시 시작할 Phase 0 프로젝트가 있다.** release 빌드에서 조용히 데이터를 덮어쓰거나 무한 루프에 빠지는 경로(S02, S17, V13, V14, S22)와 한 줄짜리 버그(V23, AA-24)가 확인되었다. 모두 디스크와 프로토콜 호환을 유지하면서 `develop`에 착지할 수 있다.
+5. **즉시 시작할 Phase 0 프로젝트가 있다.** release 빌드에서 vacuum worker가 무한 재시도에 빠지는 현재 코드 버그(V13a), 작업을 조용히 버리는 잠재 결함(V14), 한 줄짜리 확정 버그(V23, AA-24)가 확인되었다. 데이터를 덮어쓸 수 있지만 현재 도달 경로가 확인되지 않은 방어 공백(S02, S17)도 있다. 모두 정적 확인이며 재현은 하지 않았다. 항목별 분류는 [9.3절](#93-phase-0-분류-정정)에 있다. 모두 디스크와 프로토콜 호환을 유지하면서 `develop`에 착지할 수 있다.
 
 ### 0.2 핵심 수치
 
@@ -40,7 +40,7 @@
 
 | 순서 | 프로젝트 | 근거 결함 | 크기 | 호환성 |
 | --- | --- | --- | --- | --- |
-| P0-1 | Release 빌드 침묵 실패 차단 묶음: `spage_insert_for_recovery` 점유 슬롯 검사, `pgbuf_invalidate_bcb` "todo" 분기, `dwb_read_page` 오류 경로 누수, `vacuum_heap` 무한 재시도, vacuum block 버퍼 가득 참, `disk_reserve_sectors` 자가 복구 | S02, S17, S19, V13, V14, S22 | S | 무변경 |
+| P0-1 | Release 빌드 결함과 방어 공백 묶음: `vacuum_heap` 무한 재시도(현재 버그), vacuum block 버퍼 가득 참(잠재 결함), `spage_insert_for_recovery` 점유 슬롯 검사와 `pgbuf_invalidate_bcb` "todo" 분기(방어). 함께 정리: B-tree vacuum 오류 정책, `disk_reserve_sectors` 자가 복구, `dwb_read_page` 도달 불가 분기 | V13a, V14, S02, S17 (정리: V13b, S22, S19) | S | 무변경 |
 | P0-2 | 한 줄 버그 수정: `complete_sub_mvcc` 필드 오기입, `css_check_ha_log_applier_working` 의 `\|\|` | V23, AA-24 | XS | 무변경 |
 | P0-3 | Vacuum, horizon, 아카이브 보존 관측성: horizon 보유 트랜잭션, 최고령 미처리 block, vacuum이 잡은 아카이브 수, TDE 대기 | V7, V10, V11, V12, LG-10 | S | 무변경 |
 | P0-4 | HA 발산 가시화: PK 없는 테이블 경고, `fail_counter` 노출, `ha_apply_on_conflict={skip,stop,quarantine}` | HA-02, HA-05, AA-04, AA-06 | S–M | 기본값 유지 |
@@ -150,7 +150,8 @@ flowchart TB
   - master는 준비되지 않은 첫 block에서 멈춘다(V10, `vacuum.c:3482-3488`). 장기 트랜잭션 하나가 전체 vacuum을 멈춘다.
   - READ COMMITTED도 첫 스냅샷의 horizon을 트랜잭션 끝까지 잡는다(V7). 완화 장치(snapshot-too-old, idle-in-transaction timeout, lag 모니터)가 없다.
   - vacuum backlog가 `log_max_archives` 를 무력화하고 아카이브를 무한히 보존한다(V11).
-  - release 빌드에서 `vacuum_heap` 이 페이지 포인터를 전진시키지 않고 `continue` 하여 결정적 오류 시 무한 재시도한다. B-tree vacuum 오류는 무시되고 block이 완료로 표시된다(V13, `vacuum.c:1646-1660`, `3969-3984`).
+  - release 빌드에서 `vacuum_heap` 이 페이지 포인터를 전진시키지 않고 `continue` 하여 결정적 오류 시 같은 페이지를 무한 재시도한다(V13a, 현재 코드 버그, `vacuum.c:1646-1660`).
+  - B-tree vacuum 오류는 의도적으로 무시되고 block이 완료로 표시되어, 해당 인덱스 엔트리의 insid/delid가 영구히 남는다(V13b, "Release should not stop" 주석의 의도된 정책, `vacuum.c:3969-3984`).
   - block 데이터 버퍼(1024 block)가 가득 차면 release 빌드에서 작업을 조용히 버린다(V14).
   - 모든 insert가 두 번째 쓰기(insid 제거와 인덱스별 root→leaf 재탐색)를 유발한다(V15).
 - **AA 영향**: 로그가 N개이면 vacuum 체인도 N개다. 공유 페이지에서 서로의 horizon을 모른다. (a)에서는 차단이고, (b)에서는 applier가 재로깅하면 노드별로 유지된다.
@@ -208,20 +209,21 @@ sequenceDiagram
 - Serial은 row lock 없이 페이지 latch만으로 블록을 예약하고, 복제는 절댓값 "forward" 병합이다. AUTO_INCREMENT의 노드 offset/stride 파라미터가 없다(HA-07, AA-09, AA-10; `grep auto_increment_offset` 결과 없음).
 - Heartbeat에 quorum, term, lease가 없다. ping host가 없으면 고립된 master가 master로 남고, 회복 시 한쪽을 SIGKILL한다. 그동안의 쓰기는 조정되지 않는다(AA-02, `master_heartbeat.c:1051-1057`).
 
-### 4.10 Release 빌드의 침묵 실패
+### 4.10 Release 빌드의 무음 결함과 방어 공백
 
-debug 빌드에서는 assert로 잡히지만 release 빌드에서는 데이터 손상, 무한 루프, 작업 유실로 이어지는 경로가 여러 곳에서 확인되었다. AA 이전에 단일 노드 신뢰성 문제다.
+debug 빌드에서는 assert로 잡히지만 release 빌드에서는 동작이 달라지는 경로를 확인했다. 아래 표는 각 경로를 현재 코드 버그, 잠재 결함, 방어 공백, 의도된 정책, 무음 아님, 도달 불가로 나눈다. 모두 정적 확인이며 재현은 하지 않았다. 근거는 [9.3절](#93-phase-0-분류-정정)에 있다.
 
-| 경로 | release 동작 | 결함 |
-| --- | --- | --- |
-| `spage_insert_for_recovery` | 점유된 슬롯을 덮어쓰고, 나중에 `spage_compact` 에서 fatal | S02 |
-| `pgbuf_invalidate_bcb` "todo" 분기 | 다른 스레드가 잡은 latch를 `PGBUF_NO_LATCH` 로 덮어씀 | S17 |
-| `dwb_read_page` 오류 경로 | BCB mutex와 VPID page lock을 잡은 채 반환 | S19 |
-| `vacuum_heap` 오류 | 같은 페이지 무한 재시도. B-tree 오류 무시 후 완료 표시 | V13 |
-| vacuum block 버퍼 가득 참 | block 작업을 조용히 버림 | V14 |
-| `disk_reserve_sectors` 캐시 불일치 | `assert_release(false)` 후 실패 | S22 |
-| `fileio_set_page_checksum` | 선언만 있고 정의 없음. 페이지 checksum이 없음 | S16 |
-| `css_check_ha_log_applier_working` | 항상 참인 조건 `x != A \|\| x != B` | AA-24 |
+| 경로 | release 동작 | 분류 | 결함 |
+| --- | --- | --- | --- |
+| `vacuum_heap` 오류 | 같은 페이지를 무한 재시도한다 | 현재 코드 버그 | V13a |
+| `css_check_ha_log_applier_working` | 항상 참인 조건 `x != A \|\| x != B` 때문에 host가 1개 이상이면 항상 false | 현재 코드 버그 | AA-24 |
+| vacuum block 버퍼 가득 참 | block 작업을 조용히 버린다. 코드 TODO가 인정한다 | 잠재 결함 | V14 |
+| `spage_insert_for_recovery` | 점유된 슬롯을 덮어쓰고, 나중에 `spage_compact` 에서 fatal | 방어 공백. 현재 도달 경로 미확인 | S02 |
+| `pgbuf_invalidate_bcb` "todo" 분기 | 다른 스레드가 잡은 latch를 `PGBUF_NO_LATCH` 로 덮어씀 | 방어 공백. 호출부가 막는 것으로 보임 | S17 |
+| B-tree vacuum 오류 | 오류를 지우고 block을 완료로 표시한다. insid/delid가 남는다 | 의도된 정책. 작업 유실 개선 대상 | V13b |
+| `disk_reserve_sectors` 캐시 불일치 | `assert_release(false)` 는 release에서 알림만 남기고, 함수는 `ER_FAILED` 를 반환한다. 할당은 실패하지만 손상은 없다 | 무음 아님. 자가 복구 개선 대상 | S22 |
+| `dwb_read_page` 오류 분기 | 분기 안에서 BCB mutex와 page lock을 놓지 않는다. 그러나 `dwb_read_page` 는 항상 `NO_ERROR` 를 반환한다 | 도달 불가 코드. 정리 대상 | S19 |
+| `fileio_set_page_checksum` | 선언만 있고 정의 없음. 페이지 checksum이 없음 | 기능 부재 | S16 |
 
 ---
 
@@ -385,7 +387,7 @@ v1 제약: AA 대상 테이블은 PK 필수, object 타입 컬럼과 OID API 미
 
 | ID | 프로젝트 | 결함 | WS | 크기 |
 | --- | --- | --- | --- | --- |
-| P0-1 | Release 침묵 실패 차단 묶음. 세부: `spage_insert_for_recovery` 에서 수정 전 점유 검사 후 오류 처리(S02), `pgbuf_invalidate_bcb` 대기 또는 실패(S17), `dwb_read_page` 오류 경로에서 mutex와 lock 해제(S19), `vacuum_heap` 에서 `page_ptr` 전진 후 block 재시도 상한(V13), B-tree vacuum 실패 시 block 미완료 유지(V13), block 버퍼 가득 참 처리(V14), `disk_reserve_sectors` 비트맵 기반 캐시 복구 후 재시도(S22) | S02, S17, S19, V13, V14, S22 | WS7, WS2 | S |
+| P0-1 | Release 결함과 방어 공백 묶음. 버그 수정: `vacuum_heap` 에서 `page_ptr` 전진 후 block 재시도 상한(V13a, 현재 버그), block 버퍼 가득 참 처리(V14, 잠재 결함). 방어 보강: `spage_insert_for_recovery` 에서 수정 전 점유 검사 후 오류 처리(S02), `pgbuf_invalidate_bcb` 대기 또는 실패(S17). 개선과 정리: B-tree vacuum 실패 시 block 미완료 유지(V13b, 정책 변경), `disk_reserve_sectors` 비트맵 기반 캐시 복구 후 재시도(S22, 현재도 `ER_FAILED` 반환), `dwb_read_page` 도달 불가 오류 분기 정리(S19) | V13a, V14, S02, S17, V13b, S22, S19 | WS7, WS2 | S |
 | P0-2 | 한 줄 수정: `m_event_type = SUBTRAN` (V23), `\|\|` → `&&` 와 역할 전이 단위 테스트 (AA-24) | V23, AA-24 | WS2, WS5 | XS |
 | P0-3 | Vacuum과 horizon 관측성(`statdump`, `vacuum_dump`): horizon 나이, 보유 tran index, 최고령 미처리 block, vacuum과 복제와 CDC가 잡은 아카이브, TDE 대기 상태, block 재실행 횟수 | V7, V10, V11, V12, V19, LG-10 | WS2 | S |
 | P0-4 | HA 발산 가시화: PK 없는 테이블 DDL 경고와 보고, `fail_counter` 를 `applyinfo` 와 `hb status` 에 노출, `ha_apply_on_conflict={skip,stop,quarantine}` | HA-02, HA-05, AA-04, AA-06, AA-08 | WS4 | S–M |
@@ -447,7 +449,7 @@ B-2, B-3, B-4는 AA와 무관하게 단일 노드 신뢰성과 운영성(장기 
 
 ```mermaid
 flowchart LR
-    P01["P0-1 침묵 실패 차단"] --> A6["A-6 이음새"]
+    P01["P0-1 release 결함과 방어"] --> A6["A-6 이음새"]
     P03["P0-3 관측성"] --> A1["A-1 커밋 경로"]
     P03 --> A3["A-3 RC horizon"]
     A1 --> B3["B-3 commit ts"]
@@ -485,7 +487,7 @@ flowchart LR
 
 | 웨이브 | 내용 | 산출 |
 | --- | --- | --- |
-| W1 | P0-1, P0-2, P0-5, P0-7 | release 침묵 실패 제거. `develop` 착지 |
+| W1 | P0-1, P0-2, P0-5, P0-7 | release 현재 버그 수정과 방어 보강. `develop` 착지 |
 | W2 | P0-3, P0-4, P0-6, A-6(일부: MVCCID, WAL, invalidation 이음새) | 측정 기반 확보. HA 발산 가시화 |
 | W3 | A-1, A-2, A-3, A-4, A-5, A-7 | 커밋 순서 측정과 개선, 복제 레코드 v2 |
 | W4 | A-8, A-9, A-10, A-11, A-13 | 병렬 apply, 복제 슬롯, 결정적 재생 |
@@ -517,7 +519,7 @@ flowchart LR
 | Q3 | HA 고객 스키마 중 PK 없는 테이블의 비율 | v1 PK 필수 제약의 비용 | 기술지원 |
 | Q4 | 혼합 버전(N/N+1) 롤링 업그레이드를 지원해야 하는가 | Sidecar와 OOS ADR-0006은 동일 빌드를 요구한다. A-4 handshake 범위 결정 | 아키텍처 |
 | Q5 | V4 창(가시화→durable)의 실제 길이와 이상 현상 재현 가능성 | A-1과 B-3 우선순위 | 엔진팀(fault injection 실험) |
-| Q6 | V13 결정적 오류의 현장 발생 여부(vacuum worker 100% CPU 무진행) | P0-1 긴급도 | 기술지원 |
+| Q6 | V13a 결정적 오류의 현장 발생 여부(vacuum worker 100% CPU 무진행) | P0-1 긴급도 | 기술지원 |
 | Q7 | `fileio_set_page_checksum` 은 의도적으로 제거되었는가, 미완성인가 | A-7 CRC32C 도입 방식 | 엔진팀(이력 조사) |
 | Q8 | `log_recovery.c:539, 554` 와 `log_recovery_redo.hpp:666-668` 의 "page server" 언급은 폐기된 물리 복제 설계의 흔적인가 | (a) 재검토 시 재사용 가능성 | 엔진팀 |
 | Q9 | READ COMMITTED가 트랜잭션 단위로 horizon을 등록하는 규칙은 holdable cursor 보호를 위한 의도인가 | A-3 안전성 | 엔진팀 |
@@ -536,7 +538,7 @@ Space Lead가 `dd84074ab8` 에서 결정적 인용을 직접 다시 읽었다. �
 | V23 | `src/transaction/mvcc_table.cpp:612-613` | `m_last_completed_mvccid` 에 `SUBTRAN` 대입 |
 | AA-01 | `src/transaction/log_comm.c:288-310` | ACTIVE/TO_BE_STANDBY가 아니면 복제 발행 안 함 |
 | AA-24 | `src/connection/server_support.c:1636-1641` | `!= WORKING \|\| != DONE` 항상 참 |
-| V13 | `src/query/vacuum.c:1646-1660` | `NDEBUG` 에서 `page_ptr = obj_ptr` 전 `continue` |
+| V13a | `src/query/vacuum.c:1646-1660` | `NDEBUG` 에서 `page_ptr = obj_ptr` 전 `continue` |
 | V10 | `src/query/vacuum.c:3482-3488` | 첫 비준비 block에서 `break` |
 | S02 | `src/storage/slotted_page.c:2137-2147` | 점유 검사가 `assert` 뿐이고 `REC_DELETED_WILL_REUSE` 로 표시 |
 | HA-02 | `src/transaction/locator_sr.c:11126-11131` | PK 없으면 `need_replication = false` |
@@ -550,8 +552,24 @@ Space Lead가 `dd84074ab8` 에서 결정적 인용을 직접 다시 읽었다. �
 
 ### 9.2 증거 등급
 
-- 부록의 결함은 대부분 CONFIRMED(코드 확인)다. 런타임 결과(V4 이상 현상, S02 도달 가능성, V13 실제 루프, S25 nonce 충돌 빈도)는 INFERRED이며 [8절](#8-의사결정-요청과-열린-질문)의 실험으로 확인해야 한다.
+- 부록의 결함은 대부분 CONFIRMED(코드 확인)다. 런타임 결과(V4 이상 현상, S02 도달 가능성, V13a 실제 루프, S25 nonce 충돌 빈도)는 INFERRED이며 [8절](#8-의사결정-요청과-열린-질문)의 실험으로 확인해야 한다.
 - 이전 문서의 결함 상태는 부록 A 1절에서 `dd84074ab8` 기준으로 재확인했다. 예: sidecar #774/#775/#776은 수정됨, pgbuf P1은 남아 있음.
+
+### 9.3 Phase 0 분류 정정
+
+2026-12-13에 Space Lead가 P0-1과 P0-2의 각 항목을 `dd84074ab8` 에서 다시 읽었다. 첫 판은 S19, S22, V13의 B-tree 부분을 "release 침묵 실패"로 분류했다. 이 분류는 틀렸으므로 아래와 같이 바로잡는다. 부록 A의 S19와 S22, 부록 B의 V13 원문은 트랙 보고 원문으로 보존하며, 이 절이 우선한다.
+
+| 결함 | 분류 | 위치 | 근거 |
+| --- | --- | --- | --- |
+| V13a | 현재 코드 버그 | `src/query/vacuum.c:1646-1655` (루프 `1593`, 전진 `1660`) | release 분기가 `page_ptr = obj_ptr` 전에 `continue` 한다. OOS 지연과 OOM은 `1612-1636` 에서 따로 처리한다 |
+| V13b | 의도된 정책 | `src/query/vacuum.c:3969-3984`, 완료 표시 `4063` | 주석 "Release should not stop. Continue." `assert_release` 는 release에서 `er_set (ER_NOTIFICATION_SEVERITY, ...)` 이다(`src/base/error_manager.h:189-190`) |
+| V14 | 잠재 결함 | `src/query/vacuum.c:3337-3338`, `3353-3362`, 용량 `477` | 헤더 필드를 먼저 초기화하고, `produce` 실패 시 `assert (false); return;`. 코드의 TODO가 유실을 인정한다 |
+| V23 | 현재 코드 버그 | `src/transaction/mvcc_table.cpp:612-613` | 진단용 필드만 틀린다. visibility 영향 없음 |
+| AA-24 | 현재 코드 버그 | `src/connection/server_support.c:1636-1641`, 호출부 `1743`, `1910` | host가 1개 이상이면 항상 false. 이 함수를 통한 STANDBY 전이가 일어나지 않는다. 실제 증상은 미확인 |
+| S02 | 방어 공백 | `src/storage/slotted_page.c:2137-2147` | S01/S03 불변식이 깨질 때만 도달한다. 현재 알려진 경로는 없다 |
+| S17 | 방어 공백 | `src/storage/page_buffer.c:9659-9664` | latch된 BCB에 대해 호출될 때만 도달한다. `pgbuf_invalidate` 는 fcnt를 확인한다(`3461-3465`) |
+| S22 | 무음 아님, 개선 대상 | `src/storage/disk_manager.c:4264-4270` | release에서 알림을 남기고 `ER_FAILED` 를 반환한다. 할당은 실패하지만 손상은 없다 |
+| S19 | 도달 불가 코드 | `src/storage/page_buffer.c:9328-9333` | `dwb_read_page` (`src/storage/double_write_buffer.cpp`)의 반환문은 모두 `return NO_ERROR;` 이다 |
 
 ## 10. 관련 문서
 
