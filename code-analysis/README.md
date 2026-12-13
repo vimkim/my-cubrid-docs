@@ -1,6 +1,6 @@
 # CUBRID analysis library
 
-Created: 2026-10-21. Last modified: 2026-12-02 (Asia/Seoul).
+Created: 2026-10-21. Last modified: 2026-12-13 (Asia/Seoul).
 
 Start here for analyses of CUBRID subsystems and build tooling. Each report has
 its own source revision and verification limits. Ticket-specific findings and
@@ -18,6 +18,7 @@ PR decisions remain in the relevant ticket directory.
 | Duplicated-code drift | [Clone drift index](clone-drift/README.md) | Copies where a fix reached only one side (CBRD-28080 class), found with PMD CPD and same-name function pairs |
 | Formal-method tools | [Formal-methods index](formal-methods/README.md) | Z3 BitVec spike on local storage arithmetic, comparison with CBMC and TLA+, and the adoption verdict |
 | CI failure triage | [CI failure triage index](ci-failure-triage/README.md) | Failed TC history/flakiness triage workflow (`cubrid-ci`, `cubrid-tcc`, `cubrid-tcr`) and internal shared service proposal |
+| Storage, MVCC, log architecture and Active-Active | [Storage/AA redesign proposal](../cubrid-storage-aa-redesign/README.md) | Architecture audit of storage, vacuum/MVCC and logging/HA at dd84074ab8, Active-Active model choice, and the Phase 0/A/B/C roadmap (Korean) |
 
 The former top-level `pgbuf-analysis/` and `build-analysis/` collections moved to
 `pgbuf/` and `build/` on 2026-10-21. Existing report names and historical findings
