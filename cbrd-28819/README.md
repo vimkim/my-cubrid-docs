@@ -2,7 +2,7 @@
 
 Narrow reruns of OOS-deferred interrupted vacuum log blocks to only the deferred heap VFID(s) using an in-memory per-block filter.
 
-Related PRs: Pending Draft PR creation.
+Related PRs: [CUBRID/cubrid#9222](https://github.com/CUBRID/cubrid/pull/9222) (engine, Draft).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

@@ -59,3 +59,12 @@ User instruction of 2026-12-14 (Stage 2 kickoff):
 | clang-tidy (bugprone-*) | 0 | 5 s | Clean |
 | Duplicated code (PMD CPD, 100+ tokens) | 0 | 8 s | Clean |
 | Function complexity (lizard) | 0 | 0 s | Clean (extracted 4 helpers so `vacuum_process_log_block` +1, `vacuum_process_log_record` +2, `vacuum_heap` +1) |
+
+## Execution record
+
+2026-12-14, under the Stage 2 instruction above:
+
+1. Material checker passed; uploaded body SHA-256 `db49aae61ddc13393944a20d0dc9a9bce825e3a2ac23ad97295058050f011d79`.
+2. Source push (no force): `vk` `CBRD-28819` created at `90903b807b640a2394e4fb4e6b08704babc0f6c1`.
+3. Draft PR created: [CUBRID/cubrid#9222](https://github.com/CUBRID/cubrid/pull/9222), base `develop`, assignee `vimkim`, `isDraft: true`, `headRefOid: 90903b807b640a2394e4fb4e6b08704babc0f6c1`.
+4. JIRA transition skipped (`CBRD-28819` is `Open`); `/run all`, `cubrid-pr-flow start`, and `gh pr ready` were not triggered per boundary.
