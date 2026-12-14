@@ -7,3 +7,5 @@ Last modified: 2026-12-12 (Asia/Seoul).
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-9107-review.md](pr-9107-review.md) | Code review of engine PR #9107 at `c8ace6340e` (base `76748341be`) and TC PR #5662 at `aeb7b7f25e`: `no-confirmed-findings` for both, safety facts for the postpone page-fix change, assert relaxations and crash rerun, P3 notes, CI evidence | 2026-12-12 | 2026-12-12 | Independent `cubrid-code-review` report for CUBRID/cubrid#9107 and its TC PR |
+| [tc-pr-5662-delta-review.md](tc-pr-5662-delta-review.md) | Delta re-review of TC PR #5662 at `a61243357a` (createdb rc check, stale `.sql` removal, explicit cleanup list, NOK message): no confirmed findings | 2026-12-14 | 2026-12-14 | Re-requested review after APPROVE at aeb7b7f2 |
+| [tc-pr-5662-delta-review-reviewer.md](tc-pr-5662-delta-review-reviewer.md) | Reviewer report (sonnet) for the delta review | 2026-12-14 | 2026-12-14 | Reviewer evidence |
