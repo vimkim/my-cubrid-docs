@@ -15,3 +15,7 @@ NEXT VALUE and the CACHE write-back of a serial whose `_db_serial` row was reloc
 | [code-review-pr8979-23775ba/reviewers/concurrency.md](code-review-pr8979-23775ba/reviewers/concurrency.md) | Concurrency reviewer report (opus) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
 | [code-review-pr8979-23775ba/reviewers/recovery.md](code-review-pr8979-23775ba/reviewers/recovery.md) | Recovery reviewer report (opus) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
 | [code-review-pr8979-23775ba/reviewers/ha-tc.md](code-review-pr8979-23775ba/reviewers/ha-tc.md) | HA and TC reviewer report (sonnet) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
+| [code-review-pr8979-1037c6d/report.md](code-review-pr8979-1037c6d/report.md) | Delta re-review of engine #8979 at 1037c6d97add (commit 80e40fa4 refuses a serial row read whose pages an older-representation lookup unfixed): no-confirmed-findings, safety facts F1-F8, P3 notes D1-D3 | 2026-12-14 | 2026-12-14 | Re-requested review after APPROVE at 23775ba7 |
+| [code-review-pr8979-1037c6d/coverage.md](code-review-pr8979-1037c6d/coverage.md) | Coverage table of the delta review | 2026-12-14 | 2026-12-14 | Review coverage record |
+| [code-review-pr8979-1037c6d/manifest.md](code-review-pr8979-1037c6d/manifest.md) | Pinned SHAs of the delta review | 2026-12-14 | 2026-12-14 | Review identity record |
+| [code-review-pr8979-1037c6d/reviewers/combined.md](code-review-pr8979-1037c6d/reviewers/combined.md) | Combined systems/concurrency/storage/recovery reviewer report (opus) | 2026-12-14 | 2026-12-14 | Reviewer evidence |

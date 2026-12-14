@@ -14,3 +14,7 @@
 | [code-review-pr8982-5897202/reviewers/engine-systems-ha.md](code-review-pr8982-5897202/reviewers/engine-systems-ha.md) | Engine systems and HA reviewer report (opus) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
 | [code-review-pr8982-5897202/reviewers/tc.md](code-review-pr8982-5897202/reviewers/tc.md) | TC reviewer report (sonnet) | 2026-12-11 | 2026-12-11 | Reviewer evidence |
 | [code-review-pr8982-5897202/evidence/](code-review-pr8982-5897202/evidence/) | Focused TC run verdict, `repl_key_unpack_log` probe source and output, static-check result | 2026-12-11 | 2026-12-11 | Execution evidence cited by the report |
+| [code-review-tc5492-b8da39e/report.md](code-review-tc5492-b8da39e/report.md) | Delta re-review of TC #5492 at b8da39e734 (Invalid-record check, stop wait, dump kept until the verdict): no-confirmed-findings | 2026-12-14 | 2026-12-14 | Re-requested review after APPROVE at b3035a70 |
+| [code-review-tc5492-b8da39e/coverage.md](code-review-tc5492-b8da39e/coverage.md) | Coverage table of the delta review | 2026-12-14 | 2026-12-14 | Review coverage record |
+| [code-review-tc5492-b8da39e/manifest.md](code-review-tc5492-b8da39e/manifest.md) | Pinned SHAs of the delta review | 2026-12-14 | 2026-12-14 | Review identity record |
+| [code-review-tc5492-b8da39e/reviewers/tc.md](code-review-tc5492-b8da39e/reviewers/tc.md) | TC reviewer report (sonnet) | 2026-12-14 | 2026-12-14 | Reviewer evidence |
