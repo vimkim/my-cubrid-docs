@@ -7,22 +7,24 @@
 ## Source and Target
 
 ### 1. CI-Carrier Draft Engine PR (`CUBRID/cubrid`)
-- **Operation**: `create` (Draft PR, assigned to `vimkim`)
+- **PR**: [#9238](https://github.com/CUBRID/cubrid/pull/9238) (`OPEN`, `Draft`, assigned to `vimkim`)
 - **Target repository**: `CUBRID/cubrid`
-- **Base branch**: `develop` (synced at `bb02efa3e015dc965b0eba4b97036189a2c15a22`)
-- **Source repository / branch**: `vimkim/cubrid` (`vk`) / `CBRD-26659-oos-shell-tc` (remote branch not pushed yet)
-- **`SOURCE_COMMIT`**: `c0db5e8af0969f573528cd9b58f0c0a817981a4c` (empty commit `[CBRD-26659] Add CI-carrier commit for OOS shell testcases`)
-- **Proposed title**: `[CBRD-26659] Add CI-carrier draft PR for OOS shell testcases`
-- **Body file**: `cbrd-26659/pr-body-oos-shell-carrier.md`
+- **Base branch**: `develop` (`0290589d4d0585e32a51ac0d24b8b3241b8bf58f`)
+- **Source repository / branch**: `vimkim/cubrid` (`vk`) / `CBRD-26659-oos-shell-tc` (pushed to `vk` + `CUBRID/cubrid#9238`)
+- **`SOURCE_COMMIT`**: `bfefdccb8fa6210b6965c9db6afbfeb4bc3928b5` (rebased empty commit `[CBRD-26659] Add CI-carrier commit for OOS shell testcases`; initial local commit was `c0db5e8af0969f573528cd9b58f0c0a817981a4c`)
+- **Title**: `[CBRD-26659] Add CI-carrier draft PR for OOS shell testcases`
+- **Body file**: `cbrd-26659/pr-body-oos-shell-carrier.md` (`sha256sum` file: `fad7d98ded15167e8795db9e79e59914c120f953c86e89fd23fcdb35ad6869c2`, uploaded decoded body: `1623bfe66aad049269fda07ecbe8a0da43273f89cf3cddd6615626246e308610`)
 
-### 2. Linked TC PR (`CUBRID/cubrid-testcases-private-ex`)
-- **Operation**: Push staged commit onto auto-created `origin/tc/pr-<N>` after `TC Branch Sync`, update title/body, mark Ready, request reviewer (`hornetmj`)
-- **Target repository**: `CUBRID/cubrid-testcases-private-ex`
-- **Base branch**: `develop` (`871c8a7c2`)
-- **Local staged branch / commit**: `CBRD-26659-oos-shell-tc` at `2b7f5c1e3d7e6807425d55964c5e05fdf2378ca6` (`Add shell testcase for OOS non-HA coverage under shell/_40_guava (CBRD-26659)`, 66 files, 33 TCs)
-- **Excluded duplicates (5)**: `cbrd_26659_utility_cs`, `cbrd_26659_utility_sa`, `cbrd_26659_utility_sa_physical`, `cbrd_26659_crash_committed`, `cbrd_26659_crash_undo`
-- **Proposed title**: `[CBRD-26659] Add 33 OOS non-HA shell testcases to shell/_40_guava`
-- **Body file**: `cbrd-26659/pr-body-oos-shell-tc.md`
+### 2. Linked TC PRs (`tc/pr-9238`)
+- **Private-ex TC PR (`CUBRID/cubrid-testcases-private-ex`)**: [#5831](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5831) (`OPEN`, Ready for review, reviewer requested: `hornetmj`)
+  - **Base branch**: `develop` (`afa38aac7`)
+  - **`tc/pr-9238` pushed SHA**: `750fe24ccf12efe5679798c58f634d0e302106f0` (cherry-picked from staged `2b7f5c1e3d7e6807425d55964c5e05fdf2378ca6`, 66 files, 33 TCs)
+  - **Worktrees**: `/home/vimkim/gh/cubrid-testcases-private-ex/tc-pr-9238` (pushed `tc/pr-9238`), `/home/vimkim/gh/cubrid-testcases-private-ex/CBRD-26659-oos-shell-tc` (staging branch)
+  - **Excluded duplicates (5)**: `cbrd_26659_utility_cs`, `cbrd_26659_utility_sa`, `cbrd_26659_utility_sa_physical`, `cbrd_26659_crash_committed`, `cbrd_26659_crash_undo`
+  - **Title**: `[CBRD-26659] Add 33 OOS non-HA shell testcases to shell/_40_guava`
+  - **Body file**: `cbrd-26659/pr-body-oos-shell-tc.md` (`sha256sum` file: `0164737def3c8e03511f90a4baf9d90dd1499bbf6695a0063de7d07f25cd8546`, uploaded decoded body: `431020a04575cb6483de812c6cb940f7f1393cdd3c720f840d703601ea0bc25e`)
+- **Public TC PR (`CUBRID/cubrid-testcases`)**: [#5088](https://github.com/CUBRID/cubrid-testcases/pull/5088) (`OPEN`, `Draft`, unchanged — leave as Draft, closed automatically when `#9238` closes)
+  - **`tc/pr-9238` synced SHA**: `ecf82716c7b8c69e2c94f4e45b7253ad354b1e70` (merged `origin/develop` `cf148b2db8`, 0 changed files)
 
 ## Docs Landing
 
@@ -41,9 +43,15 @@
 - `optdebug_gcc` (`bb02efa`, 180s limit): 38/38 PASS (13.312s–49.813s); staged `shell/_40_guava/` check on `cbrd_26659_tde_wal` and `cbrd_26659_gap_compact_cs_sc`: PASS
 - `release_gcc` (`bb02efa`): `cbrd_26659_tde_wal`, `cbrd_26659_alt_indexed`, `cbrd_26659_fk_key_single_default`, `cbrd_26659_record_layout`: PASS
 
-## Pending External Operations (Awaiting Explicit User Confirmation)
+## CI Execution and Final Handoff
 
-1. Push `CBRD-26659-oos-shell-tc` (`c0db5e8af0969f573528cd9b58f0c0a817981a4c`) to `vk`.
-2. Create Draft CI-carrier PR in `CUBRID/cubrid` targeting `develop` (assigned to `vimkim`).
-3. Wait for `TC Branch Sync`, apply `2b7f5c1e3` onto `origin/tc/pr-<N>` in `CUBRID/cubrid-testcases-private-ex`, push `origin tc/pr-<N>`, and update the TC PR title/body.
-4. Post `/run shell` (or user-specified `/run` scope) on the carrier PR via `cubrid-ci-trigger` and monitor via `cubrid-ci-watch`.
+- **Baseline check (`cubrid-pr-tc-base-check --pr 9238`)**: PASS (`aligned-latest`, Public `aligned-latest`, Private `aligned-latest`)
+- **Rules check (`cubrid-tc-rules-check`)**: PASS (`0 error(s), 0 warning(s)`)
+- **Triggered operation**: `/run shell` at `2026-12-15T07:06:44Z`
+- **Receipt**: https://github.com/CUBRID/cubrid/pull/9238#issuecomment-7726741936
+- **Actions run**: https://github.com/CUBRID/cubrid/actions/runs/49485067617 (run ID `49485067617`, attempt `1`)
+- **`cubrid-ci-watch` request ID**: `#248` (`active`, poller PID `3630` + `hermes-notify.service` active)
+- **Next after `/run shell` passes and `hornetmj` approves `#5831`**:
+  1. Squash-merge **only** `CUBRID/cubrid-testcases-private-ex#5831` first (`cubrid-pr-approval-check --repo CUBRID/cubrid-testcases-private-ex --pr 5831 --exclude vimkim`).
+  2. Close `CUBRID/cubrid#9238` **without merging** (triggers `TC Branch Finalize` to close `cubrid-testcases#5088` and delete `tc/pr-9238`). Never close `#9238` before `#5831` is merged!
+  3. Clean up `/home/vimkim/gh/cubrid-testcases-private-ex/tc-pr-9238` and `/home/vimkim/gh/cubrid-testcases-private-ex/CBRD-26659-oos-shell-tc`.
