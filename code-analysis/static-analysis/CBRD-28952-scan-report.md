@@ -7,6 +7,7 @@
   - EPIC: [CBRD-28952](https://jira.cubrid.org/browse/CBRD-28952) (`[EPIC] CUBRID Static Analysis`)
   - Survey: [CBRD-28953](https://jira.cubrid.org/browse/CBRD-28953)
   - Scan Sub-tasks: [CBRD-28954](https://jira.cubrid.org/browse/CBRD-28954) (CodeQL), [CBRD-28955](https://jira.cubrid.org/browse/CBRD-28955) (Clang-SA), [CBRD-28956](https://jira.cubrid.org/browse/CBRD-28956) (Clang-Tidy), [CBRD-28957](https://jira.cubrid.org/browse/CBRD-28957) (Cppcheck)
+  - CI 강화 제안: [CBRD-29001](https://jira.cubrid.org/browse/CBRD-29001) (GHA CI 다중 정적 분석 도입·강화 및 로컬 실행 스크립트 검토)
 - **성격 구분**: 본 문서의 스캔 수치·검증 판정·소스 위치는 `b6b1a0b827` 실측 사실이며, 후속 JIRA 분할(Wave 1 / Wave 2)은 실측 결과를 바탕으로 정리한 이슈화 계획이다.
 
 ---
