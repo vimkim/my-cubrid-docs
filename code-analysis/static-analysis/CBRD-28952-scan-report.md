@@ -20,9 +20,10 @@
   - **Clang Static Analyzer (`clang++ --analyze`)**: 비-DeadStores 470건 중 **35건 Tier 1**, **86건 Tier 2**, 21건 Suspicious, 328건 FP
   - **Clang-Tidy (선별 `bugprone-*`)**: 우선 검증 114건 중 **4건 Tier 1**, **18건 Tier 2**, 1건 Suspicious, 91건 FP
   - **Cppcheck 2.22.0 (필터링 XML)**: 우선 검증 66건 중 **12건 Tier 1**, **36건 Tier 2**, 18건 FP
-- **도구 간 중복 제거 후 최종 집계**:
-  - **신규 `Confirmed Tier 1`**: 46개 개별 위치 → 파일·메커니즘 기준 클러스터링 시 **37건** (`CBRD-28083`, `CBRD-28084` 제외)
-  - **`Confirmed Tier 2`**: ~135개 개별 위치(중복 제거) → 모듈·패턴 묶음 기준 **Wave 2 묶음 후보**로 정리
+- **도구 간 중복 제거 및 기존 JIRA 대조 후 최종 집계**:
+  - **신규 `Confirmed Tier 1`**: 46개 개별 위치 → 파일·메커니즘 기준 클러스터링 시 37건(`CBRD-28083`, `CBRD-28084` 제외) 중 `cubrid-jira-dup` 추가 대조에서 확인된 기존 이슈 3건(`CBRD-28511`, `CBRD-28080`, `CBRD-28433`)을 제외해 **순신규 34건** 확정
+  - **Wave 1 실제 발행 (`CBRD-28952` 직속 Sub-task 16건)**: 단독 핵심 **10건**([CBRD-28966](https://jira.cubrid.org/browse/CBRD-28966)~[CBRD-28975](https://jira.cubrid.org/browse/CBRD-28975)) + PR 단위 모듈·패턴 묶음 **6건**([CBRD-28976](https://jira.cubrid.org/browse/CBRD-28976)~[CBRD-28981](https://jira.cubrid.org/browse/CBRD-28981), 24개 결함 통합)으로 발행 완료
+  - **`Confirmed Tier 2`**: ~135개 개별 위치(중복 제거) → 모듈·패턴 묶음 기준 **Wave 2 백로그(7개 묶음 후보)**로 유지
 - **트리아지 핵심 교훈**: 서로 다른 도구 간 교차 검출(`area_alloc.c:347` CodeQL+Clang-Tidy, `memory_monitor_sr.cpp:315` Cppcheck+Clang-SA, `method_query_util.cpp:473` Cppcheck+Clang-SA, `broker_access_list.c:90` Cppcheck+Clang-Tidy+Clang-SA)은 매우 높은 정밀도를 보였으나, 대다수 핵심 결함은 각 도구가 **단독**으로 잡아내어 다중 도구 조합의 필요성이 확인되었다.
 
 ---
@@ -57,58 +58,77 @@
 
 ---
 
-## 2. Wave 1: 신규 `Confirmed Tier 1` 결함 클러스터 (37건)
+## 2. Wave 1: `Confirmed Tier 1` 결함 클러스터 (37건) 및 발행 현황 (16건)
 
-이미 추적 중인 2건(`CBRD-28083` `type_checking.c:21205`, `CBRD-28084` `schema_manager.c:724`)은 제외했다.
+이미 추적 중인 CodeQL 2건(`CBRD-28083` `type_checking.c:21205`, `CBRD-28084` `schema_manager.c:724`)과 중복 점검으로 확인된 기존 이슈 3건(`CBRD-28511`, `CBRD-28080`, `CBRD-28433`)을 제외한 **순신규 34건**을 `CBRD-28952` 직속 `Sub-task` **16건**(단독 10건 + PR 묶음 6건)으로 발행했다.
 
-### 2.1 핵심 엔진·공통 계층 (`base`, `compat`, `method`, `object`, `parser`, `query`, `session`, `storage`, `transaction` — 25건)
+### 2.0 Wave 1 발행 현황 (`CBRD-28966..28981`, 16개 직속 Sub-task)
 
-| # | 모듈 | 위치 | 함수 | 도구 | 결함 요약 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `base` | `src/base/area_alloc.c:347` | `area_alloc_blockset` | CodeQL + Clang-Tidy | `memset` 크기에 `sizeof(sizeof(...))` 이중 적용으로 `items[1..255]` 미초기화 |
-| 2 | `base` | `src/base/hide_password.cpp:715, 716` | `hide_password::snprint_password` | CodeQL | `snprintf` 반환값 누적으로 절단 시 `size - length` 음수/`size_t` 언더플로 및 OOB 쓰기 |
-| 3 | `base` | `src/base/system_parameter.c:8381` | `prm_rewrite_int_list` | CodeQL | `snprintf` 반환값 누적(`s += n; len -= n`)으로 긴 정수 리스트 출력 시 버퍼 초과 쓰기 |
-| 4 | `base` | `src/base/memory_monitor_sr.cpp:315-322` | `memory_monitor::finalize_dump` | Cppcheck + Clang-SA | `fopen("finalize_dump.txt", "w+")` NULL 미검사 후 `fprintf`/`fflush`/`fclose` 호출 |
-| 5 | `base` | `src/base/databases_file.c:1528` | `cfg_create_host_list` | Clang-SA | `host_count == 0`일 때 `host_ptr--` 후 `full_host_list[-1]` 1바이트 OOB 읽기·쓰기 |
-| 6 | `base` | `src/base/object_representation_sr.c:1878, 4288` | `or_install_btids_filter_pred`, `or_install_btids_function_info` | Clang-SA | `malloc` 후 포인터 필드 미초기화 상태에서 `strdup` 실패 시 `free_and_init`로 쓰레기 포인터 해제 |
-| 7 | `base` | `src/base/packer.cpp:205, 765` | `unpack_bool`, `unpack_string_to_memblock` | Clang-SA | `check_range` 실패 후 `m_error_code` 미확인으로 미초기화 `int_val`/`len` 사용 및 `extend_to(len + 1)` |
-| 8 | `compat` | `src/compat/dbtype_function.i:1547-1550` | `db_make_error` (`db_method_static.cpp`) | Cppcheck | `API_ACTIVE_CHECKS` 미정의 인라인 경로에서 `!return_val` 분기가 `db_make_error(NULL, ...)` 호출 |
-| 9 | `method` | `src/method/method_query_util.cpp:473` | `convert_db_value_to_string` | Cppcheck + Clang-SA | `db_value_coerce` 실패 또는 `DB_NULL` 원소에서 `val_str == NULL`일 때 `std::string(NULL)` 호출 |
-| 10 | `object` | `src/object/class_object.c:8080, 8085` | `classobj_free_descriptor` | Clang-SA | `classobj_make_descriptor` 초기 할당 실패 시 미초기화 `desc->name`/`desc->valid` 해제 |
-| 11 | `parser` | `src/parser/func_type.cpp:1740` | `pt_eval_function_type_aggregate` | Cppcheck | `F_ELT` 분기 내 `if (num_bad == DIM(bad_types)) break;`가 `for`가 아닌 `switch`만 탈출해 `bad_types[4]` 스택 오버플로 |
-| 12 | `parser` | `src/parser/type_checking.c:24624, 24684` | `pt_check_recursive_expr_collation` | Clang-SA | `expr = arg2` 후 `expr != NULL` 검사 없이 `PT_IS_RECURSIVE_EXPRESSION(expr)` 역참조 |
-| 13 | `parser` | `src/parser/view_transform.c:8696` | `mq_translate_insert` | Clang-SA | `pt_check_odku_assignments`가 `NULL`을 반환할 수 있으나 검사 전 `insert_statement->info.insert.spec` 역참조 |
-| 14 | `parser` | `src/parser/view_transform.c:10184` | `mq_invert_assign_to_view` 루프 | Clang-SA | 첫 열 비가역 시 `column_prev == NULL`로 `else` 분기 탄 뒤 `(*column_prev)->next` 무조건 역참조 |
-| 15 | `query` | `src/query/execute_statement.c:10970` | `do_prepare_update` | Clang-SA | dblink `remote_server_name != NULL` 경로에서 `has_unique` 미설정 상태로 대입 |
-| 16 | `query` | `src/query/execute_statement.c:18807` | `do_replicate_statement` | Clang-SA | 호스트 변수 오류 `goto end` 시 미초기화 스택 `repl_stmt.sys_prm_context`를 `free()` |
-| 17 | `query` | `src/query/string_opfunc.c:16863` | `db_to_number` | Clang-SA | `TO_NUMBER` `N_END` 공백 스킵 후 미초기화 `next_fsp` 대입 및 역참조 |
-| 18 | `query` | `src/query/xasl_cache.c:1278` | `xcache_find_xasl_id` | Clang-SA | `lock_object` 실패 시 `*xcache_entry = NULL;` 직후 `XCACHE_LOG_ENTRY_ARGS(*xcache_entry)` 역참조 |
-| 19 | `session` | `src/session/session.c:1324` | `session_add_variable` | Clang-SA | `var->name` `malloc` 실패 후 `goto error`에서 미초기화 `var->value`에 `pr_clear_value()` 호출 |
-| 20 | `storage` | `src/storage/tde.c:394` | `tde_validate_keys_file` | Clang-Tidy | `sizeof(CUBRID_MAGIC_MAX_LENGTH)`(=4)만 비교해 임의의 `"CUBR..."` 파일을 마스터 키 파일로 통과 |
-| 21 | `storage` | `src/storage/btree_load.c:1867` | `btree_load_index` | Clang-SA | `line 1601` 이전 `goto error` 경로에서 미초기화 `load_args->ovf_dir_entries`를 `free_and_init` |
-| 22 | `transaction` | `src/transaction/log_applier.c:2942-2943` | `la_find_log_pagesize` | Clang-Tidy | `act_log->hdr_page = realloc(...)` 직후 NULL 검사 없이 `act_log->hdr_page->area` 역참조 |
-| 23 | `transaction` | `src/transaction/replication.c:650` | `repl_log_insert_internal` | Clang-SA | `LOG_REPLICATION_STATEMENT` 경로에서 `class_name == NULL` 상태로 `strcmp(class_name, CT_SERIAL_NAME)` 호출 |
-| 24 | `transaction` | `src/transaction/locator_sr.c:15808` | `redistribute_partition_data` | Clang-SA | 초기 `goto exit` 시 `is_part_scancache_started` 미확인으로 미초기화 `scan_cache.page_watcher.pgptr` 검사 |
-| 25 | `transaction` | `src/transaction/log_manager.c:17308, 17314, 17356` | `cdc_validate_lsa` | CodeQL | `er_set(..., ER_CDC_INVALID_LOG_LSA, LSA_AS_ARGS(lsa))` 3곳에서 인자 개수 `2` 누락으로 가변인자 손상 |
-| 26 | `transaction` | `src/transaction/log_recovery.c:2749, 2920` | `log_recovery_analysis` | CodeQL | 32비트 `int last_checked_page_id`에 48비트 `log_lsa.pageid` 대입으로 페이지 ID 절단 |
+| JIRA | 구분 | 모듈 | 포함 건수 | 요약 |
+| --- | --- | --- | ---: | --- |
+| [CBRD-28966](https://jira.cubrid.org/browse/CBRD-28966) | 단독 | `base` | 1 | `[Bug][base] area_alloc_blockset()에서 memset 크기 이중 sizeof로 items 배열이 8바이트만 초기화된다` |
+| [CBRD-28967](https://jira.cubrid.org/browse/CBRD-28967) | 단독 | `storage` | 1 | `[Bug][storage] tde_validate_keys_file()이 sizeof(CUBRID_MAGIC_MAX_LENGTH)로 4바이트만 비교해 잘못된 키 파일을 허용한다` |
+| [CBRD-28968](https://jira.cubrid.org/browse/CBRD-28968) | 단독 | `parser` | 1 | `[Bug][parser] pt_eval_function_type_aggregate()의 F_ELT 분기에서 switch break가 for 루프를 빠져나가지 못해 bad_types[4] 스택 버퍼를 넘어 쓴다` |
+| [CBRD-28969](https://jira.cubrid.org/browse/CBRD-28969) | 단독 | `query` | 1 | `[Bug][query] xcache_find_xasl_id()에서 lock_object 실패로 *xcache_entry를 NULL로 비운 직후 로그 매크로가 역참조한다` |
+| [CBRD-28970](https://jira.cubrid.org/browse/CBRD-28970) | 단독 | `transaction` | 1 | `[Bug][transaction] cdc_validate_lsa()의 er_set() 호출 3곳이 인자 개수 2를 빠뜨려 pageid 절단 및 가변인자 손상이 발생한다` |
+| [CBRD-28971](https://jira.cubrid.org/browse/CBRD-28971) | 단독 | `transaction` | 1 | `[Bug][transaction] log_recovery.c의 last_checked_page_id가 32비트 int로 선언되어 48비트 log_lsa.pageid가 절단된다` |
+| [CBRD-28972](https://jira.cubrid.org/browse/CBRD-28972) | 단독 | `transaction` | 1 | `[Bug][transaction] repl_log_insert_internal()이 LOG_REPLICATION_STATEMENT 경로에서 NULL인 class_name으로 strcmp()를 호출한다` |
+| [CBRD-28973](https://jira.cubrid.org/browse/CBRD-28973) | 단독 | `broker` | 1 | `[Bug][broker] shard_proxy_handler.c에서 CAS 오류 응답 처리 시 event_p를 이중 해제(double-free)한다` |
+| [CBRD-28974](https://jira.cubrid.org/browse/CBRD-28974) | 단독 | `broker` | 1 | `[Bug][broker] ux_execute_array()에서 srv_handle == NULL 오류 분기가 execute_array_error에서 NULL->prepare_flag를 역참조한다` |
+| [CBRD-28975](https://jira.cubrid.org/browse/CBRD-28975) | 단독 | `loaddb` | 1 | `[Bug][loaddb] ldr_exec_query_from_file() 오류 종료 경로에서 periodic_commit == 0일 때 0으로 나눈다` |
+| [CBRD-28976](https://jira.cubrid.org/browse/CBRD-28976) | 묶음 | `base` | 2 | `[Bug][base] snprintf 반환값 누적으로 인한 버퍼 초과 쓰기 2건 수정` |
+| [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) | 묶음 | `engine` | 6 | `[Bug][engine] 초기 할당·오류 경로의 미초기화 해제 및 realloc NULL 역참조 6건 수정` |
+| [CBRD-28978](https://jira.cubrid.org/browse/CBRD-28978) | 묶음 | `parser` | 3 | `[Bug][parser] 쿼리 변환·타입 검사 경로 NULL 역참조 3건 수정` |
+| [CBRD-28979](https://jira.cubrid.org/browse/CBRD-28979) | 묶음 | `engine` | 5 | `[Bug][engine] 경계 조건·미초기화 변수·NULL 역참조 위생 결함 5건 수정` |
+| [CBRD-28980](https://jira.cubrid.org/browse/CBRD-28980) | 묶음 | `broker` | 4 | `[Bug][broker] 브로커·샤드·유틸 파일 핸들 누수·이중 fclose·미초기화 결함 4건 수정` |
+| [CBRD-28981](https://jira.cubrid.org/browse/CBRD-28981) | 묶음 | `util/sp` | 4 | `[Bug][util/sp] cm_common·loaddb·sp 오류·경계 경로 UB 및 누락 반환 4건 수정` |
 
-*(정정: 위 표 #1~#26이 26건이며, 아래 2.2 브로커·유틸리티·SP 계층 11건을 합하면 총 **37건**이다.)*
+### 2.1 핵심 엔진·공통 계층 (`base`, `compat`, `method`, `object`, `parser`, `query`, `session`, `storage`, `transaction` — 26건)
+
+| # | 모듈 | 위치 | 함수 | 도구 | 결함 요약 | JIRA |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `base` | `src/base/area_alloc.c:347` | `area_alloc_blockset` | CodeQL + Clang-Tidy | `memset` 크기에 `sizeof(sizeof(...))` 이중 적용으로 `items[1..255]` 미초기화 | [CBRD-28966](https://jira.cubrid.org/browse/CBRD-28966) |
+| 2 | `base` | `src/base/hide_password.cpp:715, 716` | `hide_password::snprint_password` | CodeQL | `snprintf` 반환값 누적으로 절단 시 `size - length` 음수/`size_t` 언더플로 및 OOB 쓰기 | [CBRD-28976](https://jira.cubrid.org/browse/CBRD-28976) |
+| 3 | `base` | `src/base/system_parameter.c:8381` | `prm_rewrite_int_list` | CodeQL | `snprintf` 반환값 누적(`s += n; len -= n`)으로 긴 정수 리스트 출력 시 버퍼 초과 쓰기 | [CBRD-28976](https://jira.cubrid.org/browse/CBRD-28976) |
+| 4 | `base` | `src/base/memory_monitor_sr.cpp:315-322` | `memory_monitor::finalize_dump` | Cppcheck + Clang-SA | `fopen("finalize_dump.txt", "w+")` NULL 미검사 후 `fprintf`/`fflush`/`fclose` 호출 | [CBRD-28979](https://jira.cubrid.org/browse/CBRD-28979) |
+| 5 | `base` | `src/base/databases_file.c:1528` | `cfg_create_host_list` | Clang-SA | `host_count == 0`일 때 `host_ptr--` 후 `full_host_list[-1]` 1바이트 OOB 읽기·쓰기 | [CBRD-28979](https://jira.cubrid.org/browse/CBRD-28979) |
+| 6 | `base` | `src/base/object_representation_sr.c:1878, 4288` | `or_install_btids_filter_pred`, `or_install_btids_function_info` | Clang-SA | `malloc` 후 포인터 필드 미초기화 상태에서 `strdup` 실패 시 `free_and_init`로 쓰레기 포인터 해제 | [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) |
+| 7 | `base` | `src/base/packer.cpp:205, 765` | `unpack_bool`, `unpack_string_to_memblock` | Clang-SA | `check_range` 실패 후 `m_error_code` 미확인으로 미초기화 `int_val`/`len` 사용 및 `extend_to(len + 1)` | 기존 [CBRD-28511](https://jira.cubrid.org/browse/CBRD-28511) |
+| 8 | `compat` | `src/compat/dbtype_function.i:1547-1550` | `db_make_error` (`db_method_static.cpp`) | Cppcheck | `API_ACTIVE_CHECKS` 미정의 인라인 경로에서 `!return_val` 분기가 `db_make_error(NULL, ...)` 호출 | [CBRD-28979](https://jira.cubrid.org/browse/CBRD-28979) |
+| 9 | `method` | `src/method/method_query_util.cpp:473` | `convert_db_value_to_string` | Cppcheck + Clang-SA | `db_value_coerce` 실패 또는 `DB_NULL` 원소에서 `val_str == NULL`일 때 `std::string(NULL)` 호출 | 기존 [CBRD-28080](https://jira.cubrid.org/browse/CBRD-28080) |
+| 10 | `object` | `src/object/class_object.c:8080, 8085` | `classobj_free_descriptor` | Clang-SA | `classobj_make_descriptor` 초기 할당 실패 시 미초기화 `desc->name`/`desc->valid` 해제 | [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) |
+| 11 | `parser` | `src/parser/func_type.cpp:1740` | `pt_eval_function_type_aggregate` | Cppcheck | `F_ELT` 분기 내 `if (num_bad == DIM(bad_types)) break;`가 `for`가 아닌 `switch`만 탈출해 `bad_types[4]` 스택 오버플로 | [CBRD-28968](https://jira.cubrid.org/browse/CBRD-28968) |
+| 12 | `parser` | `src/parser/type_checking.c:24624, 24684` | `pt_check_recursive_expr_collation` | Clang-SA | `expr = arg2` 후 `expr != NULL` 검사 없이 `PT_IS_RECURSIVE_EXPRESSION(expr)` 역참조 | [CBRD-28978](https://jira.cubrid.org/browse/CBRD-28978) |
+| 13 | `parser` | `src/parser/view_transform.c:8696` | `mq_translate_insert` | Clang-SA | `pt_check_odku_assignments`가 `NULL`을 반환할 수 있으나 검사 전 `insert_statement->info.insert.spec` 역참조 | [CBRD-28978](https://jira.cubrid.org/browse/CBRD-28978) |
+| 14 | `parser` | `src/parser/view_transform.c:10184` | `mq_invert_assign_to_view` 루프 | Clang-SA | 첫 열 비가역 시 `column_prev == NULL`로 `else` 분기 탄 뒤 `(*column_prev)->next` 무조건 역참조 | [CBRD-28978](https://jira.cubrid.org/browse/CBRD-28978) |
+| 15 | `query` | `src/query/execute_statement.c:10970` | `do_prepare_update` | Clang-SA | dblink `remote_server_name != NULL` 경로에서 `has_unique` 미설정 상태로 대입 | [CBRD-28979](https://jira.cubrid.org/browse/CBRD-28979) |
+| 16 | `query` | `src/query/execute_statement.c:18807` | `do_replicate_statement` | Clang-SA | 호스트 변수 오류 `goto end` 시 미초기화 스택 `repl_stmt.sys_prm_context`를 `free()` | [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) |
+| 17 | `query` | `src/query/string_opfunc.c:16863` | `db_to_number` | Clang-SA | `TO_NUMBER` `N_END` 공백 스킵 후 미초기화 `next_fsp` 대입 및 역참조 | [CBRD-28979](https://jira.cubrid.org/browse/CBRD-28979) |
+| 18 | `query` | `src/query/xasl_cache.c:1278` | `xcache_find_xasl_id` | Clang-SA | `lock_object` 실패 시 `*xcache_entry = NULL;` 직후 `XCACHE_LOG_ENTRY_ARGS(*xcache_entry)` 역참조 | [CBRD-28969](https://jira.cubrid.org/browse/CBRD-28969) |
+| 19 | `session` | `src/session/session.c:1324` | `session_add_variable` | Clang-SA | `var->name` `malloc` 실패 후 `goto error`에서 미초기화 `var->value`에 `pr_clear_value()` 호출 | [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) |
+| 20 | `storage` | `src/storage/tde.c:394` | `tde_validate_keys_file` | Clang-Tidy | `sizeof(CUBRID_MAGIC_MAX_LENGTH)`(=4)만 비교해 임의의 `"CUBR..."` 파일을 마스터 키 파일로 통과 | [CBRD-28967](https://jira.cubrid.org/browse/CBRD-28967) |
+| 21 | `storage` | `src/storage/btree_load.c:1867` | `btree_load_index` | Clang-SA | `line 1601` 이전 `goto error` 경로에서 미초기화 `load_args->ovf_dir_entries`를 `free_and_init` | [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) |
+| 22 | `transaction` | `src/transaction/log_applier.c:2942-2943` | `la_find_log_pagesize` | Clang-Tidy | `act_log->hdr_page = realloc(...)` 직후 NULL 검사 없이 `act_log->hdr_page->area` 역참조 | [CBRD-28977](https://jira.cubrid.org/browse/CBRD-28977) |
+| 23 | `transaction` | `src/transaction/replication.c:650` | `repl_log_insert_internal` | Clang-SA | `LOG_REPLICATION_STATEMENT` 경로에서 `class_name == NULL` 상태로 `strcmp(class_name, CT_SERIAL_NAME)` 호출 | [CBRD-28972](https://jira.cubrid.org/browse/CBRD-28972) |
+| 24 | `transaction` | `src/transaction/locator_sr.c:15808` | `redistribute_partition_data` | Clang-SA | 초기 `goto exit` 시 `is_part_scancache_started` 미확인으로 미초기화 `scan_cache.page_watcher.pgptr` 검사 | 기존 [CBRD-28433](https://jira.cubrid.org/browse/CBRD-28433) |
+| 25 | `transaction` | `src/transaction/log_manager.c:17308, 17314, 17356` | `cdc_validate_lsa` | CodeQL | `er_set(..., ER_CDC_INVALID_LOG_LSA, LSA_AS_ARGS(lsa))` 3곳에서 인자 개수 `2` 누락으로 가변인자 손상 | [CBRD-28970](https://jira.cubrid.org/browse/CBRD-28970) |
+| 26 | `transaction` | `src/transaction/log_recovery.c:2749, 2920` | `log_recovery_analysis` | CodeQL | 32비트 `int last_checked_page_id`에 48비트 `log_lsa.pageid` 대입으로 페이지 ID 절단 | [CBRD-28971](https://jira.cubrid.org/browse/CBRD-28971) |
 
 ### 2.2 브로커·공통 유틸·SP·적재기 계층 (`broker`, `cm_common`, `loaddb`, `sp` — 11건)
 
-| # | 모듈 | 위치 | 함수 | 도구 | 결함 요약 |
-| --- | --- | --- | --- | --- | --- |
-| 27 | `broker` | `src/broker/shard_proxy_handler.c:433` | `proxy_handler_process_cas_response` | Clang-SA | `proxy_handler_process_cas_error`가 이미 `proxy_event_free(event_p)` 후 `-1` 반환 시 호출자가 이중 해제 |
-| 28 | `broker` | `src/broker/broker_log_replay.c:1687` | `close_file` | Clang-SA | `open_file` 실패 시 `PROC_ERR`가 포인터를 `NULL`로 비우지 않고 닫은 뒤 `log_replay` `end:`가 이중 `fclose` |
-| 29 | `broker` | `src/broker/shard_metadata.c:248, 337` | `shard_metadata_read_key`, `shard_metadata_read_conn` | Clang-SA | 두 함수 모두 정상 `return 0;` 경로에서 `fclose(file)` 호출 누락(매 호출 FD 누수) |
-| 30 | `broker` | `src/broker/cas_execute.c:3702` | `ux_execute_array` | Clang-SA | `srv_handle == NULL` 검사 후 `execute_array_error:`로 이동해 `srv_handle->prepare_flag` 역참조 |
-| 31 | `broker` | `src/broker/cas_runner.c:330, 340` | `main` | Clang-Tidy | `pthread_create(...) < 0` 체크로 생성 실패를 놓치고 미초기화 `thr_id[i]`로 `pthread_join` 호출 |
-| 32 | `broker` | `src/broker/broker.c:756, 1758` | `send_error_to_driver`, `restart_appl_server` | Clang-SA | `'X'` 패킷 시 미초기화 `driver_info` 바이트 OR 연산(`756`), 빈 PID 파일 시 미초기화 `old_pid` 사용(`1758`) |
-| 33 | `cm_common` | `src/cm_common/cm_mem_cpu_stat.c:828, 930` | `cm_get_proc_stat`, `cm_get_host_stat` | Clang-SA | `statm` 실패 시 미초기화 `vmem_pages`/`rmem_pages`, `/proc/meminfo` 누락 시 미초기화 `buffers`/`cached` 가산 |
-| 34 | `cm_common` | `src/cm_common/cm_nameval.c:421` | `nv_read_from_file` | Clang-SA | 마지막 줄에 `\n`이 없을 때 `next == NULL` 상태에서 `p = next + 1` 수행(UB) |
-| 35 | `loaddb` | `src/loaddb/load_db.c:1246` | `ldr_exec_query_from_file` | Clang-SA | 오류 종료 `end:`에서 `args->periodic_commit == 0` 가드 없이 나눗셈 수행(SIGFPE) |
-| 36 | `loaddb` | `src/loaddb/load_db.c:507` | `ldr_compare_table_meta` | Clang-SA | 마지막 속성(`comma == NULL`) 처리 후 `p = comma + 1` 포인터 연산(UB) |
-| 37 | `sp` | `src/sp/pl_comm.c:272, 331` | `pl_connect_server_uds`, `pl_open_tcp_client` | Clang-SA | `socket()` 실패(`-1`) 또는 `gethostbyname_uhost()` 실패(`NULL`) 시 반환하지 않고 `connect(-1)`/`memcpy(hp->h_addr)`로 진행 |
+| # | 모듈 | 위치 | 함수 | 도구 | 결함 요약 | JIRA |
+| --- | --- | --- | --- | --- | --- | --- |
+| 27 | `broker` | `src/broker/shard_proxy_handler.c:433` | `proxy_handler_process_cas_response` | Clang-SA | `proxy_handler_process_cas_error`가 이미 `proxy_event_free(event_p)` 후 `-1` 반환 시 호출자가 이중 해제 | [CBRD-28973](https://jira.cubrid.org/browse/CBRD-28973) |
+| 28 | `broker` | `src/broker/broker_log_replay.c:1687` | `close_file` | Clang-SA | `open_file` 실패 시 `PROC_ERR`가 포인터를 `NULL`로 비우지 않고 닫은 뒤 `log_replay` `end:`가 이중 `fclose` | [CBRD-28980](https://jira.cubrid.org/browse/CBRD-28980) |
+| 29 | `broker` | `src/broker/shard_metadata.c:248, 337` | `shard_metadata_read_key`, `shard_metadata_read_conn` | Clang-SA | 두 함수 모두 정상 `return 0;` 경로에서 `fclose(file)` 호출 누락(매 호출 FD 누수) | [CBRD-28980](https://jira.cubrid.org/browse/CBRD-28980) |
+| 30 | `broker` | `src/broker/cas_execute.c:3702` | `ux_execute_array` | Clang-SA | `srv_handle == NULL` 검사 후 `execute_array_error:`로 이동해 `srv_handle->prepare_flag` 역참조 | [CBRD-28974](https://jira.cubrid.org/browse/CBRD-28974) |
+| 31 | `broker` | `src/broker/cas_runner.c:330, 340` | `main` | Clang-Tidy | `pthread_create(...) < 0` 체크로 생성 실패를 놓치고 미초기화 `thr_id[i]`로 `pthread_join` 호출 | [CBRD-28980](https://jira.cubrid.org/browse/CBRD-28980) |
+| 32 | `broker` | `src/broker/broker.c:756, 1758` | `send_error_to_driver`, `restart_appl_server` | Clang-SA | `'X'` 패킷 시 미초기화 `driver_info` 바이트 OR 연산(`756`), 빈 PID 파일 시 미초기화 `old_pid` 사용(`1758`) | [CBRD-28980](https://jira.cubrid.org/browse/CBRD-28980) |
+| 33 | `cm_common` | `src/cm_common/cm_mem_cpu_stat.c:828, 930` | `cm_get_proc_stat`, `cm_get_host_stat` | Clang-SA | `statm` 실패 시 미초기화 `vmem_pages`/`rmem_pages`, `/proc/meminfo` 누락 시 미초기화 `buffers`/`cached` 가산 | [CBRD-28981](https://jira.cubrid.org/browse/CBRD-28981) |
+| 34 | `cm_common` | `src/cm_common/cm_nameval.c:421` | `nv_read_from_file` | Clang-SA | 마지막 줄에 `\n`이 없을 때 `next == NULL` 상태에서 `p = next + 1` 수행(UB) | [CBRD-28981](https://jira.cubrid.org/browse/CBRD-28981) |
+| 35 | `loaddb` | `src/loaddb/load_db.c:1246` | `ldr_exec_query_from_file` | Clang-SA | 오류 종료 `end:`에서 `args->periodic_commit == 0` 가드 없이 나눗셈 수행(SIGFPE) | [CBRD-28975](https://jira.cubrid.org/browse/CBRD-28975) |
+| 36 | `loaddb` | `src/loaddb/load_db.c:507` | `ldr_compare_table_meta` | Clang-SA | 마지막 속성(`comma == NULL`) 처리 후 `p = comma + 1` 포인터 연산(UB) | [CBRD-28981](https://jira.cubrid.org/browse/CBRD-28981) |
+| 37 | `sp` | `src/sp/pl_comm.c:272, 331` | `pl_connect_server_uds`, `pl_open_tcp_client` | Clang-SA | `socket()` 실패(`-1`) 또는 `gethostbyname_uhost()` 실패(`NULL`) 시 반환하지 않고 `connect(-1)`/`memcpy(hp->h_addr)`로 진행 | [CBRD-28981](https://jira.cubrid.org/browse/CBRD-28981) |
 
 ---
 
