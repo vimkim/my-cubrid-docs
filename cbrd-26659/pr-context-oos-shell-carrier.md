@@ -34,6 +34,7 @@
   - `cbrd-26659/pr-body-oos-shell-carrier.md`
   - `cbrd-26659/pr-body-oos-shell-tc.md`
   - `cbrd-26659/pr-context-oos-shell-carrier.md`
+  - `cbrd-26659/oos38-local-measurement.md`
   - `cbrd-26659/README.md`
 
 ## Local Verification Summary
@@ -43,15 +44,20 @@
 - `optdebug_gcc` (`bb02efa`, 180s limit): 38/38 PASS (13.312s–49.813s); staged `shell/_40_guava/` check on `cbrd_26659_tde_wal` and `cbrd_26659_gap_compact_cs_sc`: PASS
 - `release_gcc` (`bb02efa`): `cbrd_26659_tde_wal`, `cbrd_26659_alt_indexed`, `cbrd_26659_fk_key_single_default`, `cbrd_26659_record_layout`: PASS
 
-## CI Execution and Final Handoff
+## CI Execution, Teams Request, and Final Handoff
 
 - **Baseline check (`cubrid-pr-tc-base-check --pr 9238`)**: PASS (`aligned-latest`, Public `aligned-latest`, Private `aligned-latest`)
 - **Rules check (`cubrid-tc-rules-check`)**: PASS (`0 error(s), 0 warning(s)`)
 - **Triggered operation**: `/run shell` at `2026-12-15T07:06:44Z`
 - **Receipt**: https://github.com/CUBRID/cubrid/pull/9238#issuecomment-7726741936
-- **Actions run**: https://github.com/CUBRID/cubrid/actions/runs/49485067617 (run ID `49485067617`, attempt `1`)
-- **`cubrid-ci-watch` request ID**: `#248` (`active`, poller PID `3630` + `hermes-notify.service` active)
-- **Next after `/run shell` passes and `hornetmj` approves `#5831`**:
+- **Actions run**: https://github.com/CUBRID/cubrid/actions/runs/49485067617/attempts/1 (run ID `49485067617`, attempt `1`) — **COMPLETED `SUCCESS` at `2026-12-15 19:08:49 KST`** (`build (debug)`, `build (release)`, `test_shell` all `SUCCESS`; `failed_jobs: []`)
+- **`cubrid-ci-watch` request ID**: `#248` (`closed (success)`)
+- **Teams review request** (`cubrid-teams-dev2-vimkim-bot --transport graph`, `dhkim@cubrid.com`):
+  - **Thread**: `Team 2nd` -> `3. PR 공지` -> `12/14(월) ~ 12/18(금) 리뷰 대상` (`parentMessageId: 1796371276508`)
+  - **Reply URL**: https://teams.cloud.microsoft/l/message/19%3Ac0d936c34e634e3a90eb6e6c43a35fb6%40thread.skype/1797330529026?groupId=cb868053-a165-439a-afe7-3205a18b8212&tenantId=5164a237-c257-4417-8e1c-ec219eeff7b4&parentMessageId=1796371276508
+  - **Mention & due**: `@[민준(paul.min)]`, due `2026-12-17`
+  - **Receipt**: `/home/vimkim/.local/share/vimkim-bot/personal/reply-receipts/60553d07cb5dd7bc40bc49e55def87ebac447be493ec2aceed32d15053ac377d.json`
+- **Next after `hornetmj` approves `#5831`**:
   1. Squash-merge **only** `CUBRID/cubrid-testcases-private-ex#5831` first (`cubrid-pr-approval-check --repo CUBRID/cubrid-testcases-private-ex --pr 5831 --exclude vimkim`).
   2. Close `CUBRID/cubrid#9238` **without merging** (triggers `TC Branch Finalize` to close `cubrid-testcases#5088` and delete `tc/pr-9238`). Never close `#9238` before `#5831` is merged!
-  3. Clean up `/home/vimkim/gh/cubrid-testcases-private-ex/tc-pr-9238` and `/home/vimkim/gh/cubrid-testcases-private-ex/CBRD-26659-oos-shell-tc`.
+  3. Clean up `/home/vimkim/gh/cubrid-testcases-private-ex/tc-pr-9238`, `/home/vimkim/gh/cubrid-testcases-private-ex/CBRD-26659-oos-shell-tc`, and `/home/vimkim/tk/oos*`.
