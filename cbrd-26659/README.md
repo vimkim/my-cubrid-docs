@@ -1,6 +1,8 @@
 # CBRD-26659 documentation
 
-Last modified: 2026-12-12 (Asia/Seoul).
+Last modified: 2026-12-15 (Asia/Seoul).
+
+2026-12-15 OOS 비HA 33건 정규 `shell/_40_guava/` 편입 PR 초안 ([CI-carrier PR 본문](pr-body-oos-shell-carrier.md), [private-ex TC PR 본문](pr-body-oos-shell-tc.md), [draft context](pr-context-oos-shell-carrier.md)): PR #5121(`shell_heavy`, revert #5811)의 38건을 `develop` `bb02efa` (`optdebug_gcc`)에서 180초 제한으로 측정한 결과 38건 모두 13.3~49.8초로 통과했다. 중복 5건(`utility_cs`, `utility_sa`, `utility_sa_physical`, `crash_committed`, `crash_undo`)을 제외한 33건을 정규 `shell/_40_guava/`에 배치하고 `cbrd_26659_tde_wal.sh`의 `release` 빌드 호환을 보강했으며, `optdebug_gcc`와 `release_gcc` 대표 검증을 마쳤다.
 
 2026-12-13 [private#1666 develop 재실행](pr1666-rerun-20261213.md): develop `dd84074` debug 설치본으로 6개 케이스를 두 번 실행했다. 5개 통과(비활성 재현 케이스 flush_boundary·composite_key 포함). replication은 두 노드 모두 OOS 크기가 기대값보다 8바이트 커서 실패했다. CBRD-27781이 OOS 레코드 헤더에 `next_chunk_stamp`를 추가한 뒤의 기대값 갱신 문제다.
 
