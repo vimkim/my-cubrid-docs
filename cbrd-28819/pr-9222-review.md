@@ -82,13 +82,13 @@ No material risk is left unverified. A fix for `C1` would change engine code, so
 
 ### T1 (`P3`): the DROP test depends on timing
 
-**Location:** [`DroppedDeferredHeapCompletesBlockAndClearsFilter`](https://github.com/CUBRID/cubrid/blob/87d756399565912bfcd980aaafac31e340ccaa6b/unit_tests/oos/test_oos_real_vacuum_server.cpp#L2634-L2655).
+**Location:** [`DroppedDeferredHeapCompletesBlockAndClearsFilter`](https://github.com/CUBRID/cubrid/blob/87d756399565912bfcd980aaafac31e340ccaa6b/unit_tests/oos/test_oos_real_vacuum_server.cpp#L2637-L2649).
 
 The test releases the heap header, then destroys the heap and commits. If vacuum reruns the block in between, it finishes the reclaim normally. The log then has no `Skip vacuuming based on` line and the test fails, although the engine is correct.
 
 | Run | Result |
 |---|---|
-| 3 s delay added between the header release and `xheap_destroy` (release build) | **Failed 2/2** at line 2654: `actual: 0 vs 1` |
+| 3 s delay added between the header release and `xheap_destroy` (release build) | **Failed 2/2** at the `Skip vacuuming based on` check (line 2649): `actual: 0 vs 1` |
 | Unmodified test (debug build) | Passed 40/40 |
 
 The natural failure rate is therefore low, but a loaded CI host can widen the window. **Suggested fix:** add a test synchronization point that keeps vacuum from finishing the block before the DROP is registered, or accept both valid outcomes.
