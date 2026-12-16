@@ -9,3 +9,5 @@ Related PRs: [CUBRID/cubrid#9275](https://github.com/CUBRID/cubrid/pull/9275) (e
 | [pr-body.md](pr-body.md) | Body of the engine PR, uploaded as is | 2026-12-16 | 2026-12-16 | Review the PR description before publication |
 | [tc-pr-body.md](tc-pr-body.md) | Body of the shell TC PR, uploaded as is | 2026-12-16 | 2026-12-16 | Review the TC PR description before publication |
 | [pr-context.md](pr-context.md) | Source revisions, proposed operations, authorization and verification evidence | 2026-12-16 | 2026-12-16 | Resume and audit the publication |
+| [code-review.md](code-review.md) | Review of #9275 at `93de184f0a` and of its shell TC #5884: 2 rulebook breaches to fix, 3 minor items | 2026-12-16 | 2026-12-16 | Self-review gate before the PR leaves draft |
+| [code-review-coverage.md](code-review-coverage.md) | Paths, roles, and checks behind the review | 2026-12-16 | 2026-12-16 | Show what the review covered |
