@@ -1,104 +1,162 @@
 # Code review: CUBRID/cubrid#9222 (CBRD-28819)
 
-Review goal: Option-A minor/Greptile cleanup verification of [CUBRID/cubrid#9222](https://github.com/CUBRID/cubrid/pull/9222) at pinned head `bc6b9834446963ff63fe3f3e5194c760ed9038b3` (ticket [CBRD-28819](https://jira.cubrid.org/browse/CBRD-28819)), inspecting the incremental delta `90903b807b640a2394e4fb4e6b08704babc0f6c1..bc6b9834446963ff63fe3f3e5194c760ed9038b3` on top of the prior full review at `90903b807b`, plus any changed files in linked testcase PRs (`tc/pr-9222`).
+Review goal: check [CUBRID/cubrid#9222](https://github.com/CUBRID/cubrid/pull/9222) at pinned head `87d756399565912bfcd980aaafac31e340ccaa6b` ([CBRD-28819](https://jira.cubrid.org/browse/CBRD-28819)). The only change since the previous review (`bc6b983444`) is a merge of `develop`.
 
-**Most consequential result:** no confirmed `P0`, `P1`, `P2`, or new `P3` defects in the incremental delta or the full PR at `bc6b9834446963ff63fe3f3e5194c760ed9038b3`. All six non-blocking `P3` items (`M-1`–`M-6`) from the `90903b807b` review and both Greptile review comments (`P1` on `RVES_NOTIFY_VACUUM` / `es_delete_file`, `P2` on CTest timeout splitting) were cleanly addressed. The rebuilt `debug_gcc_unit` focused OOS vacuum `ctest` suite passed **10/10 (100%) in `77.09 s`** (each individual `narrow_retry` target finished in `4.30`–`16.31 s` under `TIMEOUT 60`), `cubrid-static-check` (`7f707af0ce..bc6b983444`) reported `0` new issues, and `release_gcc` (`-DNDEBUG -Werror`) compiled both `SA_MODE` and `SERVER_MODE` cleanly. Both linked `tc/pr-9222` PRs (`#5057`, `#5804`) remain empty (`0` changed files).
+**Result: no blocking defect. Two low-impact (`P3`) findings, both reproduced.**
+
+- **`C1` (engine, release builds):** a narrowed rerun can skip a heap record whose vacuum failed. The deleted row and its overflow pages then stay allocated. Base retries the record in the same scenario.
+- **`T1` (test only):** the new DROP test fails if vacuum reruns between the header release and the DROP commit. This confirms the open Greptile `P2` thread.
+
+The `develop` merge is clean and changes nothing the PR depends on.
 
 ## Verdict and follow-up
 
 | Item | Engine #9222 | TC #5057 (`cubrid-testcases`) | TC #5804 (`cubrid-testcases-private-ex`) |
 |---|---|---|---|
-| Verdict | `no-confirmed-findings` | Not applicable (0 changed files) | Not applicable (0 changed files) |
-| Confirmed findings (`P0`–`P2`) | 0 | 0 | 0 |
-| Non-blocking minor notes (`P3`) | 0 remaining (`M-1`–`M-6` resolved) | 0 | 0 |
-| Follow-up review required | **no** | **no** | **no** |
-| Formal GitHub review | Not submitted (self-review: PR author is `vimkim`) | — | — |
+| Verdict | `no-confirmed-findings` (no `P0`-`P2`) | Not applicable (0 changed files) | Not applicable (0 changed files) |
+| Blocking (`P0`-`P2`) | 0 | 0 | 0 |
+| Non-blocking (`P3`) | 2 (`C1`, `T1`) | 0 | 0 |
+| Follow-up review required | **no** | no | no |
+| Formal GitHub review | Not submitted: the reviewer account is the PR author | - | - |
 
-Follow-up is **not** required: every engine, concurrency, recovery, and test-harness change in `90903b807b..bc6b983444` was verified by the `Delta Verification Specialist` and coordinator build/test execution, all 5 `github-checks/*` lint checks and `Greptile Review` passed on `bc6b983444`, and no unverified material risk remains.
+No material risk is left unverified. A fix for `C1` would change engine code, so the new head needs its own check.
 
 ## Pinned identity
 
-| Field | Engine | Public TC | Private TC |
-|---|---|---|---|
-| Repository | `CUBRID/cubrid` | `CUBRID/cubrid-testcases` | `CUBRID/cubrid-testcases-private-ex` |
-| PR | [#9222](https://github.com/CUBRID/cubrid/pull/9222) (`Draft`, author `vimkim`) | [#5057](https://github.com/CUBRID/cubrid-testcases/pull/5057) (`Draft`, `tc/pr-9222`) | [#5804](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5804) (`Draft`, `tc/pr-9222`) |
-| Base (`develop`) | `b983c7b38676e1e2191b2881a6f4a74aa8053345` | `246605241ebcfc8fbd72559ee00b09be52584eae` | `776043e8333b671d060cb21371b1e93ea149a525` |
-| Merge base | `7f707af0cea0c2bccf2afa1bcb5fd24de16b9b9e` | — | — |
-| Previous head | `90903b807b640a2394e4fb4e6b08704babc0f6c1` | — | — |
-| Current head | `bc6b9834446963ff63fe3f3e5194c760ed9038b3` | `2777216dba6036d749aaccaa4680b0a5374937f2` | `ae3c728a66504edf4707ef1e5d18bebd0a4354d6` |
-| Full comparison | `git diff 7f707af0cea0c2bccf2afa1bcb5fd24de16b9b9e bc6b9834446963ff63fe3f3e5194c760ed9038b3` | `gh pr diff 5057` (`0` bytes) | `gh pr diff 5804` (`0` bytes) |
-| Delta comparison | `git diff 90903b807b640a2394e4fb4e6b08704babc0f6c1 bc6b9834446963ff63fe3f3e5194c760ed9038b3` | — | — |
-| Patch SHA-256 | Full: `1d23e77829e1e63129b29016b93e160c182a1b000885fa4f3ae60949aaaa680e` / Delta: `be53faa42c050373e22a63e950cd678a0135b9e38df537bc671fe3b48eabca55` | empty | empty |
-| Files changed | Full: 5 files (`+1280 / -38`) / Delta: 4 files (`+425 / -59`) | 0 | 0 |
+| Field | Value |
+|---|---|
+| Head | `87d756399565912bfcd980aaafac31e340ccaa6b` |
+| Base (`develop`) and merge base | `42aec946738449b72535292a5a1ce6c4aed3ed21` (the same commit) |
+| Previous reviewed head / its merge base | `bc6b9834446963ff63fe3f3e5194c760ed9038b3` / `7f707af0cea0c2bccf2afa1bcb5fd24de16b9b9e` |
+| Comparison | `git diff 42aec946738449b72535292a5a1ce6c4aed3ed21 87d756399565912bfcd980aaafac31e340ccaa6b` |
+| Patch SHA-256 | `2f11dd8b66b5d2358cd0f528d732ea6cb3e0f0a263b7d6eae3cd6039d6797fc7` (5 files, `+1280 / -38`) |
+| Public TC head (#5057) | `262ecc5dbe3e7400fbf2ba7903e4853eb256eb90` |
+| Private TC head (#5804) | `abd61f48391f468eff6b4d210b9a8b24d6ff16f0` |
+| Snapshot date | 2026-12-16 (Asia/Seoul); base and head rechecked before publication |
 
-Snapshot time: 2026-12-15 (Asia/Seoul). Neither diff contains renames, binaries, or submodule pointer changes.
+## What changed since `bc6b983444`
 
-## What changed in `90903b807b..bc6b983444`
-
-1. **[`src/query/vacuum.c`](https://github.com/CUBRID/cubrid/blob/bc6b9834446963ff63fe3f3e5194c760ed9038b3/src/query/vacuum.c)** (`+4 / -1`):
-   - Strengthens the `VACUUM_LOG_BLOCKID` compile-time check to `static_assert (std::is_same<VACUUM_LOG_BLOCKID, vacuum_oos_retry_filter::blockid_type>::value, "blockid type");` with `#include <type_traits>` (`vacuum.c:71, 487`, resolving `M-5`).
-   - Calls `vacuum_Oos_retry_filter.clear ();` in `vacuum_stop_master ()` after worker threads and `vacuum_Master_daemon` have stopped and before `vacuum_Is_booted = false;` (`vacuum.c:1501`, resolving `M-6` for `SA_MODE` early-abort symmetry).
-   - Sets `can_narrow = false;` when `es_delete_file (es_uri) != NO_ERROR` in `RVES_NOTIFY_VACUUM` (`vacuum.c:4048`, addressing Greptile `P1`): if a LOB deletion failure coincides with an OOS deferral in the same block, the block falls back to a full-block rerun so `RVES_NOTIFY_VACUUM` is retried; on a normal block without OOS deferral, `vacuum_complete = true` completes the block in one pass (including post-crash `ENOENT`).
-2. **[`unit_tests/oos/CMakeLists.txt`](https://github.com/CUBRID/cubrid/blob/bc6b9834446963ff63fe3f3e5194c760ed9038b3/unit_tests/oos/CMakeLists.txt)** (`+29 / -9`):
-   - Splits `test_oos_real_vacuum_narrow_retry` into 5 individual `TIMEOUT 60` CTest targets (`test_oos_real_vacuum_narrow_retry_heap`, `_notify`, `_two_heaps`, `_dropped_heap`, and `_reclaim_fault`, `CMakeLists.txt:496-529`, addressing `M-3` and Greptile `P2`), each registered with `FIXTURES_REQUIRED OOS_DB`, `RUN_SERIAL TRUE`, and `CUBRID_ER_LOG_VACUUM=4249`.
-3. **[`unit_tests/oos/test_oos_vacuum_retry_filter.cpp`](https://github.com/CUBRID/cubrid/blob/bc6b9834446963ff63fe3f3e5194c760ed9038b3/unit_tests/oos/test_oos_vacuum_retry_filter.cpp)** (`+26 / -3`):
-   - Adds the `M-4` boundary assertions: `get_heaps` overwriting a pre-populated `out` vector (`lines 89-92`), `on_vacuumed(777)` as a no-op on an untracked block (`lines 113-115`), and `InvalidOnDeferredDoesNotOverwriteExistingOrTrackNewBlock` verifying empty, null-VFID, and `> MAX_HEAPS_PER_BLOCK` rejections on both untracked and already-tracked blocks (`lines 122-155`).
-4. **[`unit_tests/oos/test_oos_real_vacuum_server.cpp`](https://github.com/CUBRID/cubrid/blob/bc6b9834446963ff63fe3f3e5194c760ed9038b3/unit_tests/oos/test_oos_real_vacuum_server.cpp)** (`+366 / -46`):
-   - Adds `has_narrow_retry_vacuum_logs ()` `GTEST_SKIP ()` guard (`lines 1395-1403`) across all 5 narrow-retry tests (`M-3`).
-   - Adds `scope_exit` cleanup guards for `PGBUF_WATCHER` latches, scan caches, auxiliary heaps/indexes, and `xtran_server_commit` across all 5 tests (`M-2`).
-   - Tightens per-test `wait_for_vacuum` upper bounds to `45`–`50 s` inside `TIMEOUT 60` (`M-3`, Greptile `P2`).
-   - Updates `DroppedDeferredHeapCompletesBlockAndClearsFilter` (`lines 2626-2652`) to end the scan cache before releasing the header latch and assert both `"rerun block ... for 1 deferred heap(s)."` and `"Skip vacuuming based on ... in file ..."` (`M-1`).
-   - Adds `OosRealVacuumReclaimFaultNarrow.ReclaimDeferralRerunSkipsUnrelatedHeapAndBtree` (`lines 2969-3120`) verifying `ER_VACUUM_OOS_RECLAIM_DEFERRED` narrowing end-to-end (`M-3`).
+- **The PR's own patch is unchanged.** The old and new PR patches are identical apart from `index` lines and hunk offsets.
+- **The merge has no manual resolution.** `git merge-tree` of both parents gives the same tree as the merge commit.
+- **`develop` did not touch** `vacuum.c`, `vacuum_oos.cpp` or `test_oos_real_vacuum_server.cpp`. It did change `oos_file.cpp`, `heap_file.c` and `unit_tests/oos/CMakeLists.txt`, which the integration review covers below.
 
 ## Confirmed findings
 
-None (`P0`: 0, `P1`: 0, `P2`: 0).
+### C1 (`P3`): a narrowed rerun skips a record whose vacuum failed
 
-## Disposition of prior `P3` notes (`90903b807b`) and Greptile comments
+**Location:** the swallowed error at [`vacuum.c:1914-1930`](https://github.com/CUBRID/cubrid/blob/87d756399565912bfcd980aaafac31e340ccaa6b/src/query/vacuum.c#L1914-L1930) and the narrowing condition at [`vacuum.c:9749`](https://github.com/CUBRID/cubrid/blob/87d756399565912bfcd980aaafac31e340ccaa6b/src/query/vacuum.c#L9749).
 
-| ID | Origin | Resolution at `bc6b983444` | Verification |
-|---|---|---|---|
-| `M-1` | Prior review `P3` | Fixed in `test_oos_real_vacuum_server.cpp:2626-2652` | `test_oos_real_vacuum_narrow_retry_dropped_heap` passed in `4.30 s` |
-| `M-2` | Prior review `P3` | Fixed via `scope_exit` guards in all 5 narrow-retry tests | Inspected latch-unfix order & `pgbuf_remove_watcher` nulling; 5/5 tests passed |
-| `M-3` | Prior review `P3` | Fixed (`GTEST_SKIP()`, `OosRealVacuumReclaimFaultNarrow`, 5 split CTest entries) | `ctest` 5/5 new targets passed (`4.30`–`16.31 s` each) |
-| `M-4` | Prior review `P3` | Fixed in `test_oos_vacuum_retry_filter.cpp:89-155` | `test_oos_vacuum_retry_filter` passed 7/7 (`0.02 s` CTest / `4 ms` GTest) |
-| `M-5` | Prior review `P3` | Fixed via `std::is_same` `static_assert` in `vacuum.c:71, 487` | Compiled cleanly in `debug_gcc_unit` and `release_gcc` (`-Werror`) |
-| `M-6` | Prior review `P3` | Fixed via `vacuum_Oos_retry_filter.clear ()` in `vacuum_stop_master()` (`vacuum.c:1501`) | Worker-shutdown ordering verified across `boot_sr.c` & `vacuum.c` |
-| Greptile `P1` | `vacuum.c:9752` | Fixed via `can_narrow = false;` in `RVES_NOTIFY_VACUUM` (`vacuum.c:4048`) | Verified non-deferral completion & OOS-deferral fallback; no `ENOENT` loop |
-| Greptile `P2` | `unit_tests/oos/CMakeLists.txt` | Fixed via 5 per-test `TIMEOUT 60` targets & `45`–`50 s` `wait_for_vacuum` caps | All 5 targets passed in `4.30`–`16.31 s` under `debug_gcc_unit` |
+**Conditions.** All of these must hold:
 
-## Safety facts and effects outside the diff
+1. The build is a release build. Debug builds stop at `assert_release (false)`.
+2. One heap in the log block is deferred on OOS.
+3. A record of another heap fails inside `vacuum_heap_page` with an error other than `ER_INTERRUPTED` or `ER_OUT_OF_VIRTUAL_MEMORY`. The probe uses a page latch timeout in `heap_ovf_delete`.
+4. A later slot on the same page succeeds.
 
-The core safety facts `S1`–`S6` established at `90903b807b` remain unchanged and valid at `bc6b983444`, with two delta additions:
+**What happens.** A release build continues with the next slot, and that slot overwrites `error_code` with `NO_ERROR`. `vacuum_heap_page` then reports success, so `vacuum_heap` never clears `can_narrow`. The filter stores only the deferred heap, the reruns skip the failed record, and the block is marked vacuumed.
 
-| # | Delta safety fact | Owner | Pinned evidence | Level |
-|---|---|---|---|---|
-| `S7` | **`es_delete_file` error fallback (`can_narrow = false`):** Setting `can_narrow = false` on `es_delete_file (es_uri) != NO_ERROR` (`vacuum.c:4048`) only prevents narrowing when an OOS deferral also interrupts the same block (`vacuum.c:9749`). On blocks with no OOS deferral, `vacuum_complete = true` finishes the block normally (`vacuum.c:4123, 4152`), so post-crash `ENOENT` never causes a retry loop and `es_uri` is unconditionally freed (`vacuum.c:4055`). | Delta Verification Specialist | `vacuum.c:4041-4056, 4123, 4152, 9733-9754`, `es_posix.c:606-627` | 3 |
-| `S8` | **`vacuum_stop_master` clear ordering:** `vacuum_Oos_retry_filter.clear ()` (`vacuum.c:1501`) executes after `vacuum_stop_workers()` joins all worker threads (`boot_sr.c:2851, 3170`), after `vacuum_Master_daemon` destruction (`vacuum.c:1483-1488`), and before `vacuum_Is_booted = false;` (`vacuum.c:1502`), covering `SA_MODE` early aborts cleanly. | Delta Verification Specialist | `vacuum.c:1152, 1445-1503`, `boot_sr.c:2851-2856, 3170-3213` | 3 |
+**Broken intent.** The PR description says the filter is not updated when `vacuum_heap` meets an error other than an OOS deferral. The comment in `vacuum_oos_retry_filter.hpp` says all other heaps of the block have completed.
+
+**Reproduction.** `release_gcc_unit` build, same probe test, two engines:
+
+| Engine | Result | Failed deletes | Interrupted runs | Narrowed reruns | Final type of the deleted row |
+|---|---|---|---|---|---|
+| PR head (`src/` unmodified) | **Failed 2/2** | 1 | 4 | 4 | `5` (`REC_BIGONE`, still there) |
+| Base `vacuum.c` | Passed 2/2 | 1 | 4 | 0 | `6` (removed) |
+
+- **Expected:** once the overflow page is free again, a rerun removes the row.
+- **Actual on the PR head:** `PROBE block=10 failures=1 runs_interrupted=4 narrowed_reruns=4 big_type_after_reruns=5 big_type_final=5 (REC_BIGONE=5) tail_type_final=6`
+- **Injected failure:** `LATCH ON PAGE(...) TIMEDOUT` (`ER -836`) in `heap_ovf_delete`, called from `vacuum_heap_page`. The probe holds the second overflow page to cause it.
+- **Control build:** base `vacuum.c` plus a stub for the bridge function that the PR's test file references.
+- **Probe:** [pr-9222-c1-probe.patch](pr-9222-c1-probe.patch), applied to the PR head. It raises the suite's 60 s timeout cap and works around one unrelated compile error (see [Pre-existing issue](#pre-existing-issue)). The unit tests load the installed library, so run `just build-and-install`, not only `just build`, after each engine change. Then run `ctest -V -R '^probe_c1$'`.
+
+**Why `P3`.**
+
+- The effect is leaked space. MVCC still hides the deleted row, so queries return correct results.
+- The trigger needs a rare record-level failure in a block that also has an OOS deferral. The default page latch timeout is 300 s; the probe sets 2 s.
+- Without a deferral, base leaks the same record. The PR removes a retry that base gave only by accident of the full rerun.
+
+**Suggested fix.** Let `vacuum_heap_page` tell its caller that it swallowed a record failure, for example through an optional output parameter, and clear `can_narrow` in `vacuum_heap`. `heap_file.c:33919` also calls `vacuum_heap_page`.
+
+**Correction to the previous report.** It listed this path as a pre-existing `NDEBUG` edge case. The swallowed error is pre-existing, but losing the retry is new in this PR.
+
+### T1 (`P3`): the DROP test depends on timing
+
+**Location:** [`DroppedDeferredHeapCompletesBlockAndClearsFilter`](https://github.com/CUBRID/cubrid/blob/87d756399565912bfcd980aaafac31e340ccaa6b/unit_tests/oos/test_oos_real_vacuum_server.cpp#L2634-L2655).
+
+The test releases the heap header, then destroys the heap and commits. If vacuum reruns the block in between, it finishes the reclaim normally. The log then has no `Skip vacuuming based on` line and the test fails, although the engine is correct.
+
+| Run | Result |
+|---|---|
+| 3 s delay added between the header release and `xheap_destroy` (release build) | **Failed 2/2** at line 2654: `actual: 0 vs 1` |
+| Unmodified test (debug build) | Passed 40/40 |
+
+The natural failure rate is therefore low, but a loaded CI host can widen the window. **Suggested fix:** add a test synchronization point that keeps vacuum from finishing the block before the DROP is registered, or accept both valid outcomes.
+
+This is the open [Greptile thread](https://github.com/CUBRID/cubrid/pull/9222#discussion_r4915051725).
+
+## Safety facts
+
+Two core reviewers on different models answered the same question independently: was every record that a narrowed rerun skips already vacuumed by an earlier run? **Both found `C1` as the only exception.** The facts below are source arguments (level 3) unless noted.
+
+| Fact | Evidence |
+|---|---|
+| Other failures block narrowing. | B-tree, LOB, object collection and page errors clear `can_narrow`. Log-read errors and shutdown leave `log_loop_complete` false. |
+| A repeated deferral cannot lose a heap. | The new set is a subset of the old one, because only kept records can defer. Two-heap test passed (level 4). |
+| A stale entry stays correct after another error. | Everything outside the set was already done, and vacuuming a kept heap again has the same effect as a base full rerun. |
+| Two workers cannot run one block together. | The filter is updated before the finished job is published to the master. |
+| Crash recovery is unaffected. | The filter is memory only. After a restart the block reruns in full. |
+| Filter limits fall back safely. | Above 4096 blocks or 256 heaps, the block reruns in full. Unit test passed (level 4). |
+| The `develop` merge adds no misclassified error. | `vacuum_is_oos_deferral` accepts the same two codes, and their producers are unchanged. |
+| No new log record type escapes the filter. | `recovery.h`, `mvcc.h` and `log_record.hpp` have no `develop` change. |
+| The CMake merge keeps both sides. | No test entry is missing or duplicated. 25/25 vacuum-related tests passed (level 4). |
+
+**HA: not applicable.** The PR changes no log record, replication item or protocol.
 
 ## Coverage and verification
 
-Full per-file matrix and command log: [pr-9222-review-coverage.md](pr-9222-review-coverage.md).
+Per-file coverage and the command log: [pr-9222-review-coverage.md](pr-9222-review-coverage.md).
 
-Summary of executed checks at `bc6b983444`:
-- **`cubrid-static-check` (`7f707af0ce..bc6b983444`)**: exit `0` — `0` new cppcheck findings, `0` new clang-tidy findings, `0` new code clones, `0` complexity flags (`15 s`).
-- **`debug_gcc_unit` configure, build, install & focused OOS vacuum `ctest`**: exit `0` — **10/10 passed (100%)** in `77.09 s` (`oos_setup_db` `14.44 s`, `test_oos_real_vacuum_latch_timeout` `18.52 s`, `test_oos_real_vacuum_narrow_retry_heap` `16.31 s`, `test_oos_real_vacuum_narrow_retry_notify` `6.29 s`, `test_oos_real_vacuum_narrow_retry_two_heaps` `6.33 s`, `test_oos_real_vacuum_narrow_retry_dropped_heap` `4.30 s`, `test_oos_real_vacuum_narrow_retry_reclaim_fault` `4.31 s`, `test_oos_real_vacuum_reclaim_fault` `6.28 s`, `oos_cleanup_db` `0.29 s`, `test_oos_vacuum_retry_filter` `0.02 s`).
-- **`release_gcc` (`-DNDEBUG -Werror`) incremental build**: exit `0` — `[69/69]` targets built cleanly, including both `sa/CMakeFiles/cubridsa.dir/__/src/query/vacuum.c.o` (`SA_MODE`) and `cubrid/CMakeFiles/cubrid.dir/__/src/query/vacuum.c.o` (`SERVER_MODE`).
-- **GitHub PR lint & review checks**: `Greptile Review` and all 5 `github-checks/*` (`code-style`, `cppcheck`, `license`, `memory-monitor-check`, `pr-style`) passed on `bc6b983444`.
+| Check at `87d7563995` | Result |
+|---|---|
+| `debug_gcc_unit` build and install | Passed |
+| Vacuum-related OOS `ctest` | Passed 25/25, no skipped case (`116.26 s`) |
+| `cubrid-static-check` | 0 new findings |
+| `cubrid-tc-rules-check` (public TC PR) | Exit 0, output below |
+| `release_gcc_unit` build | Failed on a file outside this PR; passed with a one-line workaround |
 
-## Unverified risks and rejected candidates
+```text
+cubrid-tc-rules-check origin/tc/pr-9222 (262ecc5dbe) vs origin/develop (merge-base 67e411d086)
+PASS: 0 error(s), 0 warning(s), 0 waived, 0 TC file(s) checked, 0 skipped
+```
 
-- **Verification limits:** Coordinator executed the 10 focused OOS vacuum CTest targets (`debug_gcc_unit`) and `release_gcc` compilation (`-DNDEBUG -Werror`) rather than all 93 OOS tests or `release_gcc_unit` execution; full SQL/medium/shell regression suites remain for CI (`gha-ci`).
-- **Pre-existing `NDEBUG` edge case (unchanged from `90903b807b`):** Inside `vacuum_heap_page` (`vacuum.c:1912-1929`), an unexpected `assert_release (false)` error in `NDEBUG` continues to the next object on the same page and overwrites `error_code` if later objects succeed; on an OOS-deferred block, that object is not incidentally retried.
+**Testcase PRs.** Both `tc/pr-9222` branches hold only the initial commit and a `develop` merge, so there is no label, Coverage line or placement to judge. The behavior is internal to vacuum, and the unit tests above cover it.
+
+**Not run:** the other 74 of the 99 registered tests in the debug build, the full OOS suite in a release build, and local SQL, medium and shell suites. At publication time the PR's `test_sql_by_cci` job had failed and `test_shell` was pending. This review did not analyze CI results.
+
+## Notes that need no change
+
+- **LOB blocks may not narrow (source only).** A full rerun tries to delete the LOB file again, gets an error because it is gone, and clears `can_narrow`. The result is correct and costs the same as base.
+- **An empty page gets one removal attempt (source only).** Base could retry the removal of an unrelated heap's empty page during a full rerun. Only space is affected.
+- **The PR also fixes an old bug (source only).** Resetting `*is_file_dropped` at the start of `vacuum_process_log_record` stops a LOB deletion from being skipped after a dropped-file record. The PR description could mention it.
+
+## Pre-existing issue
+
+`release_gcc_unit` does not compile at this head: `unit_tests/oos/sql/test_oos_sql_visible_version.cpp:567` fails with `-Werror=sign-compare`. The file comes from `develop` and is not part of this PR.
+
+## Dropped candidates
+
+- **Integration reviewer:** 4 hypotheses rejected with source evidence.
+- **Core reviewer (Opus):** 3 rejected. `C1` confirmed.
+- **Core reviewer (Sonnet):** 7 rejected. `F1` is the same defect as `C1`; `F2` is the empty-page note above.
 
 ## Budget accounting
 
-- **Mode:** Bounded (delta verification round; no hard spending cap enforced by the harness).
-- **Agents:** 1 `Delta Verification Specialist` subagent (`research`, `inherit` / `Gemini 4 Neon High`), plus coordinator static checks, `debug_gcc_unit` build/install/`ctest`, and `release_gcc` build verification.
-- **Targets & status:** Completed within scope; zero retries or escalations needed. Token/credit consumption per subagent is not separately metered by the harness.
+- **Mode:** bounded, with time targets of 25 to 30 minutes per reviewer. No hard cap was enforced.
+- **Agents:** 3 (integration on Opus, core on Opus, core on Sonnet), each finished in under 11 minutes with no retry.
+- **Usage reported by the harness:** about 220k, 273k and 266k tokens. Coordinator usage is unknown.
 
----
+## Previous snapshots
 
-## Previous snapshot (`90903b807b640a2394e4fb4e6b08704babc0f6c1`)
-
-The initial full review of PR #9222 at `90903b807b640a2394e4fb4e6b08704babc0f6c1` (base `b983c7b38676e1e2191b2881a6f4a74aa8053345`, merge base `7f707af0cea0c2bccf2afa1bcb5fd24de16b9b9e`, patch SHA-256 `7f0285cdfb0f189e5d04d09f6a8fae582117315b82081150ab6f2fc9a0aea1d6`, 2026-12-14) returned `no-confirmed-findings` (`0` `P0`/`P1`/`P2`, `6` non-blocking `P3` notes `M-1`–`M-6`), cleared Shared Adversarial Challenge #1 (`S1`–`S6`) across 3 specialist agents, and passed `debug_gcc_unit` `ctest` (`6/6` in `43.80 s`) and full `release_gcc` (`[1698/1698]`). All `M-1`–`M-6` items were subsequently fixed in `bc6b983444`.
+- `bc6b9834446963ff63fe3f3e5194c760ed9038b3` (2026-12-15): `no-confirmed-findings`. All six earlier `P3` notes and two Greptile comments were fixed. [Report](https://github.com/vimkim/my-cubrid-docs/blob/7d70bb5b650ab5f3ba03eef7a2d20d70eaafd5d6/cbrd-28819/pr-9222-review.md), [coverage](https://github.com/vimkim/my-cubrid-docs/blob/7d70bb5b650ab5f3ba03eef7a2d20d70eaafd5d6/cbrd-28819/pr-9222-review-coverage.md).
+- `90903b807b640a2394e4fb4e6b08704babc0f6c1` (2026-12-14): `no-confirmed-findings` with six `P3` notes. Summarized in the report linked above.

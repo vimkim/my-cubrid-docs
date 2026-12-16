@@ -1,6 +1,43 @@
 # Review Coverage: CUBRID/cubrid#9222 (CBRD-28819)
 
-Current Snapshot: `CUBRID/cubrid#9222`, base `b983c7b38676e1e2191b2881a6f4a74aa8053345`, merge base `7f707af0cea0c2bccf2afa1bcb5fd24de16b9b9e`, previous head `90903b807b640a2394e4fb4e6b08704babc0f6c1`, current head `bc6b9834446963ff63fe3f3e5194c760ed9038b3`, full patch SHA-256 `1d23e77829e1e63129b29016b93e160c182a1b000885fa4f3ae60949aaaa680e`, delta patch SHA-256 `be53faa42c050373e22a63e950cd678a0135b9e38df537bc671fe3b48eabca55`.
+## Current snapshot (`87d756399565912bfcd980aaafac31e340ccaa6b`)
+
+Base and merge base `42aec946738449b72535292a5a1ce6c4aed3ed21`, previous head `bc6b9834446963ff63fe3f3e5194c760ed9038b3`, patch SHA-256 `2f11dd8b66b5d2358cd0f528d732ea6cb3e0f0a263b7d6eae3cd6039d6797fc7`.
+
+| Path or invariant | Reviewer | Second check | Level | Result | Remaining action |
+|---|---|---|---|---|---|
+| `src/query/vacuum.c` | Core (Opus) | Core (Sonnet) | 3-5 | `C1` (`P3`) | Fix or accept `C1` |
+| `src/query/vacuum_oos_retry_filter.hpp` | Core (Sonnet) | Core (Opus) | 3-4 | Pass | None |
+| `unit_tests/oos/CMakeLists.txt` | Integration (Opus) | Coordinator (`ctest -N`) | 4 | Pass | None |
+| `unit_tests/oos/test_oos_vacuum_retry_filter.cpp` | Core (Sonnet) | Coordinator (run) | 4 | Pass | None |
+| `unit_tests/oos/test_oos_real_vacuum_server.cpp` | Integration (Opus) | Coordinator (run) | 4-5 | `T1` (`P3`) | Fix or accept `T1` |
+| Shared question: every skipped record was already vacuumed | Core (Opus) | Core (Sonnet), independent | 5 | Holds except for `C1` | None |
+| `develop` changes since `7f707af0ce` that vacuum depends on | Integration (Opus) | Coordinator (25 tests) | 3-4 | Pass | None |
+| Crash recovery and restart | Core (Opus) | Core (Sonnet) | 3 | Pass | None |
+| HA and replication | Coordinator | - | 2 | Not applicable | None |
+| TC PRs #5057 and #5804 | Coordinator | - | 4 | 0 changed files | None |
+
+### Commands
+
+| Command | Exit | Result |
+|---|---|---|
+| `just configure-build-and-install` (`debug_gcc_unit`) | 0 | Built and installed |
+| `ctest -R "^(oos_setup_db\|oos_cleanup_db\|test_oos_.*vacuum.*\|test_oos_identity_stamp)$"` (`debug_gcc_unit`) | 0 | 25/25 passed in `116.26 s` |
+| `ctest --repeat until-fail:40 -R "^test_oos_real_vacuum_narrow_retry_dropped_heap$"` (`debug_gcc_unit`) | 0 | 40/40 passed |
+| `cubrid-static-check 42aec946738449b72535292a5a1ce6c4aed3ed21 87d756399565912bfcd980aaafac31e340ccaa6b` | 0 | 0 cppcheck, 0 clang-tidy, 0 clones, 0 complexity flags |
+| `cubrid-tc-rules-check --repo <checkout> --pr 9222 --base origin/develop --fetch` | 0 | 0 TC files |
+| `just configure-build-and-install` (`release_gcc_unit`) | 1 | `test_oos_sql_visible_version.cpp:567` sign-compare error, outside the PR |
+| `ctest -V -R "^probe_c1$"` (`release_gcc_unit`, PR head) | 8 | `C1` reproduced 2/2 |
+| `ctest -V -R "^probe_c1$"` (`release_gcc_unit`, base `vacuum.c`) | 0 | Passed 2/2 |
+| DROP test with a 3 s delay (`release_gcc_unit`, PR head) | not recorded | `T1` reproduced 2/2 |
+
+Discarded runs: the first probe runs failed in the probe's own setup, and one control run loaded a library that had not been reinstalled. None of them counts as evidence.
+
+---
+
+## Previous snapshot (`bc6b9834446963ff63fe3f3e5194c760ed9038b3`)
+
+Snapshot: `CUBRID/cubrid#9222`, base `b983c7b38676e1e2191b2881a6f4a74aa8053345`, merge base `7f707af0cea0c2bccf2afa1bcb5fd24de16b9b9e`, previous head `90903b807b640a2394e4fb4e6b08704babc0f6c1`, current head `bc6b9834446963ff63fe3f3e5194c760ed9038b3`, full patch SHA-256 `1d23e77829e1e63129b29016b93e160c182a1b000885fa4f3ae60949aaaa680e`, delta patch SHA-256 `be53faa42c050373e22a63e950cd678a0135b9e38df537bc671fe3b48eabca55`.
 
 ## Incremental File and Invariant Coverage Matrix (`90903b807b..bc6b983444`)
 

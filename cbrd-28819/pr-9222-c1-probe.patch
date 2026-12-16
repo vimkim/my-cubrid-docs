@@ -1,0 +1,190 @@
+diff --git a/unit_tests/oos/CMakeLists.txt b/unit_tests/oos/CMakeLists.txt
+index 285935c5d6..c68d4225f7 100644
+--- a/unit_tests/oos/CMakeLists.txt
++++ b/unit_tests/oos/CMakeLists.txt
+@@ -21,7 +21,7 @@ function(oos_check_test_timeouts)
+   get_property(oos_tests DIRECTORY PROPERTY TESTS)
+   foreach(oos_test IN LISTS oos_tests)
+     get_test_property(${oos_test} TIMEOUT oos_timeout)
+-    if(NOT oos_timeout MATCHES "^[0-9]+([.][0-9]+)?$" OR oos_timeout LESS_EQUAL 0 OR oos_timeout GREATER 60)
++    if(NOT oos_timeout MATCHES "^[0-9]+([.][0-9]+)?$" OR oos_timeout LESS_EQUAL 0 OR oos_timeout GREATER 300)
+       message(FATAL_ERROR
+         "Test ${oos_test} in ${CMAKE_CURRENT_SOURCE_DIR} must have a positive TIMEOUT no greater than 60")
+     endif()
+@@ -698,3 +698,8 @@ foreach(oos_test IN LISTS oos_tests)
+ endforeach()
+ set_property(TEST ${oos_tests} APPEND PROPERTY ENVIRONMENT
+   "CUBRID_CALL_STACK_DUMP_ON_ERROR=no" "CUBRID_CALL_STACK_DUMP_ACTIVATION_LIST=null")
++
++add_test (NAME probe_c1 COMMAND test_oos_real_vacuum_server
++  --gtest_filter=OosRealVacuumHeaderHeld.ProbeSwallowedRecordFailureIsRetriedByRerun)
++set_tests_properties (probe_c1 PROPERTIES FIXTURES_REQUIRED OOS_DB RUN_SERIAL TRUE TIMEOUT 280
++  ENVIRONMENT "${OOS_HEADER_HELD_ENV};CUBRID_ER_LOG_VACUUM=4249")
+diff --git a/unit_tests/oos/sql/test_oos_sql_visible_version.cpp b/unit_tests/oos/sql/test_oos_sql_visible_version.cpp
+index d9c5492fe2..2691da074e 100644
+--- a/unit_tests/oos/sql/test_oos_sql_visible_version.cpp
++++ b/unit_tests/oos/sql/test_oos_sql_visible_version.cpp
+@@ -564,7 +564,7 @@ TEST_F (OosSqlVisibleVersion, ClientFetchRetryAreaLeavesRoomForObjectDescriptor)
+   const int oneobj = static_cast<int> (sizeof (LC_COPYAREA_ONEOBJ));
+   const int target = ((pages * network_page - manyobjs) / MAX_ALIGNMENT) * MAX_ALIGNMENT;
+   int length = expanded_length ();
+-  for (int attempt = 0; attempt < 4 && DB_ALIGN (length, MAX_ALIGNMENT) != target; attempt++)
++  for (int attempt = 0; attempt < 4 && (int) DB_ALIGN (length, MAX_ALIGNMENT) != target; attempt++)
+     {
+       ASSERT_GT (length, 0);
+       payload_bytes += target - length;
+diff --git a/unit_tests/oos/test_oos_real_vacuum_server.cpp b/unit_tests/oos/test_oos_real_vacuum_server.cpp
+index 7310221084..4082a2a9bf 100644
+--- a/unit_tests/oos/test_oos_real_vacuum_server.cpp
++++ b/unit_tests/oos/test_oos_real_vacuum_server.cpp
+@@ -69,6 +69,7 @@
+ #include "fault_injection.h"
+ #include "mvcc.h"
+ #include "object_domain.h"
++#include "overflow_file.h"
+ #include "object_representation.h"
+ #include "object_representation_sr.h"
+ #include "scope_exit.hpp"
+@@ -3608,3 +3609,142 @@ main (int argc, char **argv)
+   ::testing::GTEST_FLAG (break_on_failure) = true;
+   return RUN_ALL_TESTS ();
+ }
++#if defined (NDEBUG)
++// PROBE C1: vacuum_heap_page () swallows a record-level failure (release), so can_narrow stays true and the narrowed
++// rerun never retries that record. Expected: the rerun removes big_oid. Release build only (assert_release aborts debug).
++TEST_F (OosRealVacuumHeaderHeld, ProbeSwallowedRecordFailureIsRetriedByRerun)
++{
++  unrelated_row other;
++  PGBUF_WATCHER header_watcher;
++  PGBUF_INIT_WATCHER (&header_watcher, PGBUF_ORDERED_HEAP_HDR, &hfid);
++  PAGE_PTR held_ovf = NULL;
++  scope_exit cleanup ([&] () noexcept
++  {
++    er_clear ();
++    if (held_ovf != NULL)
++      {
++	pgbuf_unfix_and_init (thread_p, held_ovf);
++      }
++    if (header_watcher.pgptr != NULL)
++      {
++	pgbuf_ordered_unfix (thread_p, &header_watcher);
++      }
++    drop_unrelated_row (other);
++    (void) xtran_server_commit (thread_p, false);
++  });
++
++  OID heap_oid = OID_INITIALIZER, oos_oid = OID_INITIALIZER;
++  prepare_unrelated_row (other, heap_oid, oos_oid);
++  ASSERT_FALSE (HasFatalFailure ());
++
++  /* One new page of the other heap: an overflow (REC_BIGONE) row, then a plain row in a higher slot. */
++  OID big_oid = OID_INITIALIZER, tail_oid = OID_INITIALIZER;
++  VPID home_vpid = VPID_INITIALIZER;
++  {
++    RECDES big_rec {}, tail_rec {};
++    ASSERT_EQ (build_plain_heap_recdes (3 * DB_PAGESIZE, big_rec), NO_ERROR);
++    test_oos_utils::auto_freed_recdes_ptr defer_big (&big_rec, recdes_free_data_area);
++    big_rec.length -= 64;	/* room for the maximum MVCC header of an overflow record */
++    ASSERT_EQ (build_plain_heap_recdes (64, tail_rec), NO_ERROR);
++    test_oos_utils::auto_freed_recdes_ptr defer_tail (&tail_rec, recdes_free_data_area);
++
++    /* Fixture workaround: heap_ovf_find_vfid () reads the class record for TDE and the fixture's class has none.
++     * Create the overflow file here and link it from the heap header (HEAP_HDR_STATS: class_oid, then ovf_vfid). */
++    {
++      FILE_DESCRIPTORS des;
++      memset (&des, 0, sizeof (des));
++      HFID_COPY (&des.heap_overflow.hfid, &other.hfid);
++      des.heap_overflow.class_oid = class_oid;
++      VFID ovf_vfid = VFID_INITIALIZER;
++      ASSERT_EQ (file_create_with_npages (thread_p, FILE_MULTIPAGE_OBJECT_HEAP, 1, &des, &ovf_vfid), NO_ERROR);
++      VPID hdr_vpid = { other.hfid.hpgid, other.hfid.vfid.volid };
++      PAGE_PTR hdr = pgbuf_fix (thread_p, &hdr_vpid, OLD_PAGE, PGBUF_LATCH_WRITE, PGBUF_UNCONDITIONAL_LATCH);
++      ASSERT_NE (hdr, nullptr);
++      RECDES hdr_rec;
++      ASSERT_EQ (spage_get_record (thread_p, hdr, 0, &hdr_rec, PEEK), S_SUCCESS);
++      VFID *link = (VFID *) (hdr_rec.data + sizeof (OID));
++      ASSERT_TRUE (VFID_ISNULL (link));
++      VFID_COPY (link, &ovf_vfid);
++      pgbuf_set_dirty (thread_p, hdr, FREE);
++    }
++
++    PGBUF_WATCHER home_watcher;
++    ASSERT_EQ (heap_alloc_new_pages (thread_p, &other.hfid, 1, &home_vpid, &home_watcher, NULL), NO_ERROR);
++    HEAP_OPERATION_CONTEXT big_ctx;
++    heap_create_insert_context (&big_ctx, &other.hfid, &class_oid, &big_rec, &other.scan_cache);
++    ASSERT_EQ (heap_insert_logical (thread_p, &big_ctx, &home_watcher), NO_ERROR) << er_errid () << ": " << er_msg () << " ovf " << big_ctx.ovf_oid.pageid << " len " << big_rec.length << " type " << big_rec.type;
++    big_oid = big_ctx.res_oid;
++
++    PGBUF_WATCHER tail_watcher;
++    PGBUF_INIT_WATCHER (&tail_watcher, PGBUF_ORDERED_HEAP_NORMAL, &other.hfid);
++    ASSERT_EQ (pgbuf_ordered_fix (thread_p, &home_vpid, OLD_PAGE, PGBUF_LATCH_WRITE, &tail_watcher), NO_ERROR);
++    HEAP_OPERATION_CONTEXT tail_ctx;
++    heap_create_insert_context (&tail_ctx, &other.hfid, &class_oid, &tail_rec, &other.scan_cache);
++    ASSERT_EQ (heap_insert_logical (thread_p, &tail_ctx, &tail_watcher), NO_ERROR);
++    tail_oid = tail_ctx.res_oid;
++    commit_current_tran ();
++  }
++  ASSERT_EQ (big_oid.pageid, tail_oid.pageid);
++  ASSERT_LT (big_oid.slotid, tail_oid.slotid);
++  ASSERT_EQ (slot_record_type (big_oid), (int) REC_BIGONE);
++  ASSERT_TRUE (close_block_with_oos_fillers (current_log_blockid ()));
++  ASSERT_TRUE (wait_for_vacuum ([&tail_oid] { return insert_id_vacuumed (tail_oid); }, 15));
++
++  /* Second overflow page of big_oid. */
++  VPID ovf_second = VPID_INITIALIZER;
++  {
++    OID fwd = OID_INITIALIZER;
++    RECDES fwd_rec;
++    fwd_rec.data = (char *) &fwd;
++    fwd_rec.area_size = sizeof (fwd);
++    PAGE_PTR page = pgbuf_fix (thread_p, &home_vpid, OLD_PAGE, PGBUF_LATCH_READ, PGBUF_UNCONDITIONAL_LATCH);
++    ASSERT_NE (page, nullptr);
++    const SCAN_CODE sc = spage_get_record (thread_p, page, big_oid.slotid, &fwd_rec, COPY);
++    pgbuf_unfix_and_init (thread_p, page);
++    ASSERT_EQ (sc, S_SUCCESS);
++    VPID ovf_first = { fwd.pageid, fwd.volid };
++    page = pgbuf_fix (thread_p, &ovf_first, OLD_PAGE, PGBUF_LATCH_READ, PGBUF_UNCONDITIONAL_LATCH);
++    ASSERT_NE (page, nullptr);
++    ovf_second = ((OVERFLOW_FIRST_PART *) page)->next_vpid;
++    pgbuf_unfix_and_init (thread_p, page);
++  }
++  ASSERT_FALSE (VPID_ISNULL (&ovf_second));
++
++  ASSERT_TRUE (fill_log_past (current_log_blockid ()));
++  const VACUUM_LOG_BLOCKID block = current_log_blockid ();
++  ASSERT_EQ (heap_delete_mvcc (hfid, class_oid, scan_cache, heap_oid), NO_ERROR);
++  ASSERT_EQ (heap_delete_mvcc (other.hfid, class_oid, other.scan_cache, big_oid), NO_ERROR);
++  ASSERT_EQ (heap_delete_mvcc (other.hfid, class_oid, other.scan_cache, tail_oid), NO_ERROR);
++  ASSERT_EQ (current_log_blockid (), block) << "the three deletes must share one log block";
++  commit_current_tran ();
++
++  /* Run 1: hfid defers on its held header; big_oid's overflow delete times out on the held second overflow page. */
++  held_ovf = pgbuf_fix (thread_p, &ovf_second, OLD_PAGE, PGBUF_LATCH_WRITE, PGBUF_UNCONDITIONAL_LATCH);
++  ASSERT_NE (held_ovf, nullptr);
++  ASSERT_TRUE (hold_header_and_close_blocks (header_watcher, block));
++  const std::string fail_tag = "Failed to vacuum object at " + std::to_string (big_oid.volid) + "|"
++			       + std::to_string (big_oid.pageid) + "|" + std::to_string (big_oid.slotid);
++  const bool failed_once = wait_for_vacuum ([&] { return count_occurrences (server_log (), fail_tag) >= 1; }, 60);
++  pgbuf_unfix_and_init (thread_p, held_ovf);
++  ASSERT_TRUE (failed_once) << "setup: the overflow delete never failed";
++  const int runs_at_release = interrupted_runs (block);
++
++  /* The overflow page is free now. Two more runs of the block finish while the header stays held. */
++  ASSERT_TRUE (wait_for_vacuum ([&] { return interrupted_runs (block) >= runs_at_release + 3; }, 90));
++  const int type_after_reruns = slot_record_type (big_oid);
++
++  release_header (header_watcher);
++  const std::string done_tag = "Processing log block " + std::to_string (block) + " is complete";
++  ASSERT_TRUE (wait_for_vacuum ([&] { return count_occurrences (server_log (), done_tag) >= 1; }, 60));
++
++  std::cout << "PROBE block=" << block << " failures=" << count_occurrences (server_log (), fail_tag)
++	    << " runs_interrupted=" << interrupted_runs (block) << " narrowed_reruns="
++	    << count_occurrences (server_log (), "rerun block " + std::to_string (block) + " for ")
++	    << " big_type_after_reruns=" << type_after_reruns << " big_type_final=" << slot_record_type (big_oid)
++	    << " (REC_BIGONE=" << (int) REC_BIGONE << ") tail_type_final=" << slot_record_type (tail_oid) << std::endl;
++  EXPECT_TRUE (row_removed (slot_record_type (tail_oid)));
++  EXPECT_TRUE (row_removed (type_after_reruns)) << "type " << type_after_reruns;
++  EXPECT_TRUE (row_removed (slot_record_type (big_oid)))
++      << "the block is marked vacuumed, but the deleted overflow row is still there (leak)";
++}
++#endif
