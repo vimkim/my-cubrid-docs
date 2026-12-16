@@ -4,26 +4,29 @@
 - Head: `548d0700b71838d5c6a39462f701c6040b9581c5`
 - Base and merge base: `5ec2446b1cd5f042a22b5f7e7607c6dfed1d9d5c`
 - Comparison: `git diff 5ec2446b1cd5f042a22b5f7e7607c6dfed1d9d5c 548d0700b71838d5c6a39462f701c6040b9581c5`. 1 file, +2/-1. Patch SHA-256 `f86fe96c930684116dcb44e571f14078d38932c98864939a29879da0079caf28`.
-- Shell TC: [cubrid-testcases-private-ex#5897](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5897) at `7aef8ce988757da67767c790daa606aabe5820e7`, 2 files, +365.
+- Shell TC: [cubrid-testcases-private-ex#5897](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5897) at `c454987297c1244e0575e8f939fed07d3a226453`, 2 files, +366. The first pass of this review read `7aef8ce988757da67767c790daa606aabe5820e7`.
 - SQL TC: [cubrid-testcases#5149](https://github.com/CUBRID/cubrid-testcases/pull/5149), no changed file.
-- Gate: cubrid-pr-flow review attempt 1, 2026-12-16
+- Gate: cubrid-pr-flow review attempt 1, 2026-12-16. Second pass after the TC changed; the engine head did not.
 - Coverage: [code-review-coverage.md](code-review-coverage.md)
 
 ## Verdict
 
-**Changes required** (`changes-required`). Blocking count: 1. Follow-up review required: no. A new TC head needs only a check of the changed lines.
+**No confirmed findings** (`no-confirmed-findings`). Blocking count: 0. Follow-up review required: no.
 
 - **The engine change is correct and complete for this issue.** With the fix, no committed change was lost at any of the 14 emulated power failures of a stand-alone process. Without it, the same workload lost the whole table or left a database that did not restart. Server code does not change.
-- **The one blocking item is in the shell TC.** It is a breach of the testcase repository's rulebook, and the review gate counts any confirmed breach as blocking, whatever its impact. It does not make the TC give a wrong result.
-- **Two items do not block.** Both are about wording in the TC and its PR.
+- **The three findings of the first pass are resolved.** All were in the shell TC and its PR. TC commit [`c454987297`](https://github.com/CUBRID/cubrid-testcases-private-ex/commit/c454987297c1244e0575e8f939fed07d3a226453) and the new TC PR body fix them.
 
-| ID | Priority | Blocking | Finding |
-| --- | --- | --- | --- |
-| [T-1](#t-1) | P3 | Yes (rulebook) | Three counts are tested in `[ ]` without a default value |
-| [M-1](#m-1) | P3 | No | The description calls every log header write a checkpoint |
-| [M-2](#m-2) | P3 | No | The TC PR does not say why client-server mode is left out |
+| ID | Priority | Was blocking | Finding | State |
+| --- | --- | --- | --- | --- |
+| [T-1](#t-1) | P3 | Yes (rulebook) | Three counts are tested in `[ ]` without a default value | Fixed |
+| [M-1](#m-1) | P3 | No | The description calls every log header write a checkpoint | Fixed |
+| [M-2](#m-2) | P3 | No | The TC PR does not say why client-server mode is left out | Fixed |
 
-## Blocking finding
+This result covers the inspected scope. It does not replace CI or the TC merge gate.
+
+## Resolved findings
+
+The descriptions below are those of the first pass, and their links show the TC at that commit.
 
 ### T-1
 
@@ -33,10 +36,9 @@
 - **Rule:** [writing rules](https://github.com/CUBRID/cubrid-testcases-private-ex/blob/7aef8ce988757da67767c790daa606aabe5820e7/shell/rules/writing-rules.md), "Put a command substitution into a variable before you test it with `[ ]`, and quote the variable with a default value inside the test."
 - **Impact:** form only. An empty value makes `[` fail, and the TC then takes the NOK branch. The same lines already follow the rule for `rows`, and `expect_none` follows it for `n`.
 - **Fix:** give each variable a default that keeps the check failing when the value is missing: `"${dwb:-0}" -ge 1`, `"${headers:-0}" -ge 1`, and `"${removed:-0}" -eq 1` on line 134; `"${dwb:-1}" -eq 0`, `"${headers:-0}" -ge 1`, and `"${removed:-1}" -eq 0` on line 149.
+- **Resolution:** lines 135 and 150 now use exactly these defaults. The delta changes no other logic.
 
 The format checker does not look at this rule. It reports 0 errors (see [TC rule check](#tc-rule-check)).
-
-## Non-blocking findings
 
 ### M-1
 
@@ -46,6 +48,7 @@ The format checker does not look at this rule. It reports 0 errors (see [TC rule
 - **What happens:** the shim records every write at offset 0 of the active log. In stand-alone mode the header is also written before archives are removed ([`log_page_buffer.c` line 6712](https://github.com/CUBRID/cubrid/blob/548d0700b71838d5c6a39462f701c6040b9581c5/src/transaction/log_page_buffer.c#L6712)) and once more at the end of a checkpoint ([line 7952](https://github.com/CUBRID/cubrid/blob/548d0700b71838d5c6a39462f701c6040b9581c5/src/transaction/log_page_buffer.c#L7952)). In my trace of the same workload, several header writes follow each other with almost no data write in between.
 - **Impact:** none on the result. The verdict is stricter than its description.
 - **Fix:** write "(checkpoints and archive removal)".
+- **Resolution:** the description now says this.
 
 ### M-2
 
@@ -54,6 +57,7 @@ The format checker does not look at this rule. It reports 0 errors (see [TC rule
 - **Rule:** [test perspectives](https://github.com/CUBRID/cubrid-testcases-private-ex/blob/7aef8ce988757da67767c790daa606aabe5820e7/shell/rules/test-perspectives.md) ask for a scenario in both modes, and for the reason in the TC PR when a scenario is left out.
 - **Why it is not a breach that blocks:** the defect exists only in stand-alone mode, the server code is identical before and after the fix, and the TC description names `cbrd_27093` as the server check. I read `cbrd_27093`: it does check that a server checkpoint syncs the data volume, with the DWB on and off.
 - **Fix:** add that sentence to the TC PR body.
+- **Resolution:** the TC PR body now gives this reason.
 
 ## Why the engine change is safe
 
@@ -91,19 +95,20 @@ The emulation drops all unsynced data volume writes. A real power failure can ke
 
 ## Testcase review
 
+Runs of the TC at `c454987297`:
+
 | Build | Verdicts 1, 5, 6 | Verdicts 2, 3, 4 |
 | --- | --- | --- |
-| Base `5ec2446b1c`, release | OK | NOK: 31 DWB writes, 11 header writes, and the last header and the removal had unsynced writes |
-| Head `548d0700b7`, release | OK | OK |
-| Head `548d0700b7`, debug | OK | OK |
+| Base `5ec2446b1c`, release and debug | OK | NOK: writes were not synced at 31 DWB writes, at 11 running header writes, at the last header write, and at the removal |
+| Head `548d0700b7`, release and debug | OK | OK |
 
-Each run took 17 to 22 s with the native testkit in a container. I did not run the base debug build; the TC PR reports the same NOK verdicts for it.
+I used the native testkit in a container. The first pass ran the earlier TC commit on base release, head release, and head debug with the same verdicts, in 17 to 22 s per run.
 
 - **Bug path:** verdicts 2, 3, and 4 fail without the fix, and verdict 1 proves that the events they check happened after data writes. They cannot pass on an empty trace.
 - **Premises in comments:** I checked these against the source, and they hold: the 2 MB default of `double_write_buffer_size`, the checkpoint interval raised to the log buffer size ([`log_manager.c` line 1650](https://github.com/CUBRID/cubrid/blob/548d0700b71838d5c6a39462f701c6040b9581c5/src/transaction/log_manager.c#L1650)), one writing thread in stand-alone mode, and the `cbrd_27093` reference.
 - **Shim:** it covers the calls the engine uses to write, sync, and remove these files.
 - **Placement and files:** correct for a Correct Error issue written in the second half of 2026. Building the shim with `gcc` is fine, because it calls no CUBRID API.
-- **Counts with `-ge 1`:** I do not count these as a breach. A comment gives the reason, and the check only proves that the events occurred. All three builds gave 31 DWB writes and 11 header writes.
+- **Counts with `-ge 1`:** I do not count these as a breach. A comment gives the reason, and the check only proves that the events occurred. All four builds gave 31 DWB writes and 11 header writes.
 - **Known wrong results:** none.
 
 ### TC rule check
@@ -117,7 +122,7 @@ PASS: 0 error(s), 0 warning(s), 0 waived, 0 TC file(s) checked, 0 skipped
 Format only: label truth, the bug path, placement, and known wrong results need a reviewer.
 
 cubrid-testcases-private-ex
-cubrid-tc-rules-check origin/tc/pr-9287 (7aef8ce988) vs origin/develop (merge-base 8750d230df)
+cubrid-tc-rules-check origin/tc/pr-9287 (c454987297) vs origin/develop (merge-base 8750d230df)
 PASS: 0 error(s), 0 warning(s), 0 waived, 1 TC file(s) checked, 0 skipped
 Format only: label truth, the bug path, placement, and known wrong results need a reviewer.
 ```

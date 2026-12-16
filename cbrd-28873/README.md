@@ -7,5 +7,5 @@ Stand-alone processes did not synchronize the data volumes after each DWB block,
 | [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-16 | 2026-12-16 | Publish the fix |
 | [tc-pr-body.md](tc-pr-body.md) | Body of the testcase PR | 2026-12-16 | 2026-12-16 | Publish the shell TC |
 | [pr-context.md](pr-context.md) | Source revisions, operations, and evidence of both PRs | 2026-12-16 | 2026-12-16 | Resume and check the publication |
-| [code-review.md](code-review.md) | Review of #9287 at `548d0700b7` and of its shell TC #5897: engine change sound, 1 rulebook breach to fix, 2 minor items | 2026-12-16 | 2026-12-16 | Self-review gate before the PR leaves draft |
+| [code-review.md](code-review.md) | Review of #9287 at `548d0700b7` and of its shell TC #5897: no open finding; 3 TC items of the first pass are fixed | 2026-12-16 | 2026-12-16 | Self-review gate before the PR leaves draft |
 | [code-review-coverage.md](code-review-coverage.md) | Paths, roles, and checks behind the review | 2026-12-16 | 2026-12-16 | Show what the review covered |
