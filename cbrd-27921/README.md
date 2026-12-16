@@ -6,4 +6,4 @@ Related PRs: [CUBRID/cubrid#8973](https://github.com/CUBRID/cubrid/pull/8973) (e
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
-| [pr8973-review.md](pr8973-review.md) | Code review of PR #8973 at head `81480b5` and TC PR #5480 at `72d1b22`: safety facts, trigger-mark reliability, CI/TC evidence, non-blocking TC items | 2026-12-08 | 2026-12-08 | Decide whether to approve PR #8973 and TC PR #5480 |
+| [pr8973-review.md](pr8973-review.md) | Code review of PR #8973 at head `81480b5` and TC PR #5480 at `72d1b22`: safety facts, trigger-mark reliability, CI/TC evidence, non-blocking TC items | 2026-12-08 | 2026-12-16 | Decide whether to approve PR #8973 and TC PR #5480 |

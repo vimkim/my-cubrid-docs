@@ -239,3 +239,9 @@ Not run:
 | TC `cbrd_27921.{sh,c,answer}` | tc (sonnet) | coordinator | discriminates base vs head; correct expected values; hygiene | Source L2-3; CI PASS at a9e3d490b (L4); SQL move identity diff (L4) | correct; 7 P3 items | base NOK not replayed by the coordinator (author evidence) |
 
 Shared challenge Q1: semantics (opus) and producer (sonnet), answered independently; consistent results (see report).
+
+## Addendum 2026-12-16: formal review of TC PR #5480
+
+The first review of #5480 was a comment. On 2026-12-16 the TC head `72d1b22c63a63f065952f8ecbf9c967d33abd96d`, its base `57e5665dbe5ce3f5588c89c25493c22f243e3173` and the engine head `81480b5833ce36fad77820446487cc767a328d60` were unchanged, and the author had not replied to the notes. The conclusion above stands, and #5480 was [approved](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5480#pullrequestreview-6366338636). Nothing was run again.
+
+Since the first review, GitHub reports that engine PR #8973 conflicts with `develop`, which has changed `log_manager.c`, `flashback.c` or `cubrid_log.c` in 19 commits since the PR's base. The author has to resolve the conflict. This approval does not cover the result. The default PR title of #5480 also still has to be replaced before the merge.
