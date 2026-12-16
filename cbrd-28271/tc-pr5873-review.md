@@ -85,7 +85,7 @@ With CBRD-28801 in place, no serial write in this testcase makes the row longer,
 | Wait before the start | Refused starts |
 | --- | --- |
 | `kill -0` fails (this testcase, polled every 0.1 s instead of every 1 s) | 0 of 40 |
-| `pgrep -f` is empty (#5794) | 22 of 28, stopped by hand |
+| `pgrep -f` is empty (#5794) | 23 of 30, stopped by hand |
 
 The second row shows that the loop can produce the race.
 
