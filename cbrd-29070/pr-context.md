@@ -18,3 +18,10 @@
   2. Push `CBRD-29070` (`d5c564d050066a029082b0ba2c3cb1a6d8b87221`) to `vk` (`vimkim/cubrid`).
   3. Create Draft PR on `CUBRID/cubrid` targeting `develop` with `--assignee vimkim`.
   4. Check JIRA status (`Open` -> skip `Confirmed -> Analysis` transition).
+
+## Published Result
+- **PR**: `CUBRID/cubrid#9285` (`https://github.com/CUBRID/cubrid/pull/9285`)
+- **State**: `isDraft: true`
+- **headRefOid**: `d5c564d050066a029082b0ba2c3cb1a6d8b87221`
+- **Body verification**: `body_matches: true`
+- **JIRA status**: `Open` (`Confirmed -> Analysis` transition skipped)
