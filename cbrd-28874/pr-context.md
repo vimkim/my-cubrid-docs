@@ -23,7 +23,8 @@ Companion record for [pr-body.md](pr-body.md) and [tc-pr-body.md](tc-pr-body.md)
 
 ## Authorization
 
-- None yet for the operations above. On 2026-12-16 the user asked to see this draft first, and to push and create the PR only after confirming it.
+- On 2026-12-16 the user confirmed the draft and operations 1 to 4. For operation 5 the user asked for one `/run all` instead of the automated review flow, with the PR kept in draft.
+- On the same day, before the CI run, the user chose to merge `develop` (`5858324f93`) into the source branch first.
 
 ## Verification evidence
 
@@ -35,3 +36,14 @@ Raw logs are in the local evidence directory of the ticket, outside this reposit
 - `cbrd_27093`, after the fix: release and debug OK.
 - Case 2 of the issue, release, manual: no -829 after the fix; the shutdown still hangs (CBRD-29023); restart and row count are right. Not run on debug.
 - Not run: the full regression suites (left to CI), unit tests (none cover this path), builds of the release branches.
+
+## Execution record
+
+2026-12-16, under the authorization above:
+
+1. Pushed `CBRD-28874` to `vimkim/cubrid` at `6017e83e39e6a19034ce98929c8116ff6bd830fc`.
+2. Created the draft PR [CUBRID/cubrid#9289](https://github.com/CUBRID/cubrid/pull/9289) with the body `pr-body.md` (SHA-256 `a7e2233e061b...`).
+3. JIRA: `Confirmed` -> `Analysis`.
+4. Pushed the TC commit to `tc/pr-9289` as `d4d8f18325830bf28b49bb01e1150f7e132cf117`. This push came before the initial commit of `TC Branch Sync`, so that job failed and made no TC PR. A rerun of the failed job created [CUBRID/cubrid-testcases-private-ex#5900](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5900). It has the new title and body, is a draft, and has `hornetmj` as requested reviewer. [CUBRID/cubrid-testcases#5151](https://github.com/CUBRID/cubrid-testcases/pull/5151) has no TC change.
+5. `tc/pr-9289` held the CBRD-28113 answers of `cbrd_20145_1`, but the source branch did not have the engine commit. Merged `5858324f93` as `68c5c593a9806f1bb57917bf2f21f795755d1c23` and pushed without force. On that commit (debug) `cbrd_28874` was 12 of 12 OK and `cbrd_20145_1` 4 of 4 OK.
+6. Posted `/run all` once: [issuecomment-7770023618](https://github.com/CUBRID/cubrid/pull/9289#issuecomment-7770023618), run [49792475513](https://github.com/CUBRID/cubrid/actions/runs/49792475513).
