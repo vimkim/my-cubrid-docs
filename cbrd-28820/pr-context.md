@@ -26,7 +26,7 @@ Companion record for [pr-body.md](pr-body.md). Not uploaded.
 ## Authorization
 
 - 2026-12-16, the user approved stage 2 of the plan with three decisions: add the fault injection and hook, leave the two `OosRealVacuumUpdateNotify` tests to #8493, and cover path 1 in standalone mode in the shell TC.
-- The plan asks for the user's confirmation of this PR draft before any push, PR, or JIRA write. That confirmation is not given yet.
+- The plan asks for the user's confirmation of this PR draft before any push, PR, or JIRA write. The user gave that confirmation on 2026-12-16 for all four listed operations (engine draft PR, TC push with the TC PR kept in draft and `hornetmj` assigned, JIRA `Analysis`, review and CI flow).
 
 ## Verification evidence
 
@@ -38,3 +38,14 @@ Raw logs are in the local evidence directory of the ticket, outside this reposit
 - The real-vacuum ctests after the rebase: all passed except `test_oos_real_vacuum_latch_timeout_backoff`.
 - Shell TC: debug 2 of 2 and release 3 of 3 runs passed, 13 verdicts each. The testcase rule check reports 0 errors and 0 warnings.
 - Static analysis of the change: 0 new cppcheck, clang-tidy, and duplicate-code findings. `vacuum_heap_oos_log_reclaim_intent` CCN 12 -> 15, not flagged.
+
+## Execution record
+
+2026-12-16, under the confirmation above:
+
+1. Pushed `CBRD-28820` to `vimkim/cubrid` at `93de184f0ab5a18923eb21a873f91ffe1854a242`.
+2. Created the draft PR [CUBRID/cubrid#9275](https://github.com/CUBRID/cubrid/pull/9275). Its body equals `pr-body.md` (SHA-256 `1dd07e0b1fd072c940fd382c409abba5e4a8e433f10a920a67a95039b444f60e`).
+3. Cherry-picked the TC commit onto `tc/pr-9275` as `b0d56fb2b3ad4c3ce3e1df1640fcdf580b21bbaf` and pushed without force. [CUBRID/cubrid-testcases-private-ex#5884](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5884) has the new title and body, is still a draft, and has `hornetmj` as requested reviewer.
+4. [CUBRID/cubrid-testcases#5132](https://github.com/CUBRID/cubrid-testcases/pull/5132) has no TC change and stays as created.
+5. JIRA: `Confirmed` -> `Analysis`.
+6. Review and CI flow started: self-review, Greptile request, and CI run.
