@@ -1,6 +1,6 @@
 https://jira.cubrid.org/browse/CBRD-28873
 
-Engine PR: @ENGINE_PR@
+Engine PR: https://github.com/CUBRID/cubrid/pull/9287
 
 ## 추가한 TC
 

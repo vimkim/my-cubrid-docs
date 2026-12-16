@@ -35,3 +35,13 @@ Raw logs are in the local evidence directory of the ticket, outside this reposit
 - Performance, 5 rounds, alternating engines, shared host with load average 40 to 75. loaddb -S before 52.76, 35.00, 35.83, 34.01, 33.74 s; after 38.78, 36.79, 39.76, 34.51, 34.89 s. UPDATE before 4.69, 5.14, 4.56, 4.53, 4.61 s; after 6.37, 6.10, 5.03, 5.19, 5.06 s. Time in data volume syncs: loaddb 0.20 -> 0.99 s, UPDATE 0.19 -> 0.89 s on average.
 - An earlier series of 5 rounds without the sync timer was noisier: loaddb median 36.6 -> 48.8 s, UPDATE 5.02 -> 6.85 s, while loaddb with the DWB off, which does not use the changed code, also varied from 36.6 to 60.9 s.
 - Not run: the full regression suites (left to CI), builds of the release branches.
+
+## Execution record
+
+2026-12-16, under the authorization above:
+
+1. Pushed `CBRD-28873` to `vimkim/cubrid` at `548d0700b71838d5c6a39462f701c6040b9581c5`.
+2. Created the draft PR [CUBRID/cubrid#9287](https://github.com/CUBRID/cubrid/pull/9287) with the body `pr-body.md`.
+3. Cherry-picked the TC commit onto `tc/pr-9287` as `7aef8ce988757da67767c790daa606aabe5820e7` and pushed without force. [CUBRID/cubrid-testcases-private-ex#5897](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5897) has the new title and body, is still a draft, and has `hornetmj` as requested reviewer. [CUBRID/cubrid-testcases#5149](https://github.com/CUBRID/cubrid-testcases/pull/5149) has no TC change and stays as created.
+4. JIRA: `Confirmed` -> `Analysis`.
+5. Started the review and CI flow: `/run all` at [issuecomment-7768476148](https://github.com/CUBRID/cubrid/pull/9287#issuecomment-7768476148).
