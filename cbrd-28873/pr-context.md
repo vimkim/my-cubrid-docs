@@ -45,3 +45,12 @@ Raw logs are in the local evidence directory of the ticket, outside this reposit
 3. Cherry-picked the TC commit onto `tc/pr-9287` as `7aef8ce988757da67767c790daa606aabe5820e7` and pushed without force. [CUBRID/cubrid-testcases-private-ex#5897](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5897) has the new title and body, is still a draft, and has `hornetmj` as requested reviewer. [CUBRID/cubrid-testcases#5149](https://github.com/CUBRID/cubrid-testcases/pull/5149) has no TC change and stays as created.
 4. JIRA: `Confirmed` -> `Analysis`.
 5. Started the review and CI flow: `/run all` at [issuecomment-7768476148](https://github.com/CUBRID/cubrid/pull/9287#issuecomment-7768476148).
+
+### Review round 1 (2026-12-16)
+
+The self-review [code-review.md](code-review.md) found no defect in the engine change and one blocking rulebook breach in the TC. The engine head did not change.
+
+- TC commit `c454987297c1244e0575e8f939fed07d3a226453` on `tc/pr-9287`: default values for the three counts (T-1) and the wording of verdict 3 (M-1).
+- TC PR body: the reason for leaving out client-server mode (M-2).
+- Release runs of the changed TC: before the fix verdicts 2, 3, 4 NOK; after it 6 of 6 OK.
+- gha-ci run 49782146853 tested the earlier TC commit `7aef8ce98`.
