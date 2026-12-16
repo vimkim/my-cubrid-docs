@@ -2,7 +2,7 @@
 
 Epic `[Epic] CUBRID remove warning flags` Wave 1–4 full PoC Draft PR preparation and verification records.
 
-Related PRs: Pending confirmation (PoC Draft PR on `vimkim:CBRD-28961-poc` -> `CUBRID/cubrid:develop`).
+Related PRs: [CUBRID/cubrid#9266](https://github.com/CUBRID/cubrid/pull/9266) (engine, Draft).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

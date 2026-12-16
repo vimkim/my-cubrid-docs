@@ -48,3 +48,14 @@ Companion record for [pr-body.md](pr-body.md). Not uploaded.
 | `264aad6038..678cb27e03` | clang-tidy | 0 (`incomplete`) | `src/heaplayers/malloc_2_8_3.c` compile error (pre-existing non-standalone TU, same on base) |
 | `264aad6038..678cb27e03` | PMD CPD / lizard | 0 / 0 | Clean (987 changed functions checked) |
 | `678cb27e03..cc7703f5c4` (7 files) | all 4 checks | 0 / 0 / 0 / 0 | Complete & clean (51s) |
+
+## Execution record
+
+2026-12-16, after user confirmation ("모두 승인"):
+
+1. Material checker passed; uploaded body SHA-256 `092758d5a26ceb250467d05a3860eb22d382d165f0606b4882b03dc54ed2f926` (matched decoded live PR body identically).
+2. Source push (no force): `vk` `CBRD-28961-poc` created at `cc7703f5c44f655fe3d54af516a5c07092b713e4`.
+3. Draft PR created: [CUBRID/cubrid#9266](https://github.com/CUBRID/cubrid/pull/9266), base `develop`, assignee `vimkim`, `isDraft: true`, `headRefOid: cc7703f5c44f655fe3d54af516a5c07092b713e4`.
+4. TC Branch Sync run `49731415915` completed (`success`), creating `CUBRID/cubrid-testcases#5123` and `CUBRID/cubrid-testcases-private-ex#5869`.
+5. JIRA Sub-tasks created under `CBRD-28961`: `CBRD-29048`..`CBRD-29052` (`CBRD-28961` remains `Open`, transition skipped).
+6. `/run all` held per `cubrid-ci-trigger` Step 1a: `cubrid-pr-tc-base-check --pr 9266` exited `1` (`Alignment: tc-ahead-of-engine`, Public `origin/tc/pr-9266` includes `CBRD-29008` `#5106` while engine PR is 2 commits behind `origin/develop` `7722adcd0c` `CBRD-29008` + `45e640bfe0` `CBRD-28906`). Awaiting user decision to merge those 2 commits + re-verify + push + `/run all` vs override.
