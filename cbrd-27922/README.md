@@ -4,6 +4,9 @@
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
+| [code-review-pr8977-8e01062/report.md](code-review-pr8977-8e01062/report.md) | Review of the develop merges: engine #8977 at 8e0106226a and TC #5484 at b6ff6f389b; no confirmed findings | 2026-12-16 | 2026-12-16 | Re-review after the merge conflict was resolved |
+| [code-review-pr8977-8e01062/coverage.md](code-review-pr8977-8e01062/coverage.md) | Coverage table of the develop-merge review | 2026-12-16 | 2026-12-16 | Review coverage record |
+| [code-review-pr8977-8e01062/manifest.md](code-review-pr8977-8e01062/manifest.md) | Pinned SHAs and review setup of the develop-merge review | 2026-12-16 | 2026-12-16 | Review identity record |
 | [code-review-pr8977-6f35395/report.md](code-review-pr8977-6f35395/report.md) | Delta review of engine #8977 at 6f35395b29 and TC #5484 at 43753c706e: no confirmed findings; merge conflict with develop noted | 2026-12-16 | 2026-12-16 | Re-review after the author's changes |
 | [code-review-pr8977-6f35395/coverage.md](code-review-pr8977-6f35395/coverage.md) | Coverage table of the delta review | 2026-12-16 | 2026-12-16 | Review coverage record |
 | [code-review-pr8977-6f35395/manifest.md](code-review-pr8977-6f35395/manifest.md) | Pinned SHAs and review setup of the delta review | 2026-12-16 | 2026-12-16 | Review identity record |
