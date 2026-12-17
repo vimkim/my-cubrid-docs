@@ -63,3 +63,14 @@ Proposed operations after confirmation:
 2. `gh pr edit 9305 --repo CUBRID/cubrid --body-file cbrd-29094/pr-body-r2.md` (body only).
 3. Reply in the Greptile thread on `file_manager.c` (dump-path error) that `dbb0e0042f` fixes it; do not resolve the thread.
 4. `cubrid-pr-flow start --pr 9305 --ticket CBRD-29094` on the new head (self-review, Greptile, `/run all`).
+
+### Revision 2 publication record (2026-12-17)
+
+Confirmation: the user's message of 2026-12-17 ("1~4번 모두 권장안대로 진행해 주세요. push가 force push라면 --force-with-lease를 써 주세요. 리뷰어를 재요청할 때는 최근 리뷰 상태가 APPROVED인 리뷰어는 빼 주세요. 리뷰 스레드는 수동으로 resolve하지 말아 주세요.").
+
+- Rechecks: local HEAD `dbb0e0042f`; remote `bace2190b6` is its ancestor (fast-forward, no force needed); live body equal to r1; r2 sha256 `008a0867c262d62828b00f8e5a50daa764267f4fbec23a2713c9919fb981b451`; material check passed.
+- Pushed `vk/CBRD-29094` `bace2190b6..dbb0e0042f` (fast-forward).
+- `gh pr edit 9305 --body-file cbrd-29094/pr-body-r2.md`: live body equals r2; title, Draft status unchanged.
+- Replied in the Greptile thread on `file_manager.c` (https://github.com/CUBRID/cubrid/pull/9305#discussion_r4958752188); the thread was not resolved.
+- Reviewers: none requested and no APPROVED reviews (only the Greptile bot's COMMENTED), so there was nothing to re-request. Standing rule for later re-requests: leave out reviewers whose latest review is APPROVED; never resolve threads manually.
+- cubrid-pr-flow start on `dbb0e0042f`: the `bace2190b6` run superseded; self-review attempt 2 (Herdr w34A), Greptile re-review requested, `/run all` posted (CI request 278, watch registered).
