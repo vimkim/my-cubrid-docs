@@ -85,3 +85,7 @@ The user approved: fix the second Greptile finding together with the review atte
 4. Replied to the Greptile thread; review attempt 3 and [`/run all`](https://github.com/CUBRID/cubrid/pull/9275#issuecomment-7798870712) started.
 
 Local checks: the unit test passed 30 of 30 runs with no skipped check, and 5 of 5 with a 1.5 s stall of the test thread. The shell TC passed with 17 of 17 verdicts on debug (1 run) and release (2 runs).
+
+## PR bodies uploaded, 2026-12-17
+
+Review attempt 3 had no blocking finding. Its two minor findings (D-1, D-2) were the outdated PR bodies. After seeing the drafts, the user asked to resolve these findings. `pr-body.md` and `tc-pr-body.md` are now the live bodies of CUBRID/cubrid#9275 and CUBRID/cubrid-testcases-private-ex#5884. No code changed, so the head stays `bbc320accd` and the running CI was not restarted.
