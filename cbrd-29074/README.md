@@ -9,3 +9,5 @@
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Engine PR body (Purpose / Implementation / Remarks) | 2026-12-17 | 2026-12-17 | Draft PR description for review and upload |
 | [pr-context.md](pr-context.md) | PR draft context: source commit, target, operations, verification | 2026-12-17 | 2026-12-17 | Resume and audit the PR publication |
+| [code-review.md](code-review.md) | Code review of PR #9311 at head `a925963344`: verdict, safety facts, checks, P3 notes, TC PR check | 2026-12-17 | 2026-12-17 | cubrid-code-review report for the PR (attempt 1) |
+| [code-review-coverage.md](code-review-coverage.md) | Per-path coverage, shared challenge answers, not-applicable roles for the PR #9311 review | 2026-12-17 | 2026-12-17 | Coverage table companion to code-review.md |
