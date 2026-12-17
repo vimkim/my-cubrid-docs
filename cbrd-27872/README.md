@@ -11,3 +11,5 @@ Last modified: 2026-12-17 (Asia/Seoul).
 | [pr-body.md](pr-body.md), [tc-pr-body.md](tc-pr-body.md), [pr-context.md](pr-context.md) | 재시작 뒤 빈 페이지 검사를 할당당 512페이지로 제한하는 엔진 PR(`34018118e4`)과 shell TC PR의 본문, 준비·실행 기록 | 2026-12-17 | 2026-12-17 | OOS-ADR-0012 구현 PR의 본문과 근거를 남기기 위해 |
 | [code-review.md](code-review.md) | Review of #9299 at `0aaeeb19cf` and of its shell TC #5909: no confirmed finding, 8 minor items | 2026-12-17 | 2026-12-17 | Self-review gate before the PR leaves draft |
 | [code-review-coverage.md](code-review-coverage.md) | Paths, roles, and checks behind the review | 2026-12-17 | 2026-12-17 | Show what the review covered |
+| [code-review-minor-verification.md](code-review-minor-verification.md) | Re-review of #9299 at `a8f20c1961` (minor-fix round, delta from `0aaeeb19cf`) and of TC #5909 at `88d560a534`: no confirmed finding, 4 new P3 notes | 2026-12-17 | 2026-12-17 | Verify that the minor-fix commit adds no new defect |
+| [code-review-minor-verification-coverage.md](code-review-minor-verification-coverage.md) | Paths, owners, and checks behind the minor-fix re-review | 2026-12-17 | 2026-12-17 | Show what the re-review covered |
