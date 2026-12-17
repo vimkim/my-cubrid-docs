@@ -54,3 +54,18 @@ Companion record for [pr-body.md](pr-body.md) and [tc-pr-body.md](tc-pr-body.md)
 - Native testkit: debug `6ea522cb1a` 19/19 OK; release `6ea522cb1a` (rebuilt at the head) 19/19 OK; before the fix (debug `5c72a93aee`) 7 NOK.
 - Updated `pr-body.md` and `tc-pr-body.md` with the new verdict counts and the reason for the unit test; the live bodies matched the earlier drafts before the update (SHA-256 prefixes of the decoded bodies `3e0faabcdea3936c` and `799512fbe94481fd`).
 - Minor findings M1 to M6 of the review are left for the developer to decide; none of them is in this revision.
+
+## Review revision 2 (2026-12-17)
+
+- Round-2 self-review [code-review-round2.md](code-review-round2.md) at engine head `6ea522cb1a` and TC `5721d8806` gave 0 blocking findings and the minor findings M1 to M7. All seven are addressed.
+- Engine commit `fdad85247adaadaca0e1935d95ff1b6ab13425d3` (fast-forward from `6ea522cb1a`):
+  - M1: the slot daemon writes the tuned values back but adjusts the pool only when the tuned pair differs from the applied one.
+  - M3: `prm_tune_parameters` calls `cubthread::tune_request_parameters` instead of a copy of the rule.
+  - M6: `css_init` and `css_set_max_concurrency_and_workers` assert that the concurrency is at least the core count. No log line is added; the raise stays silent like `parallelism`.
+  - M4, M5: a range test [1, 4000] in `test_system_parameter.cpp`; the per-core share test computes each core's share; a client count other than 4000; a note that the worker floor follows from worker >= concurrency >= cores.
+- TC commit `b639672c3a8aeabdbab71ab2be5230a41923af79` on `tc/pr-9314`:
+  - M7: B waits until `SHOW JOB QUEUES` shows the slot targets 2 and 1 after `max_request_concurrency=3`.
+  - M2: the `cbrd_28402` and `cbrd_28867` comments say "the lowest value it uses" instead of "accepts".
+- Checks: debug build and install; `test_system_parameter` 588 assertions in 25 cases; codestyle unchanged; static check 0 new findings; TC rules check PASS (2 warnings: `shell_perf` is not supported by the checker, comment-only changes).
+- Native testkit: debug `fdad85247a` 20/20 OK; release `fdad85247a` 20/20 OK; before the fix (debug `5c72a93aee`) 7 NOK, the same seven checks as revision 1 (the new control check passes there).
+- Updated `pr-body.md` and `tc-pr-body.md`; the live bodies matched the revision 1 drafts before the update (SHA-256 prefixes of the decoded bodies `b21603f8aa543bbe` and `84f62d597b79d9cf`).
