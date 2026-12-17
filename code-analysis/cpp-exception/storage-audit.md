@@ -2,7 +2,7 @@
 
 - 분석일: 2026-12-17 (Asia/Seoul)
 - 소스: `CUBRID/cubrid` `develop`, commit `ee957d8b63` (로컬 수정 없음, 읽기 전용 조사)
-- 범위: `src/storage` 의 코드 파일 80개(약 22만 1천 줄) 전부. 경계 판단에 필요한 `src/base`, `src/thread`, `src/transaction`, `src/query/parallel` 의 API 는 호출 지점 기준으로만 확인했다.
+- 범위: `src/storage` 의 코드 파일 80개(약 22만 1천 줄) 전부. (정정: 실제 코드 파일은 86개다. 선언만 있는 헤더 7개가 빠졌다. 10절 참조.) 경계 판단에 필요한 `src/base`, `src/thread`, `src/transaction`, `src/query/parallel` 의 API 는 호출 지점 기준으로만 확인했다.
 - 관련 JIRA: Epic CBRD-29093, 1차 storage Sub-task CBRD-29094 (2026-12-17 등록, 이 리포트 작성 후). 관련 기존 이슈는 CBRD-21803, CBRD-25692, CBRD-26412, CBRD-28399 다.
 - 그룹별 근거(파일:라인 단위 전체 표): [storage-audit-evidence/](storage-audit-evidence/)
 
@@ -55,7 +55,7 @@
 | B. heap/OOS (`heap_*`, `oos_*`, `record_descriptor*`) | 16 | 48,693 | 3 | 3 | 21 | 1 | 31 | 35 |
 | C. btree/sort/catalog/statistics | 19 | 91,959 | 8 | 3 | 2 | 0 | 0 | 0 |
 | D. page buffer/file/disk/DWB/IO/es/tde 외 나머지 | 41 | 74,381 | 3 | 1 | 5 | 2 | 0 | 2 |
-| **합계** | **80** | **221,343** | **16** | **7** | **28** | **4** | **31** | **51** |
+| **합계** | **80** (정정: 79, 10절) | **221,343** | **16** | **7** | **28** | **4** | **31** | **51** |
 
 - 카운트는 함수 단위 finding 이다. 같은 함수 안의 반복 지점은 한 건으로 묶었다. 파일별 지점 수(STL 할당, `new`, `throw`, `try`, `noexcept`)는 각 그룹 근거 파일의 A 표에 있다.
 - try/catch 31개는 모두 heap/OOS 에 있고 전부 `bad_alloc` 계열만 잡는다. 나머지 64개 파일에는 실제 try/catch 가 없다.
@@ -186,6 +186,12 @@ Sub-task 를 나누기 전에 이 리포트의 항목을 `b5d51de261` (조사 �
 - 45개 항목 중 42개는 그대로 있다. 1개(B-R2-2)는 위치가 바뀌었지만 위험은 남아 있다. catch 가 새 함수 `heap_attrinfo_prepare_record_internal` 로 옮겨졌을 뿐, 공개 래퍼 3개는 여전히 보호받지 못한다.
 - **정정: C-13 과 D-7 은 결함이 아니다.** `lockfree::hashmap::init` 은 조사 시점에도 이미 `new freelist_type` 을 try/catch 로 감싸 `ER_OUT_OF_VIRTUAL_MEMORY` 를 반환했다(`lockfree_hashmap.hpp:273-281`). 그룹 C 와 D 의 조사가 이것을 놓쳤다. 두 항목은 R3(부트 경로)였으므로 R1 16건과 R2 7건은 바뀌지 않는다. 실제 R3 는 26건이다.
 - **새로 생긴 위험:** `entry::pair_oos_oids` (`thread_entry.hpp:394-398`) 가 `vector::resize` 를 호출한다. `heap_attrinfo_insert_to_oos` 는 이 함수를 try 밖에서 부른다(`heap_file.c:17263`). OOS chain 을 기록한 뒤 공개 transform 래퍼로 들어오면 예외가 빠져나간다. CBRD-29116 에 넣었다.
+- **정정: 조사 범위의 파일 수.** `ee957d8b63` 의 `src/storage` 코드 파일은 86개다(`.c` 27, `.cpp` 14, `.h` 26, `.hpp` 19, 합계 221,955 줄).
+  - 그룹 A~D 의 파일별 표는 이 중 79개(221,343 줄)를 다뤘다. 3절 표의 파일 수 합계 80 은 79 의 오기다. 줄 수 합계는 79개 파일의 합과 일치한다.
+  - 나머지 7개 헤더(612 줄)는 어느 그룹에도 배정되지 않았다: `btree_lock.hpp`, `btree_sort_radix.hpp`, `catalog_class.h`, `extendible_hash.h`, `heap_show_scan_context.hpp`, `statistics_sr.h`, `system_catalog.h`.
+  - 이 7개를 리드가 직접 확인했다. 모두 C 함수 선언과 구조체 정의만 있고, `std::` 컨테이너, `new`, `throw`, `try`, inline 함수, template 이 없다. 따라서 finding 과 R1~R4 건수는 바뀌지 않는다.
+  - 다룬 헤더 38개 중 throw 가능 구문이 있는 26개는 그룹 표에 있다. 헤더 안 코드의 finding 은 `bestspace.hpp` (A-1), `ftab_set.hpp` (D-9), `record_descriptor.hpp` (B-R2-3), `btree_unique.hpp` (C-11) 등이다.
+  - `.h` 도 C++ 로 컴파일되므로 헤더의 inline 코드와 template 은 그 헤더를 include 하는 모든 번역 단위(SERVER, SA, CS)에서 같은 예외 경로를 만든다. `memory_wrapper.hpp` 의 `new` 매크로는 헤더 안 코드에 적용되지 않으므로, 헤더의 `new` 는 서버 모드에서도 throw 한다(1절 결론 4).
 - **조사하지 않은 새 파일:** `src/storage/internal_lob_*` 5개 파일(약 3.3k 줄)이 추가되었다. CBRD-29119 에 넣었다.
 
 이 리포트의 PR 분할안(7절)은 다음 Sub-task 로 바뀌었다(모두 Epic CBRD-29093 아래).
