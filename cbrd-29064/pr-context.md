@@ -34,3 +34,11 @@ Function reuse: `is_att_change_needed()` decides only whether any property chang
 - `cubrid-tc-rules-check --strict`: PASS, 0 errors, 0 warnings.
 - ctest: `debug_gcc` has no registered tests (`No tests were found`). `debug_gcc_unit` (`ctest --no-tests=error`): 99/100 passed; `test_oos_vacuum_server` `HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute` fails (`heap_recdes_get_oos_refs` returns -1, expected `ER_HEAP_OOS_BAD_INLINE_HEADER` -1396). The binary does not link `do_alter_clause_change_attribute` (nm: 0 symbols), so the failure is independent of this change; not investigated further here.
 - Manual (cubrid-manual 3b6ae97b): no text on optimizer histograms and ALTER, no manual change needed.
+
+## Publication record (2026-12-17)
+
+- Pushed `vk/CBRD-29064` = `d0af3700dd6150fb1aaeb5353d2bb94fcf72e697`; created Draft PR CUBRID/cubrid#9316 (assignee vimkim); uploaded body equals `pr-body.md`.
+- JIRA CBRD-29064 `Confirmed` -> `Analysis` (`Start Analysis`).
+- TC: CUBRID/cubrid-testcases#5182 on `tc/pr-9316` = `ca2feecf49`; converted to Draft (the bot opened it as ready), title and body updated, reviewer hornetmj requested. cubrid-testcases-private-ex: no TC change, branch untouched.
+- `cubrid-pr-flow start` held CI (`tc-ahead-of-engine`, engine 10 commits behind develop); merged `origin/develop` into the branch (`69c3d16b7d`, no force push), TC passed on that build, pushed, restarted the flow: `/run all` started, self-review dispatch hit AGENT_BUSY (old-head review still running) and ended `exhausted`.
+- Old-head self-review verdict `changes-required`: F1 (P2) case-only CHANGE leaves the old histogram, TC-1 (P2) Case 9 strict-default comment, m1 (P3) cached histogram after the NULL-filling UPDATE. Fixes committed locally, not pushed (engine `eb36534dfa`, TC `0cec18899`), waiting for the user's direction because CI is running.
