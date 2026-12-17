@@ -1,9 +1,11 @@
 # CBRD-29075
 
-A `max_request_concurrency` or `max_request_worker` below the core count stopped the server from starting. Related issue: [CBRD-28918](https://jira.cubrid.org/browse/CBRD-28918) (`max_connection_worker` above the core count).
+A `max_request_concurrency` or `max_request_worker` below the core count stopped the server from starting. Engine PR: [CUBRID/cubrid#9314](https://github.com/CUBRID/cubrid/pull/9314). Related issue: [CBRD-28918](https://jira.cubrid.org/browse/CBRD-28918) (`max_connection_worker` above the core count).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-17 | 2026-12-17 | Publish the fix |
 | [tc-pr-body.md](tc-pr-body.md) | Body of the testcase PR | 2026-12-17 | 2026-12-17 | Publish the shell TC |
 | [pr-context.md](pr-context.md) | Source revisions, proposed operations, evidence, and execution record of both PRs | 2026-12-17 | 2026-12-17 | Resume and check the publication |
+| [code-review.md](code-review.md) | Code review of PR #9314 at head `6ea522cb1a` and its TC PRs: verdict, findings, safety facts, checks | 2026-12-17 | 2026-12-17 | Self-review gate of cubrid-pr-flow |
+| [code-review-coverage.md](code-review-coverage.md) | Per-path coverage table and the shared question of that review | 2026-12-17 | 2026-12-17 | Substantiate the review's coverage |
