@@ -4,7 +4,8 @@
 # What it checks, on a scratch database:
 #   A  without fault injection: cleanfiledb -l / default / -c, backupdb -t 3 succeed.
 #   B  fault_injection_ids=200005 (a file tracker walk insert throws std::bad_alloc):
-#      cleanfiledb -c fails with "Out of virtual memory", the server stays up, and a
+#      cleanfiledb (default list mode) fails with "Out of virtual memory" (from commit dbb0e0042f; before it,
+#      the list was cut short and the exit code was 0), cleanfiledb -c fails with "Out of virtual memory", the server stays up, and a
 #      CREATE TABLE / CREATE INDEX right after succeeds (the tracker page latch was released).
 #   C  fault_injection_ids=100103 (the last backup read task allocation fails):
 #      backupdb -t 3 fails with "Out of virtual memory" and the server stays up.
@@ -17,7 +18,7 @@
 #   - Fault injection is set at run time with SET SYSTEM PARAMETERS; cubrid.conf is only cleaned.
 #
 # Usage: DB=exdb29094 OUT=./fi-out bash fi-runtime-check.sh 2>&1 | tee fi-runtime-check.log
-# Observed result on 2026-12-17: see pr-context.md (Verification evidence).
+# Observed result on 2026-12-17: see pr-context.md (Verification evidence, Publication record, Revision 2).
 set -u
 : "${CUBRID:?set CUBRID to the debug install}"
 : "${CUBRID_DATABASES:?set CUBRID_DATABASES}"

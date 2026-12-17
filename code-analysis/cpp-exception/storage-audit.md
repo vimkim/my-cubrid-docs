@@ -85,7 +85,7 @@
 | C-08 | `btree.c:10447` (`btree_capacity_run_workers`) | `push_task` 의 deque → `bad_alloc` | root 페이지 READ 래치. 실행 중인 worker 가 stack atomic 을 쓴다. | X-2(cubthread 쪽 nothrow submit), 국소적으로는 catch 후 wait 한다. |
 | D-1 | `file_manager.c:11796,11800` (`file_tracker_item_dump_file`) | `unordered_set::insert` | file header fix, tracker 페이지 READ 래치 | 콜백 안에서 catch 해 에러를 반환한다(그러면 `file_tracker_map` 이 정리한다). |
 | D-2 | `file_manager.c:11972,11976,11985` (`file_tracker_item_collect_invalid_file`) | `unordered_set::insert`, `unordered_map::emplace` | tracker 페이지 **WRITE** 래치(12116). 누수되면 이후 모든 파일 생성/삭제가 영구히 막힌다. | 위와 같다. |
-| D-3 | `file_io_backup.c:2080-2081` (`fileio_start_backup_thread`) | `std::bind` → `std::function`, `push_task`. `new` 의 NULL 은 검사하지 않는다. | log volume 백업 중 **LOG_CS**(log 전체 정지). 이미 띄운 reader task 가 고립된다. | task 를 미리 모두 할당하고 NULL 을 검사한 뒤 push 한다. 실패하면 `FILEIO_ERROR_INTERRUPT` 프로토콜을 탄다. |
+| D-3 | `file_io_backup.c:2080-2081` (`fileio_start_backup_thread`) | `std::bind` → `std::function`, `push_task`. `new` 의 NULL 은 검사하지 않는다. | ~~log volume 백업 중 **LOG_CS**~~ (정정: LOG_CS 구간에서는 reader task 를 만들지 않는다. 10절). 데이터 볼륨 백업 중 이미 띄운 reader task 가 고립된다. | task 를 미리 모두 할당하고 NULL 을 검사한 뒤 push 한다. 실패하면 `FILEIO_ERROR_INTERRUPT` 프로토콜을 탄다. |
 
 ### R2-boundary (7)
 
@@ -192,6 +192,7 @@ Sub-task 를 나누기 전에 이 리포트의 항목을 `b5d51de261` (조사 �
   - 이 7개를 리드가 직접 확인했다. 모두 C 함수 선언과 구조체 정의만 있고, `std::` 컨테이너, `new`, `throw`, `try`, inline 함수, template 이 없다. 따라서 finding 과 R1~R4 건수는 바뀌지 않는다.
   - 다룬 헤더 38개 중 throw 가능 구문이 있는 26개는 그룹 표에 있다. 헤더 안 코드의 finding 은 `bestspace.hpp` (A-1), `ftab_set.hpp` (D-9), `record_descriptor.hpp` (B-R2-3), `btree_unique.hpp` (C-11) 등이다.
   - `.h` 도 C++ 로 컴파일되므로 헤더의 inline 코드와 template 은 그 헤더를 include 하는 모든 번역 단위(SERVER, SA, CS)에서 같은 예외 경로를 만든다. `memory_wrapper.hpp` 의 `new` 매크로는 헤더 안 코드에 적용되지 않으므로, 헤더의 `new` 는 서버 모드에서도 throw 한다(1절 결론 4).
+- **정정: D-3 은 LOG_CS 를 쥐지 않는다.** 그룹 D 근거는 log 볼륨 백업이 LOG_CS 아래에서 `fileio_start_backup_thread` 를 거친다고 보았다. 그러나 `logpb_backup` 은 LOG_CS 에 들어가기 직전에 `num_threads` 를 1 로 고정한다(`log_page_buffer.c:8916`, LOG_CS_ENTER 8920). 그러면 `fileio_backup_volume` 의 `act_r_threads` 가 0 이 되어 reader task 를 만들지 않는다(`file_io_backup.c:2308-2309`). reader task 는 Step 7 의 데이터 볼륨 복사에서만, LOG_CS 밖에서 만들어진다(LOG_CS_EXIT 8569). 그때 쥔 것은 `backup_in_progress` 와 체크포인트 차단이다. D-3 은 여전히 R1 이다(이미 띄운 reader 고립, NULL 역참조). PR #9305 self-review(M6)가 찾았다. Epic, CBRD-29094, PR 본문의 같은 문장도 고쳤다.
 - **조사하지 않은 새 파일:** `src/storage/internal_lob_*` 5개 파일(약 3.3k 줄)이 추가되었다. CBRD-29119 에 넣었다.
 
 이 리포트의 PR 분할안(7절)은 다음 Sub-task 로 바뀌었다(모두 Epic CBRD-29093 아래).

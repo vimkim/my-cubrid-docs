@@ -48,3 +48,18 @@ Confirmation: the user's message of 2026-12-17 ("CBRD-29094 브랜치를 push하
 - Force-pushed with lease (`--force-with-lease=CBRD-29094:314b906265`): `vk/CBRD-29094` = `bace2190b6`; PR head verified.
 - cubrid-pr-flow restarted on `bace2190b6`: `/run all` posted (CI request 272, watch registered), Greptile re-review requested at 06:13:36Z. The stale self-review of `314b906265` (Herdr w349) was closed with `cubrid-pr-flow cleanup-review`, and the self-review was relaunched on the new head (Herdr w34A).
 - Not done, per the user: no reviewers requested, PR stays Draft, no merge.
+
+## Revision 2 (2026-12-17): review follow-up, awaiting confirmation
+
+Source: local branch `CBRD-29094` = `dbb0e0042f` (one new commit on top of the published head `bace2190b6`; not pushed yet). Requested by the user: fix review items M2 (with the Greptile P2 thread) in this PR, correct M6, and show the revised body.
+
+- `dbb0e0042f`: `sfile_tracker_dump_file_list` returns the list error to the client (file size 0, error code in the reply slot `file_dump_file_list` already reads); `cleanfiledb` default and `-l` print the error and exit with failure; comment in `fileio_start_backup_thread` narrowed (M4).
+- Checks on `dbb0e0042f`: debug build and install passed; release-flag `-fsyntax-only -Werror` passed for network_interface_sr.cpp (SERVER), util_cs.c (SA, CS), file_io_backup.c and file_manager.c (SA, SERVER); `fi-runtime-check.sh`: B1 (default list mode with FI 200005) now fails with the OOM error (rc 1), B2 and C1 fail as before, all other steps pass, server stays up, no core.
+- Body: `cbrd-29094/pr-body-r2.md` (sha256 `008a0867c262d62828b00f8e5a50daa764267f4fbec23a2713c9919fb981b451`), operation **update** of PR #9305, title unchanged. Live PR body fingerprint at preparation: `2f4d57762a236276fd6c91a0e7e2e33f6bc4d082c4313a1d2b14aef9777a7b3a` (equals r1 `pr-body.md`: yes).
+- Other follow-ups done: M6 corrected in CBRD-29093, CBRD-29094 and the audit report (D-3); M3 added to CBRD-29116; M1 filed as CBRD-29131.
+
+Proposed operations after confirmation:
+1. `git push vk CBRD-29094` (fast-forward `bace2190b6` -> `dbb0e0042f`; no force).
+2. `gh pr edit 9305 --repo CUBRID/cubrid --body-file cbrd-29094/pr-body-r2.md` (body only).
+3. Reply in the Greptile thread on `file_manager.c` (dump-path error) that `dbb0e0042f` fixes it; do not resolve the thread.
+4. `cubrid-pr-flow start --pr 9305 --ticket CBRD-29094` on the new head (self-review, Greptile, `/run all`).
