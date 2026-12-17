@@ -13,3 +13,5 @@ Related PRs: [CUBRID/cubrid#9275](https://github.com/CUBRID/cubrid/pull/9275) (e
 | [code-review-coverage.md](code-review-coverage.md) | Paths, roles, and checks behind the review | 2026-12-16 | 2026-12-16 | Show what the review covered |
 | [code-review-r2.md](code-review-r2.md) | Round 2 review of #9275 at `8eadfd059f` and shell TC #5884 at `a7cc80b6c8`: round-1 items fixed, no blocking finding, 5 minor items | 2026-12-17 | 2026-12-17 | Recheck the fixes for the round-1 findings |
 | [code-review-r2-coverage.md](code-review-r2-coverage.md) | Paths, roles, and checks behind the round 2 review | 2026-12-17 | 2026-12-17 | Show what round 2 covered |
+| [code-review-r3.md](code-review-r3.md) | Round 3 review of #9275 at `bbc320accd` and shell TC #5884 at `c62093b34b`: round-2 test items fixed, no blocking finding, 2 stale PR bodies | 2026-12-17 | 2026-12-17 | Recheck the round-2 items |
+| [code-review-r3-coverage.md](code-review-r3-coverage.md) | Paths, roles, and checks behind the round 3 review | 2026-12-17 | 2026-12-17 | Show what round 3 covered |
