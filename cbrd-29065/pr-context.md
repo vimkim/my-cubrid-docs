@@ -38,6 +38,11 @@ The first run at the earlier local commit `87978cad1a` reported `bugprone-branch
 - New tests fail at the engine base and pass with the change: see the PR body Remarks.
 - Pre-existing failures at base `5c72a93aee` (same assertion, unchanged tree): `OosVacuumCodePathServer.HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute` (line 362) and `OosVacuumCodePathServer.HeapRecdesGetOosRefsRejectsStubFieldPastRecordEnd` (line 384): `heap_recdes_get_oos_refs` returns `-1` where `ER_HEAP_OOS_BAD_INLINE_HEADER` is expected.
 
-## Results
+## Results (2026-12-17)
 
-(recorded after publication)
+- Body fingerprint at publication (SHA-256): `834ac00ca704a6f4c2a94fe607437ff2e714da1ef591f3370d22724fb39659e6`; material checker passed.
+- Pushed `CBRD-29065` to `vimkim/cubrid`; remote head `4eeae1f7a8a84903dea95c8f5f8f49e386f0eca2` verified.
+- Created Draft PR [CUBRID/cubrid#9315](https://github.com/CUBRID/cubrid/pull/9315) (base `develop`, assignee `vimkim`); uploaded body verified identical.
+- JIRA CBRD-29065: `Confirmed` → `Analysis` (`Start Analysis`).
+- TC PRs: no TC changes; the `tc/pr-9315` PRs are left untouched.
+- Next: `cubrid-pr-flow start --pr 9315 --ticket CBRD-29065`.
