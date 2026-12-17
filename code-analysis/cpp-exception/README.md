@@ -2,7 +2,7 @@
 
 Created: 2026-12-17. Last modified: 2026-12-17 (Asia/Seoul).
 
-This topic covers where C++ exceptions (mainly `std::bad_alloc`) can escape CUBRID's C error-code interfaces, and the catch / exception-safety boundary design used to stop them. Phase 1 covers `src/storage`; phase 2 extends to every engine module. The JIRA Epic and the storage Sub-task were still drafts when these documents were written; record their keys here once they are created.
+This topic covers where C++ exceptions (mainly `std::bad_alloc`) can escape CUBRID's C error-code interfaces, and the catch / exception-safety boundary design used to stop them. Phase 1 covers `src/storage`; phase 2 extends to every engine module. JIRA: Epic [CBRD-29093](https://jira.cubrid.org/browse/CBRD-29093), phase 1 storage Sub-task [CBRD-29094](https://jira.cubrid.org/browse/CBRD-29094) (both created 2026-12-17).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |

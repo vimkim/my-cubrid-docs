@@ -3,7 +3,7 @@
 - 분석일: 2026-12-17 (Asia/Seoul)
 - 소스: `CUBRID/cubrid` `develop`, commit `ee957d8b63` (로컬 수정 없음, 읽기 전용 조사)
 - 범위: `src/storage` 의 코드 파일 80개(약 22만 1천 줄) 전부. 경계 판단에 필요한 `src/base`, `src/thread`, `src/transaction`, `src/query/parallel` 의 API 는 호출 지점 기준으로만 확인했다.
-- 관련 JIRA: Epic 과 1차 storage Sub-task 는 아직 등록하지 않았다(초안 단계). 관련 기존 이슈는 CBRD-21803, CBRD-25692, CBRD-26412, CBRD-28399 다.
+- 관련 JIRA: Epic CBRD-29093, 1차 storage Sub-task CBRD-29094 (2026-12-17 등록, 이 리포트 작성 후). 관련 기존 이슈는 CBRD-21803, CBRD-25692, CBRD-26412, CBRD-28399 다.
 - 그룹별 근거(파일:라인 단위 전체 표): [storage-audit-evidence/](storage-audit-evidence/)
 
 ## 1. 질문과 결론
