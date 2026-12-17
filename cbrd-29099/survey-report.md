@@ -246,3 +246,5 @@ JIRA 등록은 하지 않음 (사용자 승인 필요). 아래는 초안임.
 - 기존 Epic 아래: 10 CBRD-29111 (CBRD-28952, Relates CBRD-29001/CBRD-29099), 11 CBRD-29112 (CBRD-28961, Relates CBRD-29099)
 - Relates CBRD-29093: CBRD-29101, CBRD-29103, CBRD-29104
 - 이슈 원문: my-cubrid-jira `issues/CBRD-29099..29112-*.md` (main `85e1a93`)
+- 헤더 후속 서베이로 추가: 14 CBRD-29138, 15 CBRD-29139 (CBRD-29099 아래), CBRD-29107·CBRD-29093 댓글. 상세는 [headers-survey.md](headers-survey.md)
+- 2026-12-17 17:04, 01(CBRD-29100)은 팀 triage에서 독립 Correct Error 이슈로 전환되었다(담당 Joon Min)
