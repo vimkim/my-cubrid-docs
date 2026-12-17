@@ -16,7 +16,7 @@ Review goal: find defects in PR #9311, "[CBRD-29074] Fix integer overflow in OOS
 | Patch SHA-256 | `2bec8455e7b3a3c93b547875672b339013d7b7c0aa03a8fe05b5e90ed2eb3e9e` |
 | Changed files | `src/storage/heap_file.c` (+5/−3), `src/storage/heap_oos.cpp` (+18/−6), `unit_tests/oos/test_oos_boundaries.cpp` (+127/−0); no renames, deletions, submodule or binary changes |
 | Linked TC PRs | [cubrid-testcases#5176](https://github.com/CUBRID/cubrid-testcases/pull/5176) at `beb52348d4`, [cubrid-testcases-private-ex#5922](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5922) at `88d190a3cd`; both have 0 changed files |
-| Snapshot rechecked | Base and head were unchanged right before publication (2026-12-17) |
+| Snapshot rechecked | Before the comment was posted, the PR had moved to base `a121b471cc39812e3fa97768223e949a0306d9d5`, head `1107f595d3def3dcfe6e9194fab514ef2747458d`. See [PR movement after the snapshot](#pr-movement-after-the-snapshot). |
 | Specification | JIRA CBRD-29074. Its definition of done: reject case 1 and case 2, keep the results for a valid stub and a truncated stub, and cover the four inputs with an OOS unit test. |
 
 ## What changed
@@ -111,6 +111,32 @@ The base attribution run used a disposable detached worktree at the merge base. 
 - The NDEBUG branch of `ExpandRejectsCorruptedFourByteOffsetsInsideTheRecord` was checked from the source only.
 - No end-to-end server reproduction with a corrupted heap page. The fixed paths take a record image, and the unit tests call them directly.
 - The base-side result of `ExpandRejects…` step 2 (the `INT_MIN` offset) depends on whether memory about 2 GiB below the buffer is mapped. The head behavior is deterministic.
+
+## PR movement after the snapshot
+
+When I rechecked before posting the PR comment, the PR had moved:
+
+| | Reviewed snapshot | Live PR at recheck |
+|---|---|---|
+| Base | `7a6644047007a95435ab391dd8bece98b1b256b4` | `a121b471cc39812e3fa97768223e949a0306d9d5` |
+| Head | `a92596334464a47f647410d5e7588cf2340fac62` | `1107f595d3def3dcfe6e9194fab514ef2747458d` |
+| Merge base | `5c72a93aeeed1fe71a15cfe12c815349552c0ae7` | `a121b471cc39812e3fa97768223e949a0306d9d5` |
+
+The findings above apply to the reviewed snapshot. I ran a narrow source-level delta check; I did not restart the review:
+
+- **The PR's own change is identical.** `git diff a121b471cc 1107f595d3` has the same SHA-256 as the reviewed patch (`2bec8455…3e9e`), and `git range-diff 5c72a93aee..a925963344 a121b471cc..1107f595d3` reports `=`. The move is a rebase onto newer `develop` (8 commits).
+- **The reviewed functions are unchanged.** `src/storage/heap_file.c` and `src/storage/heap_oos.cpp` do not change between the two merge bases.
+- **No new callers.** `git grep -c` counts of `heap_recdes_get_oos_inline_stub`, `heap_oos_expand_record_with`, `heap_record_replace_oos_oids`, `heap_oos_parse_inline_ref` and `heap_oos_parse_inline_stub` under `src/` are the same at both merge bases.
+- **New `develop` code.** It changes `locator_sr.c`, `log_manager.c` and OOS unit tests (`test_oos_repl_retry.cpp`, `test_oos_sql_log_cache.cpp`), and adds a client-side writer of OOS stubs. It cannot change the result: the new check accepts exactly the same records as the old one for every input that does not overflow (see *Safety facts*). So any record the old check accepted is still accepted.
+- **Not done at the new head:** I did not rebuild or rerun `test_oos_boundaries` at `1107f595d3`. The PR CI on the new head covers that. The conclusion does not depend on it, because the change and the functions it touches are byte-identical.
+
+**Delta conclusion:** no new finding. The verdict for the reviewed snapshot stands, and no further code review of the change is needed. Only the new head's CI result is outstanding, as for any PR.
+
+### Handoff, if a new coordinator resumes
+
+- Goal: review of PR #9311 at the pinned head `a92596334464a47f647410d5e7588cf2340fac62`. It is complete, with verdict `no-confirmed-findings`.
+- Unresolved IDs: none. The P3 notes T1 to T4 are optional.
+- Only for a further push that changes the patch: pin the new base and head, compare the patch with `2bec8455…3e9e`, and review only the hunks that differ, plus their callers.
 
 ## Unverified risks and dropped candidates
 
