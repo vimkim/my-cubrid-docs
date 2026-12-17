@@ -1,6 +1,43 @@
 # Review Coverage: CUBRID/cubrid#9222 (CBRD-28819)
 
-## Current snapshot (`87d756399565912bfcd980aaafac31e340ccaa6b`)
+## Current snapshot (`a2b8179de87c59a7eaa8df9285384fa0e32c4d62`)
+
+Base and merge base `42aec946738449b72535292a5a1ce6c4aed3ed21`, previous head `87d756399565912bfcd980aaafac31e340ccaa6b`, patch SHA-256 `5a64c373e7ae63010edbc877da7300730ba99c3e30c63a73f3201c19fe6b60b7`.
+
+| Path or invariant | Reviewer | Second check | Level | Result | Remaining action |
+|---|---|---|---|---|---|
+| `src/query/vacuum.c` (`had_ignored_error`, `C1` fix) | Core (Opus) | Core and tests (Sonnet), coordinator probe | 3-4 | Pass; `C1` fixed | None |
+| `src/query/vacuum.c` (test hook and bridge) | Core and tests (Sonnet) | Core (Opus) | 3-4 | Pass | None |
+| `src/query/vacuum.h`, `src/storage/heap_file.c` (signature, `NULL` caller) | Core (Opus) | Core and tests (Sonnet) | 3-4 | Pass | None |
+| `unit_tests/oos/test_oos_real_vacuum_server.cpp` (`T1` fix) | Core and tests (Sonnet) | Coordinator (delay replay) | 4 | Pass; `T1` fixed | None |
+| `src/query/vacuum_oos_retry_filter.hpp`, `unit_tests/oos/CMakeLists.txt`, `test_oos_vacuum_retry_filter.cpp` | Both | Coordinator (ctest) | 4 | Unchanged since `87d7563995`; tests pass | None |
+| Shared question: every skipped record was already vacuumed | Core (Opus) | Core and tests (Sonnet), independent | 4 | Holds; no exception left | None |
+| Crash recovery | Core (Opus) | - | 3 | Not affected (no new log record) | None |
+| HA and replication | Coordinator | - | 2 | Not applicable | None |
+| TC PRs #5057 and #5804 | Coordinator | - | 4 | 0 changed files | None |
+| Merge with current `develop` `1d194dc695` | Coordinator | - | 4 | Conflicts | Review the merged head |
+
+### Commands
+
+| Command | Exit | Result |
+|---|---|---|
+| `just build-and-install` (`debug_gcc_unit`, clean review worktree at head) | 0 | Built and installed |
+| `ctest -R "^(oos_setup_db\|oos_cleanup_db\|test_oos_.*vacuum.*\|test_oos_identity_stamp)$"` (`debug_gcc_unit`) | 0 | 25/25 passed (`144.05 s`) |
+| `ctest --repeat until-fail:30 -R "^(oos_setup_db\|oos_cleanup_db\|test_oos_real_vacuum_narrow_retry_dropped_heap)$"` (`debug_gcc_unit`) | 0 | 30/30 passed |
+| Same test with `-V` (`debug_gcc_unit`) | 0 | `[ OK ] ...DroppedDeferredHeapCompletesBlockAndClearsFilter (1849 ms)`, not skipped |
+| `cubrid-static-check --compile-db build_preset_debug_gcc_unit/compile_commands.json 42aec94673 a2b8179de8` | 0 | 0 cppcheck, 0 clang-tidy, 0 clones, 0 complexity flags |
+| `cubrid-tc-rules-check --repo <cubrid-testcases checkout> --pr 9222 --base origin/develop --fetch` | 0 | 0 TC files |
+| `just configure-build-and-install` (`release_gcc_unit`, detached probe worktree at head plus [pr-9222-c1-probe.patch](pr-9222-c1-probe.patch) and a 3 s sleep before `xheap_destroy` in the DROP test) | 0 | Built and installed |
+| `ctest -V --repeat until-fail:2 -R "^(oos_setup_db\|oos_cleanup_db\|probe_c1)$"` (`release_gcc_unit`) | 0 | Passed 2/2: `narrowed_reruns=3 big_type_after_reruns=6 big_type_final=6` |
+| `ctest -V --repeat until-fail:3 -R "^(oos_setup_db\|oos_cleanup_db\|test_oos_real_vacuum_narrow_retry_dropped_heap)$"` (`release_gcc_unit`, 3 s delay) | 0 | Passed 3/3 |
+| Vacuum-related OOS `ctest` (`release_gcc_unit`, probe build) | 0 | 25/25 passed |
+| `git merge-tree --write-tree --name-only origin/develop a2b8179de8` (`develop` `1d194dc695`) | 1 | Conflicts in `vacuum.c`, `vacuum.h` and `heap_file.c` |
+
+Discarded run: the first release probe run failed in `oos_setup_db` with `CUBRID_DATABASES must be set`, because the probe worktree's runtime environment was not initialized. The release build was reconfigured after `cub-workenv init`. That run is not evidence.
+
+---
+
+## Previous snapshot (`87d756399565912bfcd980aaafac31e340ccaa6b`)
 
 Base and merge base `42aec946738449b72535292a5a1ce6c4aed3ed21`, previous head `bc6b9834446963ff63fe3f3e5194c760ed9038b3`, patch SHA-256 `2f11dd8b66b5d2358cd0f528d732ea6cb3e0f0a263b7d6eae3cd6039d6797fc7`.
 
