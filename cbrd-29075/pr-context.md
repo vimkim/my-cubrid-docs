@@ -32,3 +32,17 @@ Companion record for [pr-body.md](pr-body.md) and [tc-pr-body.md](tc-pr-body.md)
 - Manual: `cubrid-manual` checkout `3b6ae97b` has no entry for either parameter.
 - Not run: cgroup CPU limits, the full regression suites (left to CI).
 - Related: CBRD-28918 (PR #9290, open) changes the next `prm_Def` entry; a textual conflict is possible when one merges first.
+
+## Authorization
+
+- The user reviewed the drafts and the five listed operations and wrote "승인" on 2026-12-17.
+
+## Execution record
+
+2026-12-17 (body `pr-body.md` SHA-256 prefix `5818003fccca8ba0`, `tc-pr-body.md` `3d4bffb59cca05d7`):
+
+1. Pushed `CBRD-29075` to `vimkim/cubrid` at `6ea522cb1a8dc5c6b316dc0e762b588b9148c33c` (new branch).
+2. Created the draft PR [CUBRID/cubrid#9314](https://github.com/CUBRID/cubrid/pull/9314), assignee `vimkim`; the body matches `pr-body.md`.
+3. JIRA: `Confirmed` -> `Analysis`.
+4. Cherry-picked the TC commit onto `tc/pr-9314` as `b7698c67e528588ff968a7871fbbf72bc6497fd2` and pushed without force. The push came while `TC Branch Sync` was still cloning the new branch, so the bot's `--force-with-lease` init push was rejected (`stale info`) and its job failed before it opened the TC PR; the TC commit was not touched. After the rerun of the failed job, the bot skipped branch creation and opened [CUBRID/cubrid-testcases-private-ex#5926](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5926) on `b7698c67e`. It opened as ready, so it was converted to draft, given the title `[CBRD-29075] Add a TC for max_request_* below the core count` and the body `tc-pr-body.md`, and `hornetmj` was requested. [CUBRID/cubrid-testcases#5179](https://github.com/CUBRID/cubrid-testcases/pull/5179) has no TC change and stays as created.
+5. `cubrid-pr-flow start --pr 9314 --ticket CBRD-29075`: review tab started, Greptile requested, CI started with [issuecomment-7799357328](https://github.com/CUBRID/cubrid/pull/9314#issuecomment-7799357328) and registered for watching.

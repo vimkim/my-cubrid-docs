@@ -6,4 +6,4 @@ A `max_request_concurrency` or `max_request_worker` below the core count stopped
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-17 | 2026-12-17 | Publish the fix |
 | [tc-pr-body.md](tc-pr-body.md) | Body of the testcase PR | 2026-12-17 | 2026-12-17 | Publish the shell TC |
-| [pr-context.md](pr-context.md) | Source revisions, proposed operations, and evidence of both PRs | 2026-12-17 | 2026-12-17 | Resume and check the publication |
+| [pr-context.md](pr-context.md) | Source revisions, proposed operations, evidence, and execution record of both PRs | 2026-12-17 | 2026-12-17 | Resume and check the publication |
