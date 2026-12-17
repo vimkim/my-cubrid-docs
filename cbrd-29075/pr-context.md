@@ -46,3 +46,11 @@ Companion record for [pr-body.md](pr-body.md) and [tc-pr-body.md](tc-pr-body.md)
 3. JIRA: `Confirmed` -> `Analysis`.
 4. Cherry-picked the TC commit onto `tc/pr-9314` as `b7698c67e528588ff968a7871fbbf72bc6497fd2` and pushed without force. The push came while `TC Branch Sync` was still cloning the new branch, so the bot's `--force-with-lease` init push was rejected (`stale info`) and its job failed before it opened the TC PR; the TC commit was not touched. After the rerun of the failed job, the bot skipped branch creation and opened [CUBRID/cubrid-testcases-private-ex#5926](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5926) on `b7698c67e`. It opened as ready, so it was converted to draft, given the title `[CBRD-29075] Add a TC for max_request_* below the core count` and the body `tc-pr-body.md`, and `hornetmj` was requested. [CUBRID/cubrid-testcases#5179](https://github.com/CUBRID/cubrid-testcases/pull/5179) has no TC change and stays as created.
 5. `cubrid-pr-flow start --pr 9314 --ticket CBRD-29075`: review tab started, Greptile requested, CI started with [issuecomment-7799357328](https://github.com/CUBRID/cubrid/pull/9314#issuecomment-7799357328) and registered for watching.
+
+## Review revision 1 (2026-12-17)
+
+- Self-review [code-review.md](code-review.md) at engine head `6ea522cb1a` found one blocking defect, TC-1: scenario B of `cbrd_29075` did not check that a value set at run time took effect. The engine had no defect, so the engine head is unchanged.
+- TC commit `5721d8806a599fb893b9f8162996fca8183be6d0` on `tc/pr-9314`: B first sets `max_request_concurrency=3` and waits for 3, then sets 1 and waits with `wait_until` until it becomes 2, checks the slot targets in `SHOW JOB QUEUES`, and waits until `max_request_worker=1` becomes 2.
+- Native testkit: debug `6ea522cb1a` 19/19 OK; release `6ea522cb1a` (rebuilt at the head) 19/19 OK; before the fix (debug `5c72a93aee`) 7 NOK.
+- Updated `pr-body.md` and `tc-pr-body.md` with the new verdict counts and the reason for the unit test; the live bodies matched the earlier drafts before the update (SHA-256 prefixes of the decoded bodies `3e0faabcdea3936c` and `799512fbe94481fd`).
+- Minor findings M1 to M6 of the review are left for the developer to decide; none of them is in this revision.
