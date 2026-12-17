@@ -74,3 +74,14 @@ Local checks at the new head:
 The 3 failed ctests: `test_oos_vacuum_server` fails on `develop` too. `test_oos_concurrent_insert_2` hit its 60 s timeout under host load, and `_3` then found the server still running. Both passed 5 of 5 reruns.
 
 `pr-body.md` and `tc-pr-body.md` are corrected here (code 800002, scenarios, 17 verdicts, #8493 merged) but not uploaded. GitHub still shows the first versions until the user confirms.
+
+## Round 3, 2026-12-17
+
+The user approved: fix the second Greptile finding together with the review attempt 2 findings, push with `--force-with-lease`, and restart review and CI. The user asked to see the PR body drafts before any upload. The drafts are not uploaded.
+
+1. Review attempt 2 ended with no blocking finding.
+2. Engine: `8eadfd059f` -> `bbc320accdddf805af7932fe3006f99b17ef228f`. When the rerun of vacuum keeps the home page busy, the unit test skips the check of the home record instead of failing (E-2r and Greptile).
+3. `tc/pr-9275` of cubrid-testcases-private-ex: `c62093b34b`. Verdict 9 also checks that the OOS file grew from 3 to 4 pages (C-2).
+4. Replied to the Greptile thread; review attempt 3 and [`/run all`](https://github.com/CUBRID/cubrid/pull/9275#issuecomment-7798870712) started.
+
+Local checks: the unit test passed 30 of 30 runs with no skipped check, and 5 of 5 with a 1.5 s stall of the test thread. The shell TC passed with 17 of 17 verdicts on debug (1 run) and release (2 runs).
