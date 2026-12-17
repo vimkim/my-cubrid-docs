@@ -21,7 +21,7 @@ https://jira.cubrid.org/browse/CBRD-28820
   - 수정 전 순서 확인: 행을 치운 직후 페이지를 놓도록 엔진을 임시로 바꾸면 테스트가 실패합니다. INSERT가 그 자리를 차지하고, 취소가 `slotted_page.c:2200` assert에서 멈춥니다.
   - shell TC: debug와 release 빌드에서 통과.
 - 이 변경과 관계없이 develop에서 이미 실패하는 것 (이 PR에서 고치지 않음)
-  - `test_oos_vacuum_server`: debug 빌드에서 매번 실패합니다(`test_oos_vacuum_server.cpp:365`, 기대 -1396, 실제 -1).
+  - `test_oos_vacuum_server`: debug 빌드에서 매번 실패합니다(`test_oos_vacuum_server.cpp:362`, 기대 -1396, 실제 -1).
   - `test_oos_real_vacuum_latch_timeout_backoff`: 재실행 간격이 기준보다 짧게 측정되어 가끔 실패합니다.
   - `test_oos_sql_visible_version.cpp:567`: unit test를 켠 release 빌드가 `-Werror=sign-compare` 로 멈춥니다.
 - 범위 밖: 이슈가 언급한 기존 rollback/savepoint 테스트 2개(`OosRealVacuumUpdateNotify`)는 #8493이 ctest에 등록했습니다.
