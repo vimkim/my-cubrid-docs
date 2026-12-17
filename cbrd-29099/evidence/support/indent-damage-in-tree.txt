@@ -1,0 +1,66 @@
+## range-for mangled (indent drops indentation / spaces around ':')
+src/query/domain_rules.c:3979:for (DB_TYPE candidate:candidates)
+src/query/query_executor.c:20790:for (const auto & it:internal_class->m_unique_stats.get_map ())
+## lambda '=[' 
+src/base/language_support.c:5476:  static bool is_common_en_cs_init =[](COLL_DATA * coll_data) {
+src/base/language_support.c:5517:  static bool is_common_en_ci_init =[](COLL_DATA * coll_data) {
+src/base/system_parameter.c:6666:  static bool is_initialized =[](){
+src/object/transform.c:578:  static bool is_initialized =[](){
+src/parser/scanner_support.c:289:  static bool was_initialized =[](PT_HINT hint_table[]){
+## static_cast < T >
+src/base/porting.c:318:  DWORD wd = static_cast < DWORD > (bufsize);
+src/base/porting.c:2438:      *endptr = const_cast < char *>(nptr);
+src/base/porting.c:2444:      *endptr = const_cast < char *>(nptr);
+src/base/porting.c:2450:      *endptr = const_cast < char *>(nptr);
+src/connection/connection_sr.c:1368:					     static_cast < uint8_t >
+src/connection/connection_sr.c:3076:  request.ignore = static_cast < cubconn::connection::ignore_level > (ignore);
+src/connection/connection_sr.c:3096:  ctx = static_cast < cubconn::connection::context * >(conn->context);
+src/connection/connection_sr.c:3138:  ctx = static_cast < cubconn::connection::context * >(conn->context);
+src/connection/connection_sr.c:3139:  if (ctx->m_recv.m_receiver.try_release (static_cast < std::byte * >(buffer)))
+src/connection/connection_sr.c:3152:  request.packet = static_cast < std::byte * >(buffer);
+src/executables/util_common.c:510:	      *keystr_p = const_cast < char *>(keyp->keystr);
+src/object/object_primitive.c:1917:	      db_private_free (NULL, const_cast < char *>(value->data.json.schema_raw));
+src/object/object_primitive.c:15253:	  db_private_free (NULL, const_cast < char *>(cur->schema_raw));
+src/query/list_file.c:588:	  const_cast < QFILE_LIST_ID * >(src_list_id_p)->dependent_list_id = NULL;
+src/query/query_hash_join.c:3930:  auto *wm = static_cast < parallel_query::worker_manager * >(px_worker_manager_p);
+src/query/query_hash_join.c:3941:	  hjoin_ht0_build_task *task = placement_new (static_cast < hjoin_ht0_build_task * >(mem), &ctx, wm);
+src/query/scan_manager.c:1517:    return scan_key_compare (const_cast < DB_VALUE * >(&a.key1), a.key1_bound, const_cast < DB_VALUE * >(&b.key1),
+src/query/scan_manager.c:11408:    int rc = scan_key_compare_column (const_cast < DB_VALUE * >(&a.key1), a.key1_bound,
+src/query/scan_manager.c:11409:				      const_cast < DB_VALUE * >(&b.key1), b.key1_bound, a.num_index_term, ranges,
+## template < > spaced
+src/base/message_catalog.c:529:    std::lock_guard < std::mutex > lock (g_msgcat_mutex);
+src/base/message_catalog.c:587:  std::lock_guard < std::mutex > lock (g_msgcat_mutex);
+src/base/porting.c:318:  DWORD wd = static_cast < DWORD > (bufsize);
+src/base/system_parameter.c:7087:  std::lock_guard < std::mutex > lock (ini_mutex);
+src/base/system_parameter.c:11795:  std::lock_guard < std::mutex > lock (sysprm_Replaced_values_mutex);
+src/base/system_parameter.c:11842:  std::lock_guard < std::mutex > lock (sysprm_Replaced_values_mutex);
+src/base/system_parameter.c:11905:  std::lock_guard < std::mutex > lock (sysprm_Replaced_values_mutex);
+src/broker/cas_execute.c:4582:call_param_slots (T_SRV_HANDLE * srv_handle, int num_markers, std::vector < T_CALL_PARAM_SLOT > &slots)
+src/broker/cas_execute.c:4585:  std::vector < sp_arg_info > params;
+src/broker/cas_execute.c:4637:  std::vector < T_CALL_PARAM_SLOT > call_slots;
+src/communication/network_cl.c:3832:      std::lock_guard < std::mutex > lock (g_server_name_mutex);
+src/communication/network_cl.c:3849:    std::lock_guard < std::mutex > lock (g_server_name_mutex);
+src/communication/network_interface_cl.c:12266:	 std::vector < DB_VALUE > &out_args, DB_VALUE & result)
+src/compat/db_admin.c:193:  std::lock_guard < std::mutex > lock (g_sub_client_mutex);
+src/compat/db_admin.c:221:  std::lock_guard < std::mutex > lock (g_sub_client_mutex);
+src/compat/db_admin.c:242:  std::lock_guard < std::mutex > lock (g_sub_client_mutex);
+src/compat/db_admin.c:262:  std::lock_guard < std::mutex > lock (g_sub_client_mutex);
+src/compat/db_admin.c:1135:	    std::lock_guard < std::mutex > lock (g_sub_client_mutex);
+src/connection/connection_sr.c:3076:  request.ignore = static_cast < cubconn::connection::ignore_level > (ignore);
+src/query/domain_rules.c:2967:      std::lock_guard < std::mutex > lock (domain_Key_pairs_mutex);
+src/query/domain_rules.c:2988:  std::lock_guard < std::mutex > lock (domain_Key_pairs_mutex);
+src/query/execute_statement.c:6676:static bool block_reads_column (const std::vector < cubpl::plcsql_correlation_use > &uses, const char *name,
+src/query/execute_statement.c:7914:block_reads_column (const std::vector < cubpl::plcsql_correlation_use > &uses, const char *name, const char *column)
+src/query/execute_statement.c:8009:  std::vector < cubpl::plcsql_correlation_use > uses;
+src/storage/btree_sort.c:2050:  std::vector < ftab_set > ftab_sets (parallel_num);
+src/storage/btree_sort.c:2103:	      px_sort_args_p->ftab_sets = (std::vector < ftab_set > *)malloc (sizeof (std::vector < ftab_set >));
+src/storage/heap_file.c:11683:    std::vector < ftab_set > slices = fs.split (n_workers);
+src/storage/heap_file.c:11686:    std::vector < HEAP_CAPACITY_ACCUM > accums ((size_t) n_workers);	/* value-initialized to 0 */
+src/storage/heap_file.c:11687:    std::vector < HEAP_CAPACITY_WORKER_ARG > args ((size_t) n_workers);
+src/storage/heap_file.c:16227:					 cubbase::span < oos_insert_request > (requests.data (), requests.size ()))
+src/transaction/flashback.c:440:	      -1, "\0", 0, 0, 0, 0, 0, LSA_INITIALIZER, LSA_INITIALIZER, std::unordered_set < OID > {}
+src/transaction/log_manager.c:14196:cdc_find_oos_value (std::vector < cdc_oos_value > &values, const OID & head_oid, const LOG_LSA & identity_stamp)
+src/transaction/log_manager.c:14219:				     std::vector < cdc_oos_value > &values)
+src/transaction/log_manager.c:14451:cdc_expand_oos_record (THREAD_ENTRY * thread_p, const LOG_LSA * dml_lsa, std::vector < cdc_oos_value > &values,
+src/transaction/log_manager.c:14541:  std::vector < cdc_oos_value > oos_values;
+## catch ( ...)
