@@ -29,3 +29,14 @@ Companion record for [pr-body.md](pr-body.md) and [tc-pr-body.md](tc-pr-body.md)
 ## Authorization
 
 - The user read the Stage 2 report, which proposed the push, the draft PR with CI, the ADR acceptance, the JIRA comment and a separate issue for `test_oos_vacuum_server`, and wrote on 2026-12-17: "1~4번 모두 추천안대로 진행해 주세요. push 후 Draft PR을 만들고 결과를 보고해 주세요. PR 머지는 진행하지 마세요." The instruction names the publication, so the body was not returned for a separate review.
+
+## Execution record
+
+2026-12-17:
+
+1. Landed OOS-ADR-0012 in `vimkim/cubrid-oos-context` `main` (`15ed2a9`, `6c35ce2`, `c31e8f5`). CBRD-28315 is not synced yet; that needs a separate approval.
+2. Pushed `CBRD-27872` at `34018118e4` and created the draft PR [CUBRID/cubrid#9299](https://github.com/CUBRID/cubrid/pull/9299).
+3. The testcase branches were created from a newer develop than the engine branch, so develop `20414a2d09` was merged into the branch without conflict (`0aaeeb19cf1898fae88a16410a9f04c285be4f0a`; the change itself has the same patch ID). Debug build passed; ctest 99 of 100, only `test_oos_vacuum_server` failed. Pushed without force.
+4. Pushed the TC to `tc/pr-9299` as `301d2fab4c`: [CUBRID/cubrid-testcases-private-ex#5909](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5909), reviewer `hornetmj`. The push came before `TC Branch Sync` had finished, so its private-ex job failed; a rerun of that job created the PR. [CUBRID/cubrid-testcases#5163](https://github.com/CUBRID/cubrid-testcases/pull/5163) has no change.
+5. JIRA: posted the scope comment on CBRD-27872 (comment 4781638) and filed [CBRD-29089](https://jira.cubrid.org/browse/CBRD-29089) for the `test_oos_vacuum_server` failure. No transition.
+6. Self-review started. CI started once with `/run all` at [issuecomment-7793923377](https://github.com/CUBRID/cubrid/pull/9299#issuecomment-7793923377), run [49967374289](https://github.com/CUBRID/cubrid/actions/runs/49967374289). Replied to one Greptile comment about the repeated sector-table scan; no code change.

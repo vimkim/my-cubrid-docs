@@ -10,4 +10,10 @@ https://jira.cubrid.org/browse/CBRD-27872
 | 수정 후 release | OK 6/6, 첫 INSERT 580페이지 |
 | 수정 후 debug | OK 6/6, 첫 INSERT 586페이지 |
 
+TC changes for CUBRID/cubrid#9299. TC Branch: tc/pr-9299
+
+Do not merge or close this PR. Only the bot does.
+When CUBRID/cubrid#9299 merges, the bot merges this PR. It closes this PR if it has no change.
+To drop a TC change, delete it from tc/pr-9299.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

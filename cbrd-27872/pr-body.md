@@ -24,7 +24,7 @@ https://jira.cubrid.org/browse/CBRD-27872
 
 - **비용은 여러 INSERT로 나뉩니다.** 8만 페이지 파일에서는 검사가 끝날 때까지 INSERT 약 157건이 1.7 ms 대신 약 7.5 ms 걸리고, 그 뒤에는 원래 속도로 돌아옵니다.
 - **리뷰할 부분:** 검사가 한 바퀴 돌기 전에는 아직 찾지 못한 빈 페이지가 있어도 새 페이지를 할당할 수 있습니다. 최대 파일 페이지 수의 1/512이고, 여유 페이지가 없으면 파일 확장이 한 번(섹터의 1%) 일어날 수 있습니다. 검사가 끝나기 전에 다시 재시작하면 처음부터 검사합니다. 이 예외는 [OOS-ADR-0012](https://github.com/vimkim/cubrid-oos-context/blob/main/docs/adr/0012-bound-the-growth-lap-per-growth.md)에 적었습니다.
-- 단위 테스트 10개를 `test_oos_growth_sweep` 에 추가했습니다. debug ctest는 100개 중 99개가 통과했습니다. 실패한 `test_oos_vacuum_server` 는 이 PR의 OOS 변경을 되돌려도 같은 곳에서 실패합니다(오류 코드 기대값 -1396, 실제 -1).
+- 단위 테스트 10개를 `test_oos_growth_sweep` 에 추가했습니다. debug ctest는 100개 중 99개가 통과했습니다. 실패한 `test_oos_vacuum_server` 는 이 PR의 OOS 변경을 되돌려도 같은 곳에서 실패합니다(오류 코드 기대값 -1396, 실제 -1). 원인은 #8884이고 [CBRD-29089](https://jira.cubrid.org/browse/CBRD-29089)로 등록했습니다.
 - 새 shell TC `cbrd_27872` 는 수정 전 빌드에서 NOK, 수정 후 release와 debug에서 OK입니다.
 - 8만 페이지보다 큰 파일, 디스크에서 직접 읽는 경우, HA, 검사 도중 크래시는 시험하지 않았습니다.
 
