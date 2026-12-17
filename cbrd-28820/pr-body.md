@@ -9,10 +9,10 @@ https://jira.cubrid.org/browse/CBRD-28820
 
 ## Implementation
 
-- `src/base/fault_injection.h`, `.c`: 장애 주입 코드 800001(`FI_TEST_VACUUM_OOS_RECLAIM_INTENT_FAIL`)을 추가합니다. 회수 의도 기록을 메모리 부족으로 스레드마다 한 번 실패시킵니다. debug 빌드에서 코드를 켰을 때만 동작합니다.
+- `src/base/fault_injection.h`, `.c`: 장애 주입 코드 800002(`FI_TEST_VACUUM_OOS_RECLAIM_INTENT_FAIL`)을 추가합니다. 회수 의도 기록을 메모리 부족으로 스레드마다 한 번 실패시킵니다. debug 빌드에서 코드를 켰을 때만 동작합니다.
 - `src/query/vacuum_oos.cpp`, `.hpp`: `vacuum_heap_oos_log_reclaim_intent` 가 의도를 기록하기 직전에 위 코드와 unit test 전용 hook을 둡니다.
 - `unit_tests/oos/`: `OosRealVacuumIntentFail` 테스트를 추가하고 ctest에 `test_oos_real_vacuum_intent_fail` 로 등록합니다. hook이 vacuum을 멈춘 동안 INSERT가 같은 페이지를 요청하므로 실행 순서가 항상 같습니다.
-- shell TC `cbrd_28820` (TC PR): unique 위반으로 실패한 여러 행 UPDATE 뒤의 COMMIT(client-server, standalone)과 relocated 행 UPDATE의 ROLLBACK을 확인합니다. vacuum 뒤 OOS 레코드 수와 행 값을 같은 UPDATE를 커밋한 테이블과 비교합니다.
+- shell TC `cbrd_28820` (TC PR): unique 위반으로 실패한 여러 행 UPDATE 뒤의 COMMIT(client-server, standalone)과 relocated 행 UPDATE의 ROLLBACK(client-server, standalone)을 확인합니다. vacuum 뒤 OOS 레코드 수와 행 값을 같은 UPDATE를 커밋한 테이블과 비교합니다.
 
 ## Remarks
 
@@ -24,4 +24,4 @@ https://jira.cubrid.org/browse/CBRD-28820
   - `test_oos_vacuum_server`: debug 빌드에서 매번 실패합니다(`test_oos_vacuum_server.cpp:365`, 기대 -1396, 실제 -1).
   - `test_oos_real_vacuum_latch_timeout_backoff`: 재실행 간격이 기준보다 짧게 측정되어 가끔 실패합니다.
   - `test_oos_sql_visible_version.cpp:567`: unit test를 켠 release 빌드가 `-Werror=sign-compare` 로 멈춥니다.
-- 범위 밖: 이슈가 언급한 기존 rollback/savepoint 테스트 2개(`OosRealVacuumUpdateNotify`)는 아직 ctest에 등록되지 않았습니다. #8493이 등록합니다.
+- 범위 밖: 이슈가 언급한 기존 rollback/savepoint 테스트 2개(`OosRealVacuumUpdateNotify`)는 #8493이 ctest에 등록했습니다.

@@ -49,3 +49,28 @@ Raw logs are in the local evidence directory of the ticket, outside this reposit
 4. [CUBRID/cubrid-testcases#5132](https://github.com/CUBRID/cubrid-testcases/pull/5132) has no TC change and stays as created.
 5. JIRA: `Confirmed` -> `Analysis`.
 6. Review and CI flow started: self-review, Greptile request, and CI run.
+
+## Round 2, 2026-12-17
+
+The user approved: rebase onto `develop`, fault injection code 800001 -> 800002, the fixes for T-1, T-2, E-1, E-2, T-3 and the Greptile thread, TC push, engine force-push, Greptile reply, and a restart of review and CI.
+
+1. Engine branch rebased onto `5c72a93aee` and force-pushed with a lease: `93de184f0a` -> `8eadfd059f0d94a074ff3c5fcae9440c639ed7bd`. Code 800001 was taken on `develop` by #9131.
+2. `tc/pr-9275` of cubrid-testcases-private-ex: fixes in `e62a2e8d9a`, then a merge of `develop` up to `d8220f4d7a` (`a7cc80b6c8`).
+3. `tc/pr-9275` of cubrid-testcases: merge of `develop` up to `b9936eb400` (`8fbbc4bd63`), still no changed file. CI refused to start while the TC branches were older than the engine base.
+4. Replied to the Greptile thread and started review attempt 2 and [`/run all`](https://github.com/CUBRID/cubrid/pull/9275#issuecomment-7798189789).
+
+Local checks at the new head:
+
+| Check | Result |
+| --- | --- |
+| `test_oos_real_vacuum_intent_fail`, debug | 30 of 30 passed |
+| Forward page released early (CBRD-27858 reverted) | 5 of 5 failed, as required |
+| 300 ms between chunk deletes (E-1) | 5 of 5 passed |
+| 1.5 s stall of the test thread (E-2) | 5 of 5 failed with "the home page stayed busy" |
+| OOS ctests, debug | 96 of 99 passed |
+| Shell TC | debug 4 of 4, release 2 of 2; 17 of 17 verdicts OK |
+| Static check | 0 new findings |
+
+The 3 failed ctests: `test_oos_vacuum_server` fails on `develop` too. `test_oos_concurrent_insert_2` hit its 60 s timeout under host load, and `_3` then found the server still running. Both passed 5 of 5 reruns.
+
+`pr-body.md` and `tc-pr-body.md` are corrected here (code 800002, scenarios, 17 verdicts, #8493 merged) but not uploaded. GitHub still shows the first versions until the user confirms.
