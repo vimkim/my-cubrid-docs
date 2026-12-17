@@ -32,5 +32,5 @@ Function reuse: `is_att_change_needed()` decides only whether any property chang
 - New TC `sql/_36_guava/cbrd_29064` (13 cases): pre-fix build (develop `5c72a93aee` `execute_schema.c`) fails, Cases 2-13 differ (histogram rows per case 18/16/30/12/9/8/7/6/4/3/3/2 vs 19/19/38/19/16/15/14/13/12/11/11/3 in the answer); fixed build passes.
 - Existing TCs on the fixed build: `sql/_36_guava/cbrd_26401` 13/13, `sql/_36_guava/cbrd_26258` 3/3, `sql/_13_issues/_26_2h/cases/cbrd_28745.sql` 1/1.
 - `cubrid-tc-rules-check --strict`: PASS, 0 errors, 0 warnings.
-- ctest: `debug_gcc` has no registered tests; the `debug_gcc_unit` run result is recorded below.
+- ctest: `debug_gcc` has no registered tests (`No tests were found`). `debug_gcc_unit` (`ctest --no-tests=error`): 99/100 passed; `test_oos_vacuum_server` `HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute` fails (`heap_recdes_get_oos_refs` returns -1, expected `ER_HEAP_OOS_BAD_INLINE_HEADER` -1396). The binary does not link `do_alter_clause_change_attribute` (nm: 0 symbols), so the failure is independent of this change; not investigated further here.
 - Manual (cubrid-manual 3b6ae97b): no text on optimizer histograms and ALTER, no manual change needed.
