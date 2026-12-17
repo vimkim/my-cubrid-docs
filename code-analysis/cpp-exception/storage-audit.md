@@ -112,7 +112,7 @@ catch 를 추가해도 막을 수 없는 메모리 부족 실패다. 예외 경�
 - **조용히 실패하는 allocator**:
   - `PRIVATE_BLOCK_ALLOCATOR`, `CSTYLE_BLOCK_ALLOCATOR`, `HEAP_SCANCACHE_BLOCK_ALLOCATOR` 는 실패하면 포인터는 NULL 이거나 예전 블록 그대로인데 크기만 요청값으로 기록한다. `record_descriptor` 는 그 위에 memcpy 한다(근거 B-D3, E-Q3).
 - **실패 시 에러를 세우지 않는 경로**: `pgbuf_initialize` 는 NULL 분기에서 `ASSERT_ERROR()` 를 부르는데 `cub_alloc` 이 er 을 세우지 않는다. 그래서 debug 빌드에서 assert 가 실패한다.
-- **실패 모드가 둘인 호출**: `lockfree::circular_queue` 와 `lockfree::hashmap::init` 은 헤더 안의 `new` 라 throw 한다. 그런데 바깥의 `new X(...)` 는 NULL 을 반환한다. 한 호출이 두 가지 방식으로 실패한다(D-5, D-7).
+- **실패 모드가 둘인 호출**: `lockfree::circular_queue` 와 `lockfree::hashmap::init` 은 헤더 안의 `new` 라 throw 한다. 그런데 바깥의 `new X(...)` 는 NULL 을 반환한다. 한 호출이 두 가지 방식으로 실패한다(D-5). D-7 은 재검증에서 정정되었다(10절).
 
 ## 6. 예외 경계 설계 권장안
 
@@ -158,7 +158,7 @@ storage 쪽 catch 로는 고칠 수 없고 공급원 모듈에서 고쳐야 하�
 | P2 | heap 경로 | B-R1-1, B-R1-2, B-R1-3, B-R2-1, B-R2-2, B-R2-3 | B-R1-3 은 복구 경로다. |
 | P3 | bestspace | A-1, A-2 | deque 를 배열로, TLS 캐시를 malloc 으로 |
 | P4 | 병렬 정렬, index build dispatch | C-01~C-05, C-08, C-09 | T3 helper 를 쓴다. `px_sort.h`(query) 수정이 필요해 X-2/X-3 과 조율한다. |
-| P5 | 잔여 R2/R3, NULL 미검사 `new`, 부트 경로 | C-11, D-5~D-8, B-R3-6, C-13, 5절 항목 | 우선순위 낮음 |
+| P5 | 잔여 R2/R3, NULL 미검사 `new`, 부트 경로 | C-11, D-5, D-6, D-8, B-R3-6, 5절 항목 | 우선순위 낮음. C-13 과 D-7 은 10절에서 제외했다. |
 
 C-06, C-07, C-10 은 X-1(base)이 해결하므로 1차 storage Sub-task 에서는 X-1 에 의존 링크만 건다.
 
@@ -178,3 +178,28 @@ C-06, C-07, C-10 은 X-1(base)이 해결하므로 1차 storage Sub-task 에서�
   - `heap_file.c`(3.7만 줄)와 `btree.c`(4.2만 줄)는 grep 결과를 중심으로 읽었다. 간접 호출(함수 포인터, 다른 모듈 API) 안의 throw 는 E 그룹이 찾은 주요 API 만 반영했다.
   - Windows 빌드(`memory_wrapper` 미적용)는 범위 밖이다.
   - 그룹 근거 파일의 라인은 `ee957d8b63` 에 고정되어 있다.
+
+## 10. 재검증과 정정 (develop `b5d51de261`, 2026-12-17)
+
+Sub-task 를 나누기 전에 이 리포트의 항목을 `b5d51de261` (조사 시점보다 51 커밋 뒤)에서 다시 확인했다. 항목별 새 라인은 [storage-audit-evidence/revalidation-b5d51de261.md](storage-audit-evidence/revalidation-b5d51de261.md) 에 있다.
+
+- 45개 항목 중 42개는 그대로 있다. 1개(B-R2-2)는 위치가 바뀌었지만 위험은 남아 있다. catch 가 새 함수 `heap_attrinfo_prepare_record_internal` 로 옮겨졌을 뿐, 공개 래퍼 3개는 여전히 보호받지 못한다.
+- **정정: C-13 과 D-7 은 결함이 아니다.** `lockfree::hashmap::init` 은 조사 시점에도 이미 `new freelist_type` 을 try/catch 로 감싸 `ER_OUT_OF_VIRTUAL_MEMORY` 를 반환했다(`lockfree_hashmap.hpp:273-281`). 그룹 C 와 D 의 조사가 이것을 놓쳤다. 두 항목은 R3(부트 경로)였으므로 R1 16건과 R2 7건은 바뀌지 않는다. 실제 R3 는 26건이다.
+- **새로 생긴 위험:** `entry::pair_oos_oids` (`thread_entry.hpp:394-398`) 가 `vector::resize` 를 호출한다. `heap_attrinfo_insert_to_oos` 는 이 함수를 try 밖에서 부른다(`heap_file.c:17263`). OOS chain 을 기록한 뒤 공개 transform 래퍼로 들어오면 예외가 빠져나간다. CBRD-29116 에 넣었다.
+- **조사하지 않은 새 파일:** `src/storage/internal_lob_*` 5개 파일(약 3.3k 줄)이 추가되었다. CBRD-29119 에 넣었다.
+
+이 리포트의 PR 분할안(7절)은 다음 Sub-task 로 바뀌었다(모두 Epic CBRD-29093 아래).
+
+| 7절 | Sub-task |
+|---|---|
+| P0, P1 | CBRD-29094 (helper 와 D-1~D-4) |
+| P2 | CBRD-29116 heap. B-R1-2 는 CBRD-29118 로, B-R2-3 은 CBRD-29123 으로 옮겼다. |
+| P3 | CBRD-29117 bestspace (B-R3-6 포함) |
+| P4 | CBRD-29118 병렬 dispatch (C-01~C-05, C-08, C-09, B-R1-2, `px_sort.h`) |
+| P5 | CBRD-29119 잔여 |
+| X-1 | CBRD-29120 `er_stack_push` (C-06, C-07, C-10 포함) |
+| X-2, X-3 | CBRD-29121 cubthread/px task 제출. X-3 매크로 수정은 CBRD-29118 이 맡는다. |
+| X-4 | CBRD-29122 log |
+| X-5 | CBRD-29123 cubmem allocator 와 `record_descriptor` |
+| X-6 | CBRD-29119 (debug resource tracker) |
+| 2차 | CBRD-29124 |
