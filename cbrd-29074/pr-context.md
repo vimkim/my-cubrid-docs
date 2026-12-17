@@ -54,3 +54,16 @@ Complexity deltas: `heap_oos_compute_layout` length +4, `heap_oos_parse_stubs` C
 - **Body verification**: `body_matches: true`, sha256 `d4d5129af788b98126b3e8b26720dab88318741d087ee44e715ee5eff0b4b250`.
 - **JIRA**: `Confirmed -> Analysis` via `Start Analysis` (verified `Analysis`).
 - **cubrid-pr-flow start**: self-review `running` (attempt 1), Greptile `requested`, CI `pending`. `/run all` held by the TC base check: `tc-ahead-of-engine` on both TC repositories (engine base `5c72a93aee` is 8 commits behind `develop`). The engine branch must be synced to the latest `develop` before CI; waiting for the user's choice (rebase with force-push needs explicit approval).
+
+## Follow-up round (2026-12-17 KST)
+
+- **Rebase**: engine branch rebased onto `develop` `a121b471cc` and force-pushed with the user's approval (one push): head `1107f595d3def3dcfe6e9194fab514ef2747458d`. Self-review verdict (pinned `a925963344`, identical patch) carried to the new head.
+- **CI request 280** (run [50005029645](https://github.com/CUBRID/cubrid/actions/runs/50005029645), head `1107f595d3`): failure. build debug/release, test_medium, test_sql passed. test_shell failed on two known strict-flaky testcases not related to this change: `shell/_37_elderberry/cbrd_23990_qcache_overflow` (0.7% failure rate, 14 days) and `shell/_06_issues/_26_2h/cbrd_27923` (97.6% failure rate across 107 PRs, CBRD-27923). Optional test_sql_by_cci also failed, as on #9259, #9275 and #9279 in the same hour.
+- **P3 review notes T1-T4 fixed** (user decision) in `0e785523b71adc9907b6246d9125a8c1950d3fba`:
+  - T1: case label renamed to "start offset whose end wraps".
+  - T2: stub addresses compared as `const void *`.
+  - T3: new expand case with a first offset inside the offset table before a valid stub at location 1; `assert_release` there now has the message "first VOT offset inside the offset table". The other T3 gaps (Internal LOB stub through `parse_stubs`, 1/2-byte tables, MVCC header) were not added.
+  - T4: `heap_oos_parse_stubs()` locates each stub once and decodes it through the new `heap_oos_decode_located_stub()`, shared with `heap_oos_parse_inline_stub()`; `heap_oos_read_stub()` reads the located 24-byte field and drops its own length guard. The locator-failure error still names a NULL OID, because no stub can be read; this is now stated in a comment. `<initializer_list>` included; `(void) setrlimit`.
+- **Verification at `0e785523b7`**: `test_oos_boundaries` 10/10. With the first-offset check disabled, the new case fails (verified, then restored). Full OOS ctest 99/100; the one failure is `test_oos_vacuum_server` (below). `cubrid-static-check 1107f595d3..0e785523b7` with the build compile database: 0 new cppcheck, clang-tidy and CPD findings, no complexity flag. lefthook codestyle passed.
+- **`test_oos_vacuum_server` on develop**: reproduced with the engine sources at `a121b471cc` (`HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute`: -1 instead of -1396). The SIGTRAP is gtest break-on-failure, not an engine assert. Already tracked as [CBRD-29089](https://jira.cubrid.org/browse/CBRD-29089) (Open); no new issue.
+- **cubrid-pr-flow start** for `0e785523b7`: self-review attempt 3 in `w34E:t3`, Greptile requested, CI request 289 ([receipt](https://github.com/CUBRID/cubrid/pull/9311#issuecomment-7804832654)).
