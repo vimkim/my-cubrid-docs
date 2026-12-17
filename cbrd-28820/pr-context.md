@@ -89,3 +89,7 @@ Local checks: the unit test passed 30 of 30 runs with no skipped check, and 5 of
 ## PR bodies uploaded, 2026-12-17
 
 Review attempt 3 had no blocking finding. Its two minor findings (D-1, D-2) were the outdated PR bodies. After seeing the drafts, the user asked to resolve these findings. `pr-body.md` and `tc-pr-body.md` are now the live bodies of CUBRID/cubrid#9275 and CUBRID/cubrid-testcases-private-ex#5884. No code changed, so the head stays `bbc320accd` and the running CI was not restarted.
+
+## Ready for review, 2026-12-17
+
+`/run all` on `bbc320accd` ended with known failures only (`cbrd_27923`, `check_option` verdict 62, and the 57 `test_sql_by_cci` cases that also fail on other PRs). The user then asked to open both PRs for human review and to request `hornetmj` on the engine PR, now and for later engine PRs. Both PRs are Open. Requested reviewers: `beyondykk9` (added automatically when the PR opened) and `hornetmj` on the engine PR, `hornetmj` on the TC PR.
