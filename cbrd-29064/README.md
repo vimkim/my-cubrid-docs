@@ -2,9 +2,11 @@
 
 Keep the histogram of a column whose `ALTER TABLE ... MODIFY/CHANGE COLUMN` leaves its name, domain and values unchanged.
 
-Related PRs: engine Draft PR (pending creation).
+Related PRs: [CUBRID/cubrid#9316](https://github.com/CUBRID/cubrid/pull/9316) (engine), [CUBRID/cubrid-testcases#5182](https://github.com/CUBRID/cubrid-testcases/pull/5182) (TC).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of the engine Draft PR | 2026-12-17 | 2026-12-17 | Prepare PR description |
 | [pr-context.md](pr-context.md) | Source identity, operations, static evidence and publication record | 2026-12-17 | 2026-12-17 | Audit and resume PR publication |
+| [code-review-pr9316.md](code-review-pr9316.md) | Code review of PR #9316 at `d0af3700dd` and its TC PR #5182: verdict, findings, probes | 2026-12-17 | 2026-12-17 | Review the engine and TC PRs |
+| [code-review-pr9316-coverage.md](code-review-pr9316-coverage.md) | Per-path coverage table of the PR #9316 review | 2026-12-17 | 2026-12-17 | Back the review's coverage claims |
