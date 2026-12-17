@@ -11,3 +11,4 @@ A `max_request_concurrency` or `max_request_worker` below the core count stopped
 | [code-review-coverage.md](code-review-coverage.md) | Per-path coverage table and the shared question of that review | 2026-12-17 | 2026-12-17 | Substantiate the review's coverage |
 | [code-review-round2.md](code-review-round2.md) | Round 2 of that review: TC delta `5721d8806a` that fixes TC-1, and the verdict for the current snapshot | 2026-12-17 | 2026-12-17 | cubrid-pr-flow re-review after the TC fix |
 | [code-review-round3.md](code-review-round3.md) | Round 3 of that review: minor-cleanup verification at engine head `fdad85247a` and TC head `b639672c3a` | 2026-12-17 | 2026-12-17 | cubrid-pr-flow minor-verification round |
+| [ci-analysis.md](ci-analysis.md) | gha-ci analysis of PR #9314 at head `fdad85247a` (run 50012365955, cubrid-ci-watch request 285): bounded warning report, failure inventory, rerun decision | 2026-12-17 | 2026-12-17 | cubrid-pr-flow CI failure analysis |
