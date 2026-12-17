@@ -6,3 +6,4 @@
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR body for source commit `314b906265` | 2026-12-17 | 2026-12-17 | cubrid-pr-create draft for review |
 | [pr-context.md](pr-context.md) | Source, target, proposed operations, verification and static-check dispositions | 2026-12-17 | 2026-12-17 | Resume metadata for the PR draft |
+| [fi-runtime-check.sh](fi-runtime-check.sh) | Runtime fault-injection check on a scratch DB: FI 200005 (file tracker insert) with cleanfiledb -c, FI 100103 (backup read task) with backupdb -t 3, then backup/restore without FI. Needs a debug install; recreates the DB | 2026-12-17 | 2026-12-17 | Let reviewers and later Sub-tasks rerun the PR's runtime verification |
