@@ -1,6 +1,6 @@
 # CUBRID analysis library
 
-Created: 2026-10-21. Last modified: 2026-12-15 (Asia/Seoul).
+Created: 2026-10-21. Last modified: 2026-12-17 (Asia/Seoul).
 
 Start here for analyses of CUBRID subsystems and build tooling. Each report has
 its own source revision and verification limits. Ticket-specific findings and
@@ -20,6 +20,7 @@ PR decisions remain in the relevant ticket directory.
 | CI failure triage | [CI failure triage index](ci-failure-triage/README.md) | Failed TC history/flakiness triage workflow (`cubrid-ci`, `cubrid-tcc`, `cubrid-tcr`) and internal shared service proposal |
 | Storage, MVCC, log architecture and Active-Active | [Storage/AA redesign proposal](../cubrid-storage-aa-redesign/README.md) | Architecture audit of storage, vacuum/MVCC and logging/HA at dd84074ab8, Active-Active model choice, and the Phase 0/A/B/C roadmap (Korean) |
 | Static analysis | [Static analysis index](static-analysis/README.md) | Multi-tool static analysis survey, `src/transaction/` pilot benchmarks, verified sample findings, and Phase 2 SARIF/triage workflow |
+| C++ exception boundaries | [C++ exception index](cpp-exception/README.md) | Where `std::bad_alloc` and other C++ exceptions can escape C error-code interfaces (phase 1: `src/storage` at ee957d8b63), and the catch / pre-allocation boundary design |
 
 The former top-level `pgbuf-analysis/` and `build-analysis/` collections moved to
 `pgbuf/` and `build/` on 2026-10-21. Existing report names and historical findings
