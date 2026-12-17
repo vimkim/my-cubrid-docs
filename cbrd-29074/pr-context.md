@@ -45,3 +45,12 @@
 | Function complexity (lizard) | 0 flagged |
 
 Complexity deltas: `heap_oos_compute_layout` length +4, `heap_oos_parse_stubs` CCN +1 / length +8, `heap_recdes_get_oos_inline_stub` length +2. No finding needs action.
+
+## Published Result (2026-12-17 KST)
+
+- **Docs**: landed on `my-cubrid-docs` `main` as `25362176` (`git-tier1-land`).
+- **Source push**: `vk/CBRD-29074` = `a92596334464a47f647410d5e7588cf2340fac62` (branch was absent before; `branch.CBRD-29074.pushRemote = vk`).
+- **PR**: `CUBRID/cubrid#9311` (`https://github.com/CUBRID/cubrid/pull/9311`), `isDraft: true`, base `develop`, assignee `vimkim`.
+- **Body verification**: `body_matches: true`, sha256 `d4d5129af788b98126b3e8b26720dab88318741d087ee44e715ee5eff0b4b250`.
+- **JIRA**: `Confirmed -> Analysis` via `Start Analysis` (verified `Analysis`).
+- **cubrid-pr-flow start**: self-review `running` (attempt 1), Greptile `requested`, CI `pending`. `/run all` held by the TC base check: `tc-ahead-of-engine` on both TC repositories (engine base `5c72a93aee` is 8 commits behind `develop`). The engine branch must be synced to the latest `develop` before CI; waiting for the user's choice (rebase with force-push needs explicit approval).

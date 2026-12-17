@@ -3,7 +3,7 @@
 [OOS] OOS stub 위치 검사의 정수 overflow로 손상된 레코드가 레코드 밖 주소를 통과시키는 문제.
 
 - JIRA: https://jira.cubrid.org/browse/CBRD-29074
-- Engine PR: (Draft PR 생성 후 기록)
+- Engine PR: [CUBRID/cubrid#9311](https://github.com/CUBRID/cubrid/pull/9311) (Draft)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
