@@ -8,3 +8,4 @@
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [opencode-go-experiment-report.md](opencode-go-experiment-report.md) | OpenCode Go($10/월) 기반 모델·하네스 분리 실험, Track 1~3 실측, `omp` 튜닝 A/B, Greptile/Claude CLI 경제성 비교 및 차트 3종 | 2026-12-21 | 2026-12-21 | AI 에이전트 저비용 오프로드 및 모델-하네스 분리 실효성 검증 공유 |
+| [opencode-vs-omp-survey.md](opencode-vs-omp-survey.md) | `opencode` v2.5.1 vs `omp` v19.7.0 아키텍처, 무비용 부팅 지연, 플러그인 1턴 토큰 오버헤드, Track 1~3 공정 1:1 벤치마크 및 차트 3종 | 2026-12-21 | 2026-12-21 | 두 하네스의 런타임 특성·속도·제어력 정량 비교 및 실무 역할 분리 가이드 수립 |
