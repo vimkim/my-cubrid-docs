@@ -1,0 +1,10 @@
+# CBRD-29089
+
+[OOS] 손상된 OOS stub을 만나면 `heap_recdes_get_oos_refs` 가 오류를 설정하지 않고 -1을 반환하는 문제.
+
+- JIRA: https://jira.cubrid.org/browse/CBRD-29089
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | Engine PR body (Purpose / Implementation / Remarks) | 2026-12-22 | 2026-12-22 | Draft PR description for upload |
+| [pr-context.md](pr-context.md) | PR draft context: source commit, target, operations, verification | 2026-12-22 | 2026-12-22 | Resume and audit the PR publication |
