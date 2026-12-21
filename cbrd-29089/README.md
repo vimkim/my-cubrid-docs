@@ -10,3 +10,4 @@
 | [pr-body.md](pr-body.md) | Engine PR body (Purpose / Implementation / Remarks) | 2026-12-22 | 2026-12-22 | Draft PR description for upload |
 | [pr-context.md](pr-context.md) | PR draft context: source commit, target, operations, verification | 2026-12-22 | 2026-12-22 | Resume and audit the PR publication |
 | [code-review-pr9389-1457402e77.md](code-review-pr9389-1457402e77.md) | Code review report for PR #9389 at `1457402e77` (verdict: `no-confirmed-findings`) | 2026-12-22 | 2026-12-22 | Record static analysis, independent OOS ctest replay, and specialist review findings |
+| [code-review-pr9389-350792c7a5.md](code-review-pr9389-350792c7a5.md) | Minor-verification code review report for PR #9389 at `350792c7a5` (verdict: `no-confirmed-findings`) | 2026-12-22 | 2026-12-22 | Verify Option-A cleanup (`1457402e77..350792c7a5`) resolved prior minor items with zero regressions |
