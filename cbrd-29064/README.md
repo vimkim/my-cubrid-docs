@@ -17,3 +17,4 @@ Related PRs: [CUBRID/cubrid#9316](https://github.com/CUBRID/cubrid/pull/9316) (e
 | [code-review-pr9316-5e02337217.md](code-review-pr9316-5e02337217.md) | Option-A minor-verification review of PR #9316 at `5e02337217`: m2 verified fixed, zero findings remain | 2026-12-21 | 2026-12-21 | Verify minor cleanup commit |
 | [code-review-pr9316-5e02337217-coverage.md](code-review-pr9316-5e02337217-coverage.md) | Per-path coverage table of the review at `5e02337217` | 2026-12-21 | 2026-12-21 | Back that review's coverage claims |
 | [ci-analysis.md](ci-analysis.md) | gha-ci 분석, PR #9316 head `69c3d16b7d`, run 50010844967 (warning: test_sql 수집 실패, 기준선 없음) | 2026-12-17 | 2026-12-17 | cubrid-ci-watch 요청 284 CI 실패 분석 |
+| [ci-analysis-5e02337217.md](ci-analysis-5e02337217.md) | gha-ci 분석, PR #9316 head `5e02337217`, run 50816355214 (warning: test_sql 수집 실패; 실패 7건 모두 PR 무관 추정, 4건은 CBRD-28051 TC PR 미병합) | 2026-12-21 | 2026-12-21 | cubrid-ci-watch 요청 306 CI 실패 분석 |
