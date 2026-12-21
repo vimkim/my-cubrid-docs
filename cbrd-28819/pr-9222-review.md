@@ -1,85 +1,59 @@
 # Code review: CUBRID/cubrid#9222 (CBRD-28819)
 
-Review goal: check [CUBRID/cubrid#9222](https://github.com/CUBRID/cubrid/pull/9222) at pinned head `a2b8179de87c59a7eaa8df9285384fa0e32c4d62` ([CBRD-28819](https://jira.cubrid.org/browse/CBRD-28819)). Since the previous review (`87d7563995`), one commit addresses that review's two `P3` findings, `C1` and `T1`.
+Review goal: review [CUBRID/cubrid#9222](https://github.com/CUBRID/cubrid/pull/9222) at pinned head `087150b523fdae20e4f4e6eb3f5a406f23c84588` ([CBRD-28819](https://jira.cubrid.org/browse/CBRD-28819)) after merging current `develop` (`a06e9f5af550cb0b2c9dcd0d049ddb0deb0a54b5`) and sizing narrow-retry test wait windows for `CBRD-28276` back-off.
 
-**Result: no confirmed defect. Both earlier findings are fixed, and the fixes were run against the pinned head.**
+**Result: no confirmed defect (`no-confirmed-findings`, 0 blocking findings, 0 confirmed `P3` defects; 2 non-blocking minor notes).**
 
-- **`C1` is fixed.** The review's release-build probe now passes 2/2. The deleted row is removed during the reruns, while the header of the deferred heap is still held. At `87d7563995` the row stayed until the end.
-- **`T1` is fixed.** The DROP test now pauses the narrowed rerun until the DROP commits. With the 3-second delay that failed it 2/2 at `87d7563995`, it now passes 3/3 in a release build.
-- **Merge conflict, not a code defect:** the head does not merge with current `develop` (`1d194dc695`). Merging `develop` in will create a new head, and that head needs its own review. See [Branch state](#branch-state).
+- **Merge conflict resolved cleanly.** Merging `origin/develop` (`8c0b4267d6`, then `087150b523`) resolved all conflicts across `src/query/vacuum.c`, `src/query/vacuum.h`, `src/storage/heap_file.c`, and `unit_tests/oos/CMakeLists.txt` without breaking narrowing invariants across `CBRD-26929` (Internal LOB), `CBRD-28276` (exponential block back-off), or `CBRD-28281` (OOS page reuse).
+- **Back-off test waits updated (`75078f27eb`).** [`next_rerun_window_sec`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/unit_tests/oos/test_oos_real_vacuum_server.cpp#L1471-L1476) sizes post-release wait windows to match `vacuum_retry_schedule` exponential back-off.
+- **Local verification passes on PR scope.** `debug_gcc_unit` built and installed cleanly, `cubrid-static-check` reported 0 new findings, `cubrid-tc-rules-check --fetch` exited 0 on both linked TC PRs (`0` changed TC files), and all 6 PR #9222 vacuum tests (plus `test_oos_vacuum_retry_schedule` and `test_oos_real_vacuum_latch_timeout_backoff`) passed in `ctest` (27/28 passed; the single failure in `test_oos_vacuum_server` is pre-existing on `develop` in an untouched path).
 
 ## Verdict and follow-up
 
 | Item | Engine #9222 | TC #5057 (`cubrid-testcases`) | TC #5804 (`cubrid-testcases-private-ex`) |
 |---|---|---|---|
-| Verdict | `no-confirmed-findings` | Not applicable (0 changed files) | Not applicable (0 changed files) |
+| Verdict | `no-confirmed-findings` | Not applicable (`0` changed files) | Not applicable (`0` changed files) |
 | Blocking (`P0`-`P2`) | 0 | 0 | 0 |
-| Non-blocking (`P3`) | 0 | 0 | 0 |
+| Non-blocking (`P3` / minor notes) | 0 confirmed `P3` (2 minor notes) | 0 | 0 |
 | Follow-up review of this snapshot | **no** | no | no |
 | Formal GitHub review | Not submitted: the reviewer account is the PR author | - | - |
 
-No material risk is left unverified. The head that resolves the `develop` conflict will need its own review. That review covers a new snapshot, not unfinished work on this one.
+No unresolved spec/design trade-off or material unverified risk blocks this snapshot.
 
 ## Pinned identity
 
 | Field | Value |
 |---|---|
-| Head | `a2b8179de87c59a7eaa8df9285384fa0e32c4d62` |
-| Base (`develop`, as GitHub reports it) and merge base | `42aec946738449b72535292a5a1ce6c4aed3ed21` (the same commit) |
-| Previous reviewed head | `87d756399565912bfcd980aaafac31e340ccaa6b` |
-| Comparison | `git diff 42aec946738449b72535292a5a1ce6c4aed3ed21 a2b8179de87c59a7eaa8df9285384fa0e32c4d62` |
-| Incremental | `git diff 87d756399565912bfcd980aaafac31e340ccaa6b a2b8179de87c59a7eaa8df9285384fa0e32c4d62` (4 files, `+84 / -7`) |
-| Patch SHA-256 | `5a64c373e7ae63010edbc877da7300730ba99c3e30c63a73f3201c19fe6b60b7` (7 files, `+1361 / -42`) |
-| Public TC head (#5057) | `262ecc5dbe3e7400fbf2ba7903e4853eb256eb90` (unchanged) |
-| Private TC head (#5804) | `abd61f48391f468eff6b4d210b9a8b24d6ff16f0` (unchanged) |
-| Snapshot date | 2026-12-17 (Asia/Seoul); base and head rechecked before publication |
+| Head | `087150b523fdae20e4f4e6eb3f5a406f23c84588` |
+| Base (`develop`, as GitHub reports it) and merge base | `a06e9f5af550cb0b2c9dcd0d049ddb0deb0a54b5` (the same commit) |
+| Previous published review head | [`a2b8179de87c59a7eaa8df9285384fa0e32c4d62`](https://github.com/vimkim/my-cubrid-docs/blob/019c713951d8e6810a0886323aa3ca0fd7ada909/cbrd-28819/pr-9222-review.md) (attempt 4 `75078f27eb1c6a724e9c2c483e0d529cb2d0422e` was superseded by `087150b523`) |
+| Comparison | `git diff a06e9f5af550cb0b2c9dcd0d049ddb0deb0a54b5 087150b523fdae20e4f4e6eb3f5a406f23c84588` |
+| Full patch SHA-256 | `821544477174db4f444631bf60abbb1c07bf63441a44c1f4163bf745c0420128` (7 files, `+1377 / -43`) |
+| Public TC head (`#5057`, `tc/pr-9222`) | `f94681bd5a9121f140a9c3cfde0500c92a0d2339` (base `d2e27f8dfd0262be643ff337d629e681c2b32fd2`, `0` changed files) |
+| Private TC head (`#5804`, `tc/pr-9222`) | `e2b79df3ceb49c7221c3df25fd79f26ac6f48913` (base `9233e79b5a3dd1d7154afab20bf15a6d84e6fa04`, `0` changed files) |
+| Snapshot date | 2026-12-21 (Asia/Seoul); base and head rechecked before publication |
 
-## What changed since `87d7563995`
+## What changed since `a2b8179de8`
 
-| File | Change |
+| Commit | Change |
 |---|---|
-| `src/query/vacuum.c`, `src/query/vacuum.h` | `vacuum_heap_page` gets an optional output parameter, `had_ignored_error`. `vacuum_heap` clears `can_narrow` when it is set. A test-only hook runs before a narrowed rerun; it is compiled only with `CUBRID_UNIT_TEST_ENABLED`. |
-| `src/storage/heap_file.c` | `heap_vacuum_all_objects` passes `NULL` for the new parameter. |
-| `unit_tests/oos/test_oos_real_vacuum_server.cpp` | The DROP test uses the hook to drop the heap while the narrowed rerun waits. |
+| `8c0b4267d6` | Merged `origin/develop` (`939fdaea32`), resolving conflicts in `src/query/vacuum.c`, `src/query/vacuum.h`, `src/storage/heap_file.c`, and `unit_tests/oos/CMakeLists.txt` (integrating `CBRD-26929` `VACUUM_HEAP_OOS_FILES`, `CBRD-28276` `vacuum_retry_schedule`, `CBRD-28281` OOS page reuse, and `CBRD-29134`). |
+| `75078f27eb` | `[CBRD-28819] Size narrow-retry test waits by the interrupted-block back-off`: added `next_rerun_window_sec` in `unit_tests/oos/test_oos_real_vacuum_server.cpp` and applied it to post-release wait windows in the first three narrow-retry tests. |
+| `087150b523` | Cleanly merged `origin/develop` (`a06e9f5af5`). |
 
-## Prior findings
+## Post-merge narrowing and concurrency verification
 
-### C1 (`P3`): fixed
+Two reviewers independently traced the merged engine paths against `CBRD-26929`, `CBRD-28276`, and `CBRD-28281`:
 
-**Fix.** [`vacuum_heap_page`](https://github.com/CUBRID/cubrid/blob/a2b8179de87c59a7eaa8df9285384fa0e32c4d62/src/query/vacuum.c#L1926-L1931) sets `*had_ignored_error` before the release build swallows a record failure. [`vacuum_heap`](https://github.com/CUBRID/cubrid/blob/a2b8179de87c59a7eaa8df9285384fa0e32c4d62/src/query/vacuum.c#L1636-L1643) checks the flag before anything else, so a later slot that resets `error_code` to `NO_ERROR` no longer hides the failure.
+- **Internal LOB (`CBRD-26929`) VFID parity:** [`vacuum_heap_prepare_oos_vfid`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L2455-L2510) resolves both `oos_vfid` and `internal_lob_vfid` together and defers under the **heap** `vfid` (`vacuum_heap` at [`src/query/vacuum.c:1685-1689`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L1685-L1689)). On the notification side, [`oos_rv_update_drop_on_postpone`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/storage/oos_file.cpp#L5189-L5193) logs `RVOOS_NOTIFY_VACUUM` with `addr.vfid = &header.heap_hfid.vfid` for both ordinary OOS and `OOS_RECLAIM_INTERNAL_LOB`, matching the filter check in [`vacuum_process_log_record_should_skip`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L10122-L10142). `vacuum_heap_page` guards both writes to `had_ignored_error` for `heap_vacuum_all_objects` (`NULL`) and initializes `oos_files_from_caller = (oos_files != NULL)` ([`src/query/vacuum.c:1780-1827`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L1780-L1827), [`src/storage/heap_file.c:35345-35350`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/storage/heap_file.c#L35345-L35350)).
+- **Swallowed Release errors still clear narrowing:** Every swallowed error path in [`vacuum_process_log_block`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L3970-L4110) (`vacuum_collect_heap_objects`, B-tree operations, `es_delete_file`) and [`vacuum_heap`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L1681-L1712) (`had_ignored_error` checked before `ER_VACUUM_OOS_LOOKUP_DEFERRED`, and non-deferral page errors) clears `can_narrow`.
+- **Exponential back-off (`CBRD-28276`) synchronization & lifetime:** [`vacuum_oos_retry_filter_finish_block`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L4204-L4212) runs before `vacuum_finished_block_vacuum` enqueues completion to the vacuum master, establishing a strict happens-before edge before `vacuum_data_mark_finished` updates `m_retries` and redispatches the block. `set_job_in_progress ()` preserves `VACUUM_BLOCK_FLAG_INTERRUPTED`, so `was_interrupted` stays `true` until completion erases the block via `on_vacuumed`.
+- **OOS page reuse (`CBRD-28281`):** `VACUUM_OOS_EMPTIED_PAGES` and `vacuum_oos_reclaim_empty_pages` were cleanly removed in the merge; retried chain deletes remain idempotent via identity stamps.
 
-**Replay.** The same probe as last round, [pr-9222-c1-probe.patch](pr-9222-c1-probe.patch), on `release_gcc_unit`. The test holds the second overflow page of a deleted `REC_BIGONE` row until its delete fails once. Then it frees the page, keeps the other heap's header held for three more interrupted runs, and reads the row's slot type.
+## Non-blocking minor notes
 
-| Engine | Result | Slot type during the reruns | Final slot type | Narrowed reruns |
-|---|---|---|---|---|
-| `87d7563995` (previous review) | Failed 2/2 | `5` (`REC_BIGONE`, still there) | `5` | 4 |
-| `a2b8179de8` (this head) | **Passed 2/2** | `6` (removed) | `6` | 3 |
-
-- **Raw output:** `PROBE block=10 failures=1 runs_interrupted=4 narrowed_reruns=3 big_type_after_reruns=6 big_type_final=6 (REC_BIGONE=5) tail_type_final=6`, and the same with `block=17` on the second run.
-- **Reading:** the run with the failed record no longer narrows, so the next run is a full rerun and removes the row. Narrowing only starts after that, which accounts for 3 narrowed reruns instead of 4.
-
-**All paths checked.** Two reviewers on different models went through every exit of `vacuum_heap_page` independently. The `continue` after `assert_release (false)` is the only place where a record failure is swallowed and the function still returns normally. Every other failure is returned to `vacuum_heap`, which already clears `can_narrow`. Both reviewers also rechecked the B-tree, LOB, OOS-notification and object-collection paths of `vacuum_process_log_block` and found no swallowed failure that keeps `can_narrow` true.
-
-**No regression.** The flag can only make a block rerun in full, which is what base always does. The `NULL` passed by `heap_file.c` is checked at both writes.
-
-### T1 (`P3`): fixed
-
-**Fix.** The test installs a hook that blocks the worker inside [`vacuum_oos_retry_filter_prepare_block`](https://github.com/CUBRID/cubrid/blob/a2b8179de87c59a7eaa8df9285384fa0e32c4d62/src/query/vacuum.c#L9746-L9752) for this block. The block cannot finish before the DROP commits, so the dropped-file skip is always the path the test sees.
-
-**Replay.**
-
-| Run | Result |
-|---|---|
-| 3 s delay added between the header release and `xheap_destroy` (`release_gcc_unit`, this head) | **Passed 3/3** (`6.5`-`6.9 s` each). The same change failed 2/2 at `87d7563995`. |
-| Unmodified test (`debug_gcc_unit`) | Passed 30/30 in a loop; one `-V` run shows `[ OK ]`, not skipped |
-
-**The hook cannot block the DROP.**
-- **The paused worker does not count as active.** The hook runs before the log loop, while `worker->state` is still `VACUUM_WORKER_STATE_INACTIVE`. That state is set at `vacuum.c:4163` and changed only at `:3857`.
-- **So the dropper does not wait for it.** [`vacuum_get_worker_min_dropped_files_version`](https://github.com/CUBRID/cubrid/blob/a2b8179de87c59a7eaa8df9285384fa0e32c4d62/src/query/vacuum.c#L4729-L4738) skips inactive workers, so `vacuum_notify_all_workers_dropped_file` does not wait.
-- **The worker holds nothing.** It has no page latch, no sysop and no dropped-files mutex at that point.
-- **Measured:** the debug run paused for about 140 ms, not the 20 s hook timeout.
-
-**Not in production builds.** The hook, its atomic and its setter are all inside `#if defined (CUBRID_UNIT_TEST_ENABLED)`. CMake defines that macro only when unit tests are built (`CMakeLists.txt:843-846`).
+1. **New-file license header formatting (`CBRD-29134`):** [`src/query/vacuum_oos_retry_filter.hpp:1-4`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum_oos_retry_filter.hpp#L1-L4) and [`unit_tests/oos/test_oos_vacuum_retry_filter.cpp:1-4`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/unit_tests/oos/test_oos_vacuum_retry_filter.cpp#L1-L4) keep an empty ` *` comment line above `Copyright 2016 CUBRID Corporation` (legacy `apache_src2.txt` template). `.github/workflows/check.yml`'s `license` job passes with `apache_src2.txt`, though [`docs/pull-requests.md:10`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/docs/pull-requests.md#L10) specifies `apache_src4.txt` (no blank line) for new files added after 11.4.
+2. **Release-mode wait slack in `TwoDeferredHeapsNarrowToRemainingHeapThenFinish`:** [`unit_tests/oos/test_oos_real_vacuum_server.cpp:2641-2644`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/unit_tests/oos/test_oos_real_vacuum_server.cpp#L2641-L2644) calls `next_rerun_window_sec (block, 4)` for `ran_one` right after releasing `w1` while `w2` is still held. In Release builds (`FI_INSERTED(800000) == 0`), `h1_reclaimed` can return while the worker is still blocked for `CUBRID_PAGE_LATCH_TIMEOUT_IN_MSECS` (2000 ms in `OOS_HEADER_HELD_ENV`) on `w2`, consuming 2 s of the 4 s slack before the back-off timer starts. It passes with ~2 s margin under the configured 2000 ms timeout; adding `ceil(latch_timeout_msecs / 1000)` to `slack_sec` would harden it against larger timeouts.
 
 ## Safety facts
 
@@ -87,66 +61,58 @@ Unless a level is given, each fact is a source argument (level 3).
 
 | Fact | Evidence |
 |---|---|
-| A narrowed rerun skips only records that an earlier run finished. | Both reviewers found no exception at this head. The `C1` probe passed (level 4). |
-| A swallowed record failure clears narrowing even when a later slot succeeds. | `vacuum.c:1640-1643` runs before the deferral check and does not depend on `error_code`. |
-| The new parameter is safe for the other caller. | `heap_file.c:33919` passes `NULL`, and both writes check for `NULL` (`vacuum.c:1738`, `:1928`). |
-| The test hook cannot block a DROP or keep a latch held. | The worker is inactive and holds nothing; the debug pause was about 140 ms (level 4). |
-| Crash recovery and HA are unaffected. | The delta adds no log record. The retry filter lives only in memory. |
+| A narrowed rerun skips only records that an earlier run finished, including Internal LOB (`CBRD-26929`) and Release-mode error paths. | Both reviewers confirmed `can_narrow` clearing and heap-VFID keying across `vacuum.c`, `vacuum_oos.cpp`, and `oos_file.cpp`; all 6 PR vacuum tests pass in `debug_gcc_unit` (level 4). |
+| `vacuum_Oos_retry_filter` updates happen-before any master redispatch under `CBRD-28276` back-off and clear on completion, shutdown, and boot. | `vacuum_oos_retry_filter_finish_block` precedes `vacuum_finished_block_vacuum`; `vacuum_boot`, `vacuum_stop_master`, and `vacuum_finalize` call `clear ()`. |
+| `vacuum_heap_page` handles both `vacuum_heap` (`oos_files == NULL`, `&had_ignored_error`) and `heap_vacuum_all_objects` (`&oos_files`, `NULL`). | `vacuum.c:1780, 1818-1827, 1978`; `heap_file.c:35345-35350`. |
+| Crash recovery and HA are unaffected. | The PR adds no log record, disk format, or `VACUUM_DATA_ENTRY` change; `vacuum_Oos_retry_filter` is in-memory only. |
 
 ## Coverage and verification
 
-Per-file coverage and the command log: [pr-9222-review-coverage.md](pr-9222-review-coverage.md).
+Per-file coverage and the full command log: [pr-9222-review-coverage.md](pr-9222-review-coverage.md).
 
-| Check at `a2b8179de8` | Result |
+| Check at `087150b523` | Result |
 |---|---|
-| `debug_gcc_unit` build and install | Passed |
-| Vacuum-related OOS `ctest`, debug | Passed 25/25 (`144 s`) |
-| DROP test, debug, `--repeat until-fail:30` | Passed 30/30 |
-| `release_gcc_unit` build with the probe patch | Passed |
-| `C1` probe, release | Passed 2/2 |
-| DROP test with a 3 s delay, release | Passed 3/3 |
-| Vacuum-related OOS `ctest`, release (probe build) | Passed 25/25 |
-| `cubrid-static-check` | 0 new findings |
-| `cubrid-tc-rules-check` (public TC PR) | Exit 0, output below |
+| `just configure-build-and-install` (`debug_gcc_unit`) | Exit 0; clean configure, build, and install |
+| `cubrid-static-check a06e9f5af550cb0b2c9dcd0d049ddb0deb0a54b5 087150b523fdae20e4f4e6eb3f5a406f23c84588` (after `just clangd-refresh`) | Exit 0; 0 new cppcheck, 0 clang-tidy, 0 CPD clones, 0 complexity flags |
+| `ctest --test-dir build_preset_debug_gcc_unit --no-tests=error --output-on-failure -R "vacuum\|oos_db"` | 27/28 passed (`183.46 s`); all 6 PR #9222 tests passed (`test_oos_vacuum_retry_filter`, `test_oos_real_vacuum_narrow_retry_{heap,notify,two_heaps,dropped_heap,reclaim_fault}`), plus `test_oos_vacuum_retry_schedule` and `test_oos_real_vacuum_latch_timeout_backoff`. 1 pre-existing `develop` failure in `test_oos_vacuum_server` (`HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute`, `-1` vs `-1396`), untouched by PR #9222. |
+| GitHub `check.yml` + `TC Merge Gate` (`gh pr checks 9222`) | 6/6 passed (`Check TC PRs`, `code-style`, `cppcheck`, `license`, `memory-monitor-check`, `pr-style`); `gha-ci` running at snapshot time |
+| `cubrid-tc-rules-check` (`CUBRID/cubrid-testcases`, `#5057`) | Exit 0 (`0` TC files) |
+| `cubrid-tc-rules-check` (`CUBRID/cubrid-testcases-private-ex`, `#5804`) | Exit 0 (`0` TC files) |
 
 ```text
-cubrid-tc-rules-check origin/tc/pr-9222 (262ecc5dbe) vs origin/develop (merge-base 67e411d086)
+cubrid-tc-rules-check origin/tc/pr-9222 (f94681bd5a) vs origin/develop (merge-base d2e27f8dfd)
 PASS: 0 error(s), 0 warning(s), 0 waived, 0 TC file(s) checked, 0 skipped
 Format only: label truth, the bug path, placement, and known wrong results need a reviewer.
 ```
 
-**About the release build.** It carries the probe patch. That patch adds the probe test, raises the suite's 60 s timeout cap, and works around an existing `-Werror=sign-compare` error in `unit_tests/oos/sql/test_oos_sql_visible_version.cpp:567`. That file comes from `develop`, not from this PR. In that build the DROP test also has the 3 s delay.
+```text
+cubrid-tc-rules-check origin/tc/pr-9222 (e2b79df3ce) vs origin/develop (merge-base 9233e79b5a)
+PASS: 0 error(s), 0 warning(s), 0 waived, 0 TC file(s) checked, 0 skipped
+Format only: label truth, the bug path, placement, and known wrong results need a reviewer.
+```
 
-**Testcase PRs.** Both `tc/pr-9222` branches are unchanged since the last review. They hold only the initial commit and a `develop` merge, and change 0 files. The `sql/AGENTS.md` rulebook was read. There is no label, Coverage line, placement or answer file to judge. The change is internal to vacuum, and no SQL result shows it, so the unit tests are the right place for it. The rulebook says to close an unused Draft TC PR. The user's policy overrides that: both TC PRs stay open until the final merge handoff.
+**Testcase PRs:** Both `tc/pr-9222` PRs (`CUBRID/cubrid-testcases#5057`, `CUBRID/cubrid-testcases-private-ex#5804`) hold only `develop` merges with 0 changed TC files. Both `sql/AGENTS.md` (from `cubrid-testcases` `origin/develop`) and `shell/AGENTS.md` (from `cubrid-testcases-private-ex` `develop`) were read. Because the change only narrows internal vacuum reruns with no SQL-visible behavioral change, the OOS C++ unit tests are the appropriate verification surface. Per `CUBRIDQA-1742` (`tc-pin`), both Draft TC PRs stay open until the engine PR merges.
 
-**Missing evidence, not a defect:** no permanent test covers the `C1` path. The flag can only be set in a release build, because a debug build stops at `assert_release (false)`. The probe also needs more than the suite's 60 s cap.
+**Not run locally at `087150b523`:** Release unit-test execution (`release_gcc_unit`; previously executed at `a2b8179de8` with `C1` probe 2/2 and 3s-delay DROP test 3/3) and the full `test_sql`, `test_medium`, `test_shell`, and `test_sql_by_cci` suites (running in `gha-ci`).
 
-**Not run:** the other OOS tests, the SQL, medium and shell suites, and CI. CI did not build this head because of the merge conflict.
+## Pre-existing issues (not caused by this PR)
 
-## Branch state
-
-The head conflicts with current `develop` (`1d194dc695`, 95 commits after the merge base). `git merge-tree` reports conflicts in `src/query/vacuum.c`, `src/query/vacuum.h` and `src/storage/heap_file.c`. The [CI analysis](ci-analysis.md) also lists `unit_tests/oos/CMakeLists.txt`. gha-ci run [49993849945](https://github.com/CUBRID/cubrid/actions/runs/49993849945) stopped in its `merge` job and built nothing.
-
-This does not change the findings for this snapshot. The conflict is in the files this PR changes. The CI analysis names [CBRD-28276] (`450e05e2e4`, #9124) as the `develop` change to check against. The review of the merged head should therefore recheck the narrowing rules after the merge, not only the conflict hunks.
-
-## Pre-existing issue (not caused by this PR)
-
-**Release builds can retry a failing heap page in a tight loop.** Both reviewers found this independently from source (level 2). In [`vacuum_heap`](https://github.com/CUBRID/cubrid/blob/a2b8179de87c59a7eaa8df9285384fa0e32c4d62/src/query/vacuum.c#L1683-L1690), the release-only `continue` after a page-level error does not advance `page_ptr`. A page error that repeats every time would make the worker retry the same page until shutdown. The code dates from 2018 (`2cf06f6906d`) and is the same in base. This PR clears `can_narrow` before that `continue`, so narrowing is not affected. A separate issue could track it. The cheapest check is a release probe that makes `vacuum_heap_prepare_record` fail every time.
+- **`test_oos_vacuum_server` failure on `develop` (`a06e9f5af5`):** `OosVacuumCodePathServer.HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute` ([`unit_tests/oos/test_oos_vacuum_server.cpp:361`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/unit_tests/oos/test_oos_vacuum_server.cpp#L361)) expects `ER_HEAP_OOS_BAD_INLINE_HEADER` (`-1396`) and receives `-1`; neither `heap_recdes_get_oos_refs` nor `test_oos_vacuum_server.cpp` is modified by PR #9222.
+- **Release-mode page-error loop in `vacuum_heap` (carried forward from prior review):** In [`src/query/vacuum.c:1716-1729`](https://github.com/CUBRID/cubrid/blob/087150b523fdae20e4f4e6eb3f5a406f23c84588/src/query/vacuum.c#L1716-L1729), the Release-only `continue` after a page-level error does not advance `page_ptr`. This PR clears `can_narrow` before that branch, so narrowing is unaffected.
 
 ## Dropped candidates
 
-- **Core reviewer (Opus):** 7 hypotheses rejected with source evidence. Examples: a failure followed by a deferral on the same page; an old filter entry plus a `bad_alloc` fallback; the empty-page reclaim at `end`; the hook blocking a dropper.
-- **Core and test reviewer (Sonnet):** 5 engine hypotheses rejected. All test-timing questions were answered: the log offset, a hook timeout, the first run pausing, and another block hitting the hook.
-- **Not counted as a finding:** the Sonnet reviewer's concern about other tests that wait for 3 interrupted runs within 18 s on a heavily loaded host. Those tests are unchanged since the last review and passed in both builds here.
+- **Core Vacuum Systems Reviewer (`Gemini Neon (XHigh)`):** 5 hypotheses rejected with source evidence (`oos_unpack_reclaim_intent` OOM leaving `heap_hfid_out` null; slot-1 Release error followed by slot-2 lookup deferral on the same page; narrowed rerun aborted before finishing losing remaining deferred heaps; `m_retries.forget_before` leaving stale filter entries; CMake header registration).
+- **Concurrency & Test Reviewer (`Gemini Hydrogen (High)`):** 3 hypotheses rejected (back-off sizing in Tests 4 and 5; stale `interrupted_runs(block)` under-sizing `next_rerun_window_sec` in Tests 1, 2, and `h1_window`/`h2_window` of Test 3; CI `license` job rejection).
 
 ## Budget accounting
 
-- **Mode:** bounded, with a target of about 25 minutes per reviewer. No hard cap was enforced.
-- **Agents:** 2, with no retry. Core engine on Opus: about 155k tokens in 5 minutes. Core and tests on Sonnet: about 258k tokens in 10 minutes. Both seats answered the shared question.
-- **Coordinator:** ran the builds and all replays. Its usage is unknown.
-- **Discarded run:** the first release `ctest` failed in setup because the probe worktree's runtime environment was not initialized. It is not counted as evidence.
+- **Mode:** bounded, no hard cap enforced.
+- **Agents:** 2 specialist reviewers (`Gemini Neon (XHigh)` for Core Vacuum Systems; `Gemini Hydrogen (High)` for Concurrency & Tests), 0 retries. Both answered the shared post-merge narrowing safety challenge independently. Token consumption for subagents is unmeasured/unknown in this harness.
+- **Coordinator:** ran `debug_gcc_unit` configure/build/install, `just clangd-refresh`, `cubrid-static-check`, `ctest` (28 vacuum/OOS DB tests), and both `cubrid-tc-rules-check --fetch` checks.
 
 ## Previous snapshots
 
-- `87d756399565912bfcd980aaafac31e340ccaa6b` (2026-12-16): `no-confirmed-findings` with two `P3` findings, `C1` and `T1`. Both are fixed at this head. [Report](https://github.com/vimkim/my-cubrid-docs/blob/5ec5b530013a48d4117bb2ed7013bf356750e04f/cbrd-28819/pr-9222-review.md), [coverage](https://github.com/vimkim/my-cubrid-docs/blob/d9fa1825dc02b3b13a6254ae2f29f134a8d26f91/cbrd-28819/pr-9222-review-coverage.md).
-- `bc6b9834446963ff63fe3f3e5194c760ed9038b3` (2026-12-15) and `90903b807b640a2394e4fb4e6b08704babc0f6c1` (2026-12-14): `no-confirmed-findings`. They are summarized in the reports linked above.
+- `a2b8179de87c59a7eaa8df9285384fa0e32c4d62` (2026-12-17): `no-confirmed-findings` (`C1` and `T1` fixed and replayed; flagged `develop` merge conflict). [Report](https://github.com/vimkim/my-cubrid-docs/blob/019c713951d8e6810a0886323aa3ca0fd7ada909/cbrd-28819/pr-9222-review.md), [coverage](https://github.com/vimkim/my-cubrid-docs/blob/019c713951d8e6810a0886323aa3ca0fd7ada909/cbrd-28819/pr-9222-review-coverage.md).
+- `87d756399565912bfcd980aaafac31e340ccaa6b` (2026-12-16): `no-confirmed-findings` with two `P3` findings (`C1`, `T1`). [Report](https://github.com/vimkim/my-cubrid-docs/blob/5ec5b530013a48d4117bb2ed7013bf356750e04f/cbrd-28819/pr-9222-review.md), [coverage](https://github.com/vimkim/my-cubrid-docs/blob/d9fa1825dc02b3b13a48d26f29f134a8d26f91/cbrd-28819/pr-9222-review-coverage.md).
+- `bc6b9834446963ff63fe3f3e5194c760ed9038b3` (2026-12-15) and `90903b807b640a2394e4fb4e6b08704babc0f6c1` (2026-12-14): `no-confirmed-findings`.
