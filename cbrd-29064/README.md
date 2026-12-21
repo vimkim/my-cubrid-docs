@@ -10,4 +10,6 @@ Related PRs: [CUBRID/cubrid#9316](https://github.com/CUBRID/cubrid/pull/9316) (e
 | [pr-context.md](pr-context.md) | Source identity, operations, static evidence and publication record | 2026-12-17 | 2026-12-17 | Audit and resume PR publication |
 | [code-review-pr9316.md](code-review-pr9316.md) | Code review of PR #9316 at `d0af3700dd` and its TC PR #5182: verdict, findings, probes | 2026-12-17 | 2026-12-17 | Review the engine and TC PRs |
 | [code-review-pr9316-coverage.md](code-review-pr9316-coverage.md) | Per-path coverage table of the PR #9316 review | 2026-12-17 | 2026-12-17 | Back the review's coverage claims |
+| [code-review-pr9316-69c3d16b7d.md](code-review-pr9316-69c3d16b7d.md) | Code review of PR #9316 at `69c3d16b7d` (develop merge): F1 and TC-1 replayed, HA delta of CBRD-27508 checked | 2026-12-21 | 2026-12-21 | Review the moved PR head |
+| [code-review-pr9316-69c3d16b7d-coverage.md](code-review-pr9316-69c3d16b7d-coverage.md) | Per-path coverage table of the review at `69c3d16b7d` | 2026-12-21 | 2026-12-21 | Back that review's coverage claims |
 | [ci-analysis.md](ci-analysis.md) | gha-ci 분석, PR #9316 head `69c3d16b7d`, run 50010844967 (warning: test_sql 수집 실패, 기준선 없음) | 2026-12-17 | 2026-12-17 | cubrid-ci-watch 요청 284 CI 실패 분석 |
