@@ -14,4 +14,6 @@ Related PRs: [CUBRID/cubrid#9316](https://github.com/CUBRID/cubrid/pull/9316) (e
 | [code-review-pr9316-69c3d16b7d-coverage.md](code-review-pr9316-69c3d16b7d-coverage.md) | Per-path coverage table of the review at `69c3d16b7d` | 2026-12-21 | 2026-12-21 | Back that review's coverage claims |
 | [code-review-pr9316-eb36534dfa.md](code-review-pr9316-eb36534dfa.md) | Code review of PR #9316 at `eb36534dfa` and TC PR #5182 at `0cec188990`: F1, TC-1, and m1 verified fixed | 2026-12-21 | 2026-12-21 | Review the incremental fix delta |
 | [code-review-pr9316-eb36534dfa-coverage.md](code-review-pr9316-eb36534dfa-coverage.md) | Per-path coverage table of the review at `eb36534dfa` | 2026-12-21 | 2026-12-21 | Back that review's coverage claims |
+| [code-review-pr9316-5e02337217.md](code-review-pr9316-5e02337217.md) | Option-A minor-verification review of PR #9316 at `5e02337217`: m2 verified fixed, zero findings remain | 2026-12-21 | 2026-12-21 | Verify minor cleanup commit |
+| [code-review-pr9316-5e02337217-coverage.md](code-review-pr9316-5e02337217-coverage.md) | Per-path coverage table of the review at `5e02337217` | 2026-12-21 | 2026-12-21 | Back that review's coverage claims |
 | [ci-analysis.md](ci-analysis.md) | gha-ci 분석, PR #9316 head `69c3d16b7d`, run 50010844967 (warning: test_sql 수집 실패, 기준선 없음) | 2026-12-17 | 2026-12-17 | cubrid-ci-watch 요청 284 CI 실패 분석 |
