@@ -22,3 +22,10 @@
   - `src/object/object_domain.c`: `-Werror=return-local-addr`. Exempted in the local build directory only.
   - `unit_tests/oos/sql/test_oos_sql_visible_version.cpp:566`: `-Werror=sign-compare`. Not worked around; the needed targets were built instead.
 - `cubrid-static-check d9306a74fe..1457402e77`: 0 new cppcheck, clang-tidy and CPD findings; no complexity flag (`heap_recdes_get_oos_slots` length +3).
+
+## Published result (2026-12-22 KST)
+
+- **Source push**: `vk/CBRD-29089` = `1457402e77cca3ad9e41fb12c3a960bcf86434b6`.
+- **PR**: [CUBRID/cubrid#9389](https://github.com/CUBRID/cubrid/pull/9389), Draft, base `develop`, assignee `vimkim`. The body matches `pr-body.md`.
+- **Review and CI**: self-review attempt 1 started, Greptile requested, `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/9389#issuecomment-7928101935), CI request 308).
+- **JIRA**: `Confirmed -> Analysis`.

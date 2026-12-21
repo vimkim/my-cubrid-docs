@@ -3,6 +3,7 @@
 [OOS] 손상된 OOS stub을 만나면 `heap_recdes_get_oos_refs` 가 오류를 설정하지 않고 -1을 반환하는 문제.
 
 - JIRA: https://jira.cubrid.org/browse/CBRD-29089
+- Engine PR: [CUBRID/cubrid#9389](https://github.com/CUBRID/cubrid/pull/9389) (Draft)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
