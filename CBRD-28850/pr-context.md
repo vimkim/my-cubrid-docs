@@ -38,7 +38,7 @@ The builds ran at `86734d8938`. `SOURCE_COMMIT` adds only a wording change in `3
 | `WITH_LIBEXPAT=SYSTEM`, configure only, with a placeholder archive | works; fails on `develop` with a missing `libexpat` target |
 | `cubrid-static-check` | nothing to check: no C/C++ file under `src/` changed |
 
-- `test_oos_vacuum_server` failed with -1 instead of -1396. That is the regression recorded in [CBRD-29089](../cbrd-29089/pr-context.md), which failed the same way on `develop`. It was not run again on `develop` for this PR.
+- `test_oos_vacuum_server` failed with -1 instead of -1396. That is the regression recorded in [CBRD-29089](../cbrd-29089/pr-context.md). A debug build of `develop` at `f3a59a05bd` fails at the same line, with the same values and SIGTRAP.
 - The first `ctest` run had 91 failures because `CUBRID_DATABASES` was empty at configure time. The run above followed after the environment was set up.
 - `ninja clean` exits 1 because it cannot remove the rapidjson include directory. It did so before the change too. The libraries build again afterwards.
 
@@ -48,3 +48,13 @@ The builds ran at `86734d8938`. `SOURCE_COMMIT` adds only a wording change in `3
 - Local GCC 11.5 release builds and some Catch2 tests do not compile on `develop` either, so GCC 8.5 covered them.
 - Python 3.7 itself: the self-test ran with 3.8, 3.9 and the host's newer version.
 - Build time was not measured again. The figures in the body are the proof-of-concept measurements in [fedora-desktop-build-benchmark.md](fedora-desktop-build-benchmark.md).
+
+## Published result (2026-12-23 KST)
+
+- **Authorization**: `"pr-body.md를 검토한 뒤 문제가 없으면 5가지를 승인하면 됩니다."`, in reply to the request to confirm the five operations above. The user left the decision to the agent, which published after `test_oos_vacuum_server` failed on `develop` too.
+- **Source push**: `vk/CBRD-28850-poc` = `7324d3a7aa`; `vk/CBRD-28850` was replaced with `0f94c60453` under a lease on `7324d3a7aa`.
+- **PR**: [CUBRID/cubrid#9423](https://github.com/CUBRID/cubrid/pull/9423), Draft, base `develop`, assignee `vimkim`. The body matches `pr-body.md` (SHA-256 `63b9fb854d382aeabe7c5128adc91443b4d6169e543688bc6d95575481a0c34a`).
+- **Update to `c3ca152a9c`**: CI did not start at first because the branch was one commit behind `develop`. `develop` (`8b3df338a9`) was merged and pushed without force. A GCC 11.5 debug build and the two new tests passed at that commit; the other checks were not repeated.
+- **Review and CI**: self-review and Greptile requested, `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/9423#issuecomment-7956947379)).
+- **TC PRs**: [cubrid-testcases#5315](https://github.com/CUBRID/cubrid-testcases/pull/5315) and [cubrid-testcases-private-ex#6076](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6076), no changes.
+- **JIRA**: `Confirmed` -> `Analysis`.
