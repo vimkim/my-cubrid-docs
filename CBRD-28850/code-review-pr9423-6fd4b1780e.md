@@ -63,7 +63,7 @@ F-02 was replayed by adding one dependency to a real `build.ninja` (`UNIT_TESTS=
 
 | Question | Evidence | Result |
 |---|---|---|
-| Does the stricter check fail a valid build? | Graph check of 15 configurations: five build types, `UNIT_TESTS` on and off, manager on and off, `WITH_CCI=OFF`, SystemTap off, and expat, libedit and OpenSSL as `SYSTEM` | 0 barriers in all |
+| Does the stricter check fail a valid build? | Graph check of 14 configurations: five build types, `UNIT_TESTS` on and off, manager on and off, `WITH_CCI=OFF`, SystemTap off, and expat, libedit and OpenSSL as `SYSTEM` | 0 barriers in all |
 | Does the list of allowed targets hide a wait of another target? | Dependencies added to a real manifest, including on `gen_timezone` and `cubrid_timezones` | all reported |
 | Does the new unit test guard the fix? | The old search put back in a scratch copy | the test fails, as it should |
 | Do the self-tests pass? | 17 tests | pass |
