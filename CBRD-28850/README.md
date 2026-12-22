@@ -12,3 +12,4 @@
 | [pr-context.md](pr-context.md) | PR의 소스 커밋, 게시 작업 목록, 로컬 검증 결과와 한계, 게시 결과 | 2026-12-22 | 2026-12-23 | 다른 세션에서도 PR 게시를 이어 가기 위해 |
 | [code-review-pr9423-c3ca152a9c.md](code-review-pr9423-c3ca152a9c.md) | PR #9423 코드 리뷰(head `c3ca152a9c`): P2 1건(`cubridmanager`가 있으면 새 ctest 실패), P3 4건, 변경 전후 산출물 비교 | 2026-12-23 | 2026-12-23 | 병합 전 결함 확인과 재검토를 위해 |
 | [code-review-pr9423-6fd4b1780e.md](code-review-pr9423-6fd4b1780e.md) | PR #9423 재검토(head `6fd4b1780e`): 이전 P2 수정 확인, 차단 결함 없음, P3 2건 | 2026-12-23 | 2026-12-23 | 수정 확인과 병합 전 판단을 위해 |
+| [code-review-pr9423-17c457d980.md](code-review-pr9423-17c457d980.md) | PR #9423 사소한 수정 확인(head `17c457d980`): 남은 지적 사항 없음, `build.sh` 설치 단계 검증 | 2026-12-23 | 2026-12-23 | 비차단 항목과 Greptile 의견의 수정 확인을 위해 |
