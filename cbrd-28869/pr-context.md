@@ -12,3 +12,6 @@
 
 ## Results
 
+- 2026-12-23: pushed vimkim/cubrid CBRD-28869 at 77222c0ab5 and created https://github.com/CUBRID/cubrid/pull/9422 (draft, body verified).
+- TC commits pushed without force to cubrid-testcases-private-ex tc/pr-9422 at 0c6a8eacc (https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6075).
+- "/run shell" once: https://github.com/CUBRID/cubrid/actions/runs/51097118923
