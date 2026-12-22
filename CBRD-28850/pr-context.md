@@ -58,3 +58,19 @@ The builds ran at `86734d8938`. `SOURCE_COMMIT` adds only a wording change in `3
 - **Review and CI**: self-review and Greptile requested, `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/9423#issuecomment-7956947379)).
 - **TC PRs**: [cubrid-testcases#5315](https://github.com/CUBRID/cubrid-testcases/pull/5315) and [cubrid-testcases-private-ex#6076](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6076), no changes.
 - **JIRA**: `Confirmed` -> `Analysis`.
+
+## Review fixes at `6fd4b1780e` (2026-12-23 KST)
+
+Findings are from [code-review-pr9423-c3ca152a9c.md](code-review-pr9423-c3ca152a9c.md). GCC 11.5 debug.
+
+| Finding | Change | Evidence |
+| --- | --- | --- |
+| F-01 | The check allows `cm_admin` and `cub_manager` to wait for the whole OpenSSL, and the README says so | With `cubridmanager` `1835f8cdbc`, on one build: 2 barriers with the old script, test passed with the new one (1,633 objects, 0 unchecked) |
+| F-02 | The check follows every output of the build step, and allows `cubrid_timezones` | A dependency added to the real manifest on `libcrypto.a` gives 25 barriers and on `libre2.a` 42; both gave 0 before |
+| F-03 | `build.sh clean` skips an in-source build directory | Tracked `msg` files left after `clean`: 4 of 10 before, 10 of 10 now |
+| F-04, Greptile | `contrib/cloud/Dockerfile` installs and uses Ninja | The image was not built: `centos:latest` cannot be pulled. Replied to the thread, not resolved |
+| F-05 | None. The approved plan documents this case instead | `3rdparty/README.md` |
+
+- Self-test: 17 passed. Full `ctest`: 102 of 103 passed; `test_oos_vacuum_server` failed as before.
+- `cub_manager` does not link on this host because of its prebuilt `libevent.a`. The review found the same before the change.
+- The PR body was not changed.
