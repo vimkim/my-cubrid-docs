@@ -74,3 +74,16 @@ Findings are from [code-review-pr9423-c3ca152a9c.md](code-review-pr9423-c3ca152a
 - Self-test: 17 passed. Full `ctest`: 102 of 103 passed; `test_oos_vacuum_server` failed as before.
 - `cub_manager` does not link on this host because of its prebuilt `libevent.a`. The review found the same before the change.
 - The PR body was not changed.
+
+## Minor fixes at `17c457d980` (2026-12-23 KST)
+
+Findings are from [code-review-pr9423-6fd4b1780e.md](code-review-pr9423-6fd4b1780e.md) and Greptile. The fixes are in `3362ff6699`; `17c457d980` merges `develop` (`ce85906f29`, #9077).
+
+| Finding | Change | Evidence |
+| --- | --- | --- |
+| Greptile, `build.sh` | `build_install` uses `cmake --build --target install` | With a failing `ninja` stub first in `PATH`: exit 1 before, exit 0 now. Replied to the thread, not resolved |
+| D-01 | `ninja-build` is installed with `--enablerepo=powertools` | In a CentOS 8 container with the vault repositories: the old line fails, the new line installs 1.8.2 |
+| D-02 | `docs/build.md` and `build.sh -h` say that `clean` leaves the source directory alone | Text only |
+
+- `ncurses-static`, an older line of the same Dockerfile, is in neither the default repositories nor PowerTools, so the image still cannot be built. Not changed.
+- Full `ctest` with the fixes, before the merge: 102 of 103 passed; `test_oos_vacuum_server` failed as before. After the merge: debug build and the two 3rdparty tests passed.
