@@ -29,3 +29,11 @@
 - **PR**: [CUBRID/cubrid#9389](https://github.com/CUBRID/cubrid/pull/9389), Draft, base `develop`, assignee `vimkim`. The body matches `pr-body.md`.
 - **Review and CI**: self-review attempt 1 started, Greptile requested, `/run all` posted ([receipt](https://github.com/CUBRID/cubrid/pull/9389#issuecomment-7928101935), CI request 308).
 - **JIRA**: `Confirmed -> Analysis`.
+
+## Body update for `350792c7a5` (2026-12-22 KST)
+
+- **Operation**: `update` of the PR #9389 body only. Title, base and Draft state unchanged; no source push.
+- **SOURCE_COMMIT**: `350792c7a5a9e300655aa2f8524a577701f9f8f0`, equal to the PR head.
+- **Authorization**: `"응 다 진행해줘."`, in reply to the offer to correct the missing `locator_sr.c` change, the test count and the test results. The user did not review the text separately.
+- **Fingerprints (SHA-256 of the decoded GitHub body)**: before `178897e21b815feb6acfd677c9d3265c41ba3a53466736b061a6d20406443ee3`, after `f41ddd09492364e31e78e868618523cefa33f9ee48ef8b4b7ff79de3b430c30f`.
+- **Verification at `SOURCE_COMMIT`**: debug `ctest` 101/101, `test_oos_reference_errors` 14/14; `cubrid-static-check` 0 new findings; release gtest 12/13 (`GrowthFailureDiscardsPartialOutput`, also failing on `develop`). The two tests of this commit were not run against the unfixed engine, and the `locator_sr.c` guard has no test.
