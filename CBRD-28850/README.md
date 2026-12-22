@@ -13,3 +13,4 @@
 | [code-review-pr9423-c3ca152a9c.md](code-review-pr9423-c3ca152a9c.md) | PR #9423 코드 리뷰(head `c3ca152a9c`): P2 1건(`cubridmanager`가 있으면 새 ctest 실패), P3 4건, 변경 전후 산출물 비교 | 2026-12-23 | 2026-12-23 | 병합 전 결함 확인과 재검토를 위해 |
 | [code-review-pr9423-6fd4b1780e.md](code-review-pr9423-6fd4b1780e.md) | PR #9423 재검토(head `6fd4b1780e`): 이전 P2 수정 확인, 차단 결함 없음, P3 2건 | 2026-12-23 | 2026-12-23 | 수정 확인과 병합 전 판단을 위해 |
 | [code-review-pr9423-17c457d980.md](code-review-pr9423-17c457d980.md) | PR #9423 사소한 수정 확인(head `17c457d980`): 남은 지적 사항 없음, `build.sh` 설치 단계 검증 | 2026-12-23 | 2026-12-23 | 비차단 항목과 Greptile 의견의 수정 확인을 위해 |
+| [ci-analysis.md](ci-analysis.md) | PR #9423 CI 분석(head `17c457d980`, run 51105180450): 실패 4건이 모두 develop의 TC 기대값 불일치로 보임, `test_sql` 증거 미검증 | 2026-12-23 | 2026-12-23 | CI 실패가 PR과 관련 있는지와 재실행 여부를 판단하기 위해 |
