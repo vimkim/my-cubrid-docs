@@ -4,7 +4,7 @@ https://jira.cubrid.org/browse/CBRD-28818
 
 - Release 빌드는 경고를 오류로 처리합니다(`-Werror`). 그래서 GCC 11 이상에서 경고가 하나라도 나면 빌드가 멈춥니다.
 - AS-IS: `develop`의 Release 빌드가 GCC 11.5와 14.2에서 실패합니다. GCC 8.5에서는 OOS 단위 테스트 3개가 컴파일되지 않습니다.
-- TO-BE: GCC 11.5와 14.2에서 단위 테스트를 포함한 Release 빌드가 경고 없이 끝납니다. GCC 8.5에서도 해당 테스트가 컴파일됩니다.
+- TO-BE: GCC 11.5와 14.2에서 단위 테스트를 포함한 Release 빌드가 끝까지 통과합니다. GCC 8.5에서도 해당 테스트가 컴파일됩니다.
 
 ## Implementation
 
@@ -20,13 +20,15 @@ https://jira.cubrid.org/browse/CBRD-28818
 
 - `or_pack_hfid ()`: 값을 쓰는 버퍼를 `const char *`가 아니라 `char *`로 받습니다.
 - `strncpy_bufsize`, `strncpy_size`: `strncpy ()` 대신 `memcpy ()`와 `memset ()`을 씁니다. 자르기, 끝의 0, 남는 칸을 0으로 채우는 결과는 같습니다.
+- 번들 oneTBB: GCC 13 이상의 잘못된 경고로 멈추지 않도록 `TBB_STRICT`를 껐습니다. CBRD-25839와 같은 문제입니다.
 - 그 밖에 변수 초기화, 버퍼 크기, 이름 잘림 확인, `calloc ()` 인자 순서, Catch2 설정을 고쳤습니다.
 
 ## Remarks
 
 - 리뷰할 부분: `src/base/porting.h`의 두 매크로는 116곳에서 쓰이므로 가장 주의해서 봐 주세요. 크기만큼 `strncpy ()`를 직접 부르던 곳도 이 매크로로 바꿔, 긴 문자열도 항상 0으로 끝납니다.
 - 디스크, 로그, 통신 형식은 바뀌지 않습니다.
-- 검증: GCC 11.5와 14.2는 전체 빌드, GCC 8.5는 관련 오브젝트 321개의 컴파일만 확인했습니다.
-- Debug `ctest`는 101개 중 100개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함입니다.
+- 검증: GCC 11.5와 14.2는 외부 라이브러리까지 새로 빌드했고, GCC 8.5는 관련 오브젝트 321개의 컴파일만 확인했습니다.
+- Debug `ctest`는 101개 중 100개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함이며, Release에서도 실패합니다.
+- Release에서는 `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`도 실패합니다. 수정 전 테스트 코드로도 똑같이 실패합니다.
 - SQL, shell, HA 회귀 테스트와 Windows 빌드는 아직 확인하지 않았습니다. 새 테스트케이스는 없습니다.
 - CBRD-28961의 PoC(#9266)와 고친 곳이 겹칩니다. 이 PR이 먼저 반영되면 PoC를 rebase해야 합니다.
