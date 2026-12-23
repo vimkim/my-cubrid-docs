@@ -1,11 +1,11 @@
 # PR Draft Context: CBRD-28528
 
-- **Status**: prepared. The user's work order of 2026-12-23 authorizes the `vk` push, the Draft PR, forward JIRA transitions and the start of the review and CI flow without another confirmation.
+- **Status**: published on 2026-12-23 as Draft PR [#9457](https://github.com/CUBRID/cubrid/pull/9457). The user's work order of 2026-12-23 authorizes the `vk` push, the Draft PR, forward JIRA transitions and the start of the review and CI flow without another confirmation.
 - **Operation**: `create` (Draft PR, assigned to `vimkim`)
 - **Target repository / base**: `CUBRID/cubrid` / `develop`
 - **Source repository / branch**: `vimkim/cubrid` (`vk`) / `CBRD-28528`
 - **SOURCE_COMMIT**: `d5101f57278ebd4307d8514bd8b6c1bf9e5e692f`, on `develop` `5d86d4e3a3`
-- **Observed remote head**: branch absent on `vk` before publication
+- **Observed remote head**: branch absent on `vk` before publication; now `SOURCE_COMMIT`
 - **Title**: `[CBRD-28528] Keep the older unflushed LSA when a page flush fails`
 - **Docs branch / integration branch**: `cbrd-28528-pr-body` -> `main`
 - **JIRA**: already `Analysis`, no transition needed
@@ -28,3 +28,9 @@ GCC 11.5. The rows marked (a) ran at `883d0f1fdf` on `637375a93c`, before a reba
 - The reproduction is the script attached to the issue, with three changes: the breakpoint offset, the volume of the heap (now volume 0) and the time at which the LSA is read.
 
 Related open PRs: #9341 (CBRD-28527) and #9342 (CBRD-28526). Neither changes `pgbuf_set_lsa`.
+
+## Handoff (2026-12-23)
+
+- The testcase branches `tc/pr-9457` of both testcase repositories contain the latest `develop`. They have no changes from this work.
+- Greptile was requested and answered "safe to merge". `/run all` was posted once: [comment](https://github.com/CUBRID/cubrid/pull/9457#issuecomment-7986873409).
+- The self-review did not start at first: the host was at its limit of 50 live agents.
