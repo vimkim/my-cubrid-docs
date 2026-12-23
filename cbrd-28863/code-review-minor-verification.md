@@ -2,7 +2,7 @@
 
 This round checks the one commit that [PR #9447](https://github.com/CUBRID/cubrid/pull/9447) gained after the [full review at `837e2d64e4`](code-review.md). It answers two questions: are the three minor items and the Greptile comment resolved, and does the commit add a defect?
 
-**Result.** All of them are resolved and the commit adds no defect. It changes two message texts, one line of dump output, two comments and the setup of a test. It does not change how vacuum behaves.
+**Result.** All of them are resolved and the commit adds no defect. One new non-blocking note, N-2, comes from a second Greptile comment on older code of this PR. It changes two message texts, one line of dump output, two comments and the setup of a test. It does not change how vacuum behaves.
 
 ## Verdict and follow-up
 
@@ -31,7 +31,7 @@ This round checks the one commit that [PR #9447](https://github.com/CUBRID/cubri
 | Item | Change in `8771bb6595` | Status |
 | --- | --- | --- |
 | CR-1 (P3): one restart without the TDE key loses the refused blocks | Message 1456 in both languages, the `vacuumdb --dump` line and the comment of [`vacuum_Handoff_stopped_blockid`](https://github.com/CUBRID/cubrid/blob/8771bb6595330ef087cb47d68bd708b6fa3f6581/src/query/vacuum.c#L538) now say that the restart needs the key file (`_keys`). | Resolved as documentation. The loss itself is still possible. The PR description records it as an accepted limit of the existing recovery code. |
-| CR-2 (P3) and [the Greptile comment](https://github.com/CUBRID/cubrid/pull/9447/files): the server tests depend on the environment | `boot_server` sets `CUBRID_MSG_LANG=en_US.utf8` before `er_init`. The two tests that read the log use the existing `notification_log_scope`, which raises the log level to notification. | Resolved, see the runs below. |
+| CR-2 (P3) and the first Greptile comment: the server tests depend on the environment | `boot_server` sets `CUBRID_MSG_LANG=en_US.utf8` before `er_init`. The two tests that read the log use the existing `notification_log_scope`, which raises the log level to notification. | Resolved, see the runs below. |
 | N-1: wrong comment in `vacuum_finalize` | The comment now says that this is one more notice before the server shuts down. | Resolved. |
 
 ### Runs for CR-2
@@ -45,6 +45,14 @@ This round checks the one commit that [PR #9447](https://github.com/CUBRID/cubri
 The six entries are the four new tests and the two fixtures that create and delete their database.
 
 **Correction to the earlier report.** It said that the log-level half of the Greptile comment was not reproduced. That run set `CUBRID_ER_LOG_LEVEL`, which is not the name of the parameter (`error_log_level`), so it tested nothing. With the right name the old test fails, and Greptile was right on both points.
+
+## New non-blocking note
+
+**N-2: a stopped stand-alone `vacuumdb` would report a generic error.** Greptile raised this in [a second comment](https://github.com/CUBRID/cubrid/pull/9447#discussion_r5030149797). At [`vacuum.c:1188`](https://github.com/CUBRID/cubrid/blob/8771bb6595330ef087cb47d68bd708b6fa3f6581/src/query/vacuum.c#L1188) `xvacuum` sets `ER_OUT_OF_VIRTUAL_MEMORY` with the size of one entry. The user would see neither the block number nor the advice to restart with the key file, which message 1456 gives.
+
+- **Assessment:** the comment is right about the text, but no way to reach this code was found. Heap DML in stand-alone mode logs no MVCC operations, so only a block left by an earlier server run is handed over there. The buffer has 1,024 entries, and `xvacuum` empties it as it works. This is a source argument; the path was not run.
+- **Suggested direction:** set and return `ER_VACUUM_BLOCK_HANDOFF_STOPPED` with the block number, at error severity.
+- **Origin:** the code was already in the PR at `837e2d64e4`. The first review noted that this path skips the notice (N-1) but not what the user sees instead.
 
 ## Regression check of the commit
 
