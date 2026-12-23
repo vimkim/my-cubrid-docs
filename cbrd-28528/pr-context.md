@@ -34,3 +34,18 @@ Related open PRs: #9341 (CBRD-28527) and #9342 (CBRD-28526). Neither changes `pg
 - The testcase branches `tc/pr-9457` of both testcase repositories contain the latest `develop`. They have no changes from this work.
 - Greptile was requested and answered "safe to merge". `/run all` was posted once: [comment](https://github.com/CUBRID/cubrid/pull/9457#issuecomment-7986873409).
 - The self-review did not start at first: the host was at its limit of 50 live agents.
+
+## Minor review findings (2026-12-23)
+
+New head: `7e231bacf0ef5e06233100c902aa7c6a787953a6`, a normal push on `d5101f5727`. Only the new unit test changed.
+
+| Finding of [code-review-pr-9457.md](code-review-pr-9457.md) | Result |
+| --- | --- |
+| `MINOR-1`: unlocked read of `oldest_unflush_lsa` | Not changed. The read was there before this PR, and the review confirms that durability holds. `LOG_LSA_ATOMIC` is a possible follow-up; no issue is filed. |
+| `MINOR-2`: unchecked descriptors and label | Fixed. The released `fcntl` lock is left as is: the test runs alone. |
+| `MINOR-3`: the volume became writable before the join | Fixed: `read_only_volume` is declared before the join. |
+
+Greptile left no inline threads.
+
+- Without the `pgbuf_set_lsa` change, `FailedFlushBetweenCheckAndStoreOfNewLsa` still fails. A forced assertion failure in `FailedFlushAfterStoreOfNewLsa` ends the case without a hang, and the next case passes.
+- With the change: both `test_pgbuf_*` tests pass 20 repeats. Full debug ctest: 107 of 108 pass; `test_oos_vacuum_server` fails at the same line as before (CBRD-29089 / #9389).
