@@ -23,3 +23,10 @@
 - Draft PR: https://github.com/CUBRID/cubrid/pull/9456 (created 2026-12-23, title and body as proposed).
 - First published head: `5b69a2ee07`. CI was held because the testcase branch was based on a newer `develop`, so the branch was rebased (one incoming commit, `src/broker/broker_monitor.c` only; the patch is unchanged) and pushed with a lease. The unit test passed again on the rebased build. The gdb, static analysis, and shell results above are from `5b69a2ee07`.
 - Regression: shell case `cbrd_28196` passed with the fix.
+
+## Review follow-up (2026-12-23)
+
+- Head `b054df273f922cff4488c0c4f647070778bdf0df` adds three lines to the unit test: it checks that `VACUUM` restores the interrupt checks (review suggestion S-2). With the restore removed from `xvacuum`, the test now fails. The condition of the log record check stays uncovered: that needs an interrupt in the middle of a block, and the test has no deterministic way to raise one.
+- PR body: an error is promised only when `VACUUM` stops with blocks left (S-1).
+- Greptile left no review thread.
+- Full unit test run: `test_oos_vacuum_server` fails as on the base. `test_oos_concurrent_insert_1` to `_3` failed at a load average of about 90 (round 3 timed out at 60 s) and passed when rerun.
