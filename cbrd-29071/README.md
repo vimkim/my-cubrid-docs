@@ -1,0 +1,10 @@
+# CBRD-29071
+
+[LOB] 같은 트랜잭션에서 INSERT한 행의 LOB을 UPDATE한 뒤 롤백하면 LOB 파일 이름이 복원되지 않아 값을 읽을 수 없는 문제.
+
+- JIRA: https://jira.cubrid.org/browse/CBRD-29071
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | Engine PR body (Purpose / Implementation / Remarks) | 2026-12-23 | 2026-12-23 | Draft PR description for upload |
+| [pr-context.md](pr-context.md) | PR draft context: source commit, target, operations, verification | 2026-12-23 | 2026-12-23 | Resume and audit the PR publication |
