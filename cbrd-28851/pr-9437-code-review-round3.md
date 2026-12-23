@@ -62,6 +62,27 @@ Both findings have the same consequence. The database does not start under its o
   - PR: the header holds `.../ln/q1`, and `checkdb` fails with `Unable to interpret ".../q1" as a database.`
 - **Optional fix:** copy the current volume label before the dismount and restore that.
 
+## Read from source only, not run
+
+These two points were added after the first publication of this report. Both come from reading the source. Neither was reproduced, so they are not counted as findings and the verdict does not change.
+
+### An old core file in `cases/` makes a scenario NOK
+
+- **Where:** `check_cores_and_fatal ()`, lines 79-93 of `cbrd_28851.sh` at `529174f507`.
+- **Trigger:** a `core*` file from an earlier crashed run is still in `cases/` when the testcase starts.
+- **Expected effect:** the first check, in Scenario A, reports the old file, sets A to NOK and deletes the file. Scenario E is then NOK too, because it depends on A. The start of the testcase deletes the `db28851_*` directories but no core file in `cases/`, so only that directory is affected.
+- **Rule:** the example in `shell/rules/test-perspectives.md` looks for "new `core.*` files" and removes "those `core.*` files and no others".
+- **Why it is not counted as a breach:** the bold rule sentence asks to check for core files and delete them, which the testcase does. The `cubrid deletedb` wrapper of CTP also searches the testcase directory and writes a NOK for any core file there, so an old file fails the run in either case. A stricter reading of the example is possible.
+- **Optional fix:** record the core files that exist before the command, and report and delete only the new ones.
+
+### An I/O error before the file rename leaves the new name in the header
+
+- **Where:** [`log_page_buffer.c:11844-11866`](https://github.com/CUBRID/cubrid/blob/111f5321f8e1a44339b33e8c593ccb19d4fff4df/src/transaction/log_page_buffer.c#L11844-L11866). The error exits after `disk_set_link ()`, `pgbuf_flush_all ()` and `dwb_synchronize ()` go straight to `error`. The new restore covers only a failed `fileio_rename ()`.
+- **Trigger:** a flush or sync of a volume fails just before its file is renamed.
+- **Expected effect:** the header can keep the new name while the file still has the old one. On the base, the transaction abort wrote the old name back from the undo record. The consequence is the one of `E-03`: the database does not start under its old name until `_vinf` is written by hand.
+- **Limit:** it needs an I/O error. From volume 1 on, the link in the previous volume already names the new file, so the base is not expected to start without `_vinf` either.
+- **Optional fix:** restore the header name on these exits as well.
+
 ## Suggestions that are not defects
 
 - **No testcase reaches the new restore.** The issue does not ask for this path, so the rulebook does not require it. A control file whose target for volume 0 is on another filesystem reaches it without a debugger.
@@ -117,7 +138,7 @@ Format only: label truth, the bug path, placement, and known wrong results need 
 
 Judged by reading: the description of each scenario matches its checks, the testcase takes the bug path, and the placement, single file, setup checks, abort paths, cleanup and positive control follow the rulebook. It records no known wrong result.
 
-One reviewer raised two rule questions. The coordinator judged that neither is a breach:
+One reviewer raised two rule questions, and a third point about old core files that is described in [Read from source only, not run](#read-from-source-only-not-run). The coordinator judged that none is a breach. The two questions:
 
 - **`count_fatal_errors ()` reads every log under `$CUBRID/log`.** The rule asks for a grep "in the log of this database and this TC". The testcase compares the count before and after its own command, so older lines do not count, and CTP gives each testcase the installation for itself. The `cubrid deletedb` wrapper of CTP reads the same directory.
 - **Two `rm` lines appear both in `cleanup ()` and before Scenario A.** The rule is about a multi-step sequence. This is one step, deleting leftovers.
@@ -138,7 +159,7 @@ Limits:
 - A real power loss and `renamedb -E` were not tested.
 - The base was run on a debug build only, and so was `E-04`.
 - Row counts were checked on debug builds only. On the release build the seed query of the probes crashes `csql -S` before any rename; round 2 describes this crash.
-- The failed remount and the crash inside the new branch were read, not run.
+- The failed remount, the crash inside the new branch, and the two points in [Read from source only, not run](#read-from-source-only-not-run) were read, not run.
 - The CI run of this head was pending and is not part of this verdict.
 - The local CTP checkout was 22 commits behind its `develop`.
 
