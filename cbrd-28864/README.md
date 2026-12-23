@@ -14,3 +14,4 @@
 | [code-review-coverage-attempt4.md](code-review-coverage-attempt4.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
 | [code-review-attempt5.md](code-review-attempt5.md) | Review of CUBRID/cubrid#9442 at head `205ee22842`: F4 and TC-11 fixed; no blocking defect, one P3 text error (TC-13); CI not finished | 2026-12-23 | 2026-12-23 | cubrid-code-review delta report for the cubrid-pr-flow review gate |
 | [code-review-coverage-attempt5.md](code-review-coverage-attempt5.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
+| [ci-analysis.md](ci-analysis.md) | CI warning report for CUBRID/cubrid#9442 at head `205ee22842`, run 51303160239: one flaky `test_shell` failure (CUBRIDQA-1821), `test_sql` evidence not validated, no merge-base run | 2026-12-23 | 2026-12-23 | cubrid-ci-analyze report for cubrid-pr-flow request 356 |
