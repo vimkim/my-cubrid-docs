@@ -1,24 +1,26 @@
 # PR Draft Context: CBRD-28818
 
-- **Status**: awaiting review. No source push, PR, or JIRA write has been made.
+- **Status**: published on 2026-12-23 as Draft PR [#9436](https://github.com/CUBRID/cubrid/pull/9436). The user confirmed the listed operations and the JIRA revision with "승인".
 - **Operation**: `create` (Draft PR)
 - **Target repository / base**: `CUBRID/cubrid` / `develop` (source parent `ef1c2b9b92`; `origin/develop` is 3 commits ahead and merges without conflict)
 - **Source repository / branch**: `vimkim/cubrid` (`vk`) / `CBRD-28818`
 - **SOURCE_COMMIT**: `bbbf6e8d8ef67396fcb621c7b5ff65a14b898b70`
-- **Observed remote head**: branch absent on `vk`; no PR
+- **Observed remote head**: branch absent on `vk` before publication; now `ba41e7c96a`, a merge of `develop` that released the CI hold on the testcase base
 - **Proposed title**: `[CBRD-28818] Fix release build failures with GCC 8, 11 and 14`
 - **Docs branch / integration branch**: `docs/CBRD-28818-pr` -> `main`
 - **Paths**: `cbrd-28818/pr-body.md`, `cbrd-28818/pr-context.md`
 - **TC repositories**: no changes
 
-## Proposed operations (need confirmation)
+## Operations (confirmed and done)
 
 1. Push `CBRD-28818` to `vk`.
 2. Create the Draft PR, assigned to `vimkim`.
 3. JIRA `Confirmed` -> `Analysis`.
 4. Hand off to `cubrid-pr-flow start` (self-review, Greptile, CI).
 
-Separate decision: revise the JIRA title, scope and acceptance criteria, which name only two files.
+5. JIRA title and description replaced with the reviewed revision.
+
+Body SHA-256 at publication: `14f6f66b3df92de8f938209c4f570bb32eccd7b275a407b8e7ae9edbbe0a15b8`.
 
 ## Verification
 
@@ -29,3 +31,15 @@ Separate decision: revise the JIRA title, scope and acceptance criteria, which n
 - The tests ran before the `TBB_STRICT` commit, which changes only the warning policy of the TBB build.
 - `cubrid-static-check`: 0 new findings.
 - PoC #9266 (`f53b24da48`): conflicts in 10 files with the base alone and in 26 files with this branch.
+
+## CI result at `ba41e7c96a`
+
+[Run 51249035995](https://github.com/CUBRID/cubrid/actions/runs/51249035995), merged with `develop` `2de4ff14a9`. Both builds and `test_medium` passed. `test_sql`, `test_sql_by_cci` and `test_shell` failed on three testcases. Each expected a trace format or plan older than the engine, and each was corrected in the testcase repositories after the run started:
+
+| Testcase | Difference | Correction on testcase `develop` |
+| --- | --- | --- |
+| `cbrd_28247.sql` (sql, sql_by_cci) | trace format of CBRD-28184 | [cubrid-testcases #5328](https://github.com/CUBRID/cubrid-testcases/pull/5328) |
+| `cbrd_29127.sh` | trace text `batch skipped:` of CBRD-28184 | [private-ex #6080](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6080) |
+| `cbrd_27594.sh` | CTE too small for a parallel scan after CBRD-28842 | [private-ex #6048](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6048) |
+
+The difference of `cbrd_28247.sql` was read in the `sql_by_cci` evidence only. The corrections have not been run with this PR. TC Merge Gate allows the merge; both TC PRs have no change.

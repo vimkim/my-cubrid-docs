@@ -1,9 +1,9 @@
 # CBRD-28818
 
-Release build failures (`-Werror`) with GCC 8.5, 11.5 and 14.2: Draft PR preparation.
+Release build failures (`-Werror`) with GCC 8.5, 11.5 and 14.2: Draft PR #9436.
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Proposed body of the Draft PR | 2026-12-22 | 2026-12-22 | Human review before publication |
-| [pr-context.md](pr-context.md) | Source identity, verification, proposed operations | 2026-12-22 | 2026-12-22 | Audit and resume PR publication |
+| [pr-context.md](pr-context.md) | Source identity, verification, publication and CI results | 2026-12-22 | 2026-12-23 | Audit and resume PR publication |
 | [code-review-pr9436-ba41e7c96a.md](code-review-pr9436-ba41e7c96a.md) | Code review of PR #9436 at `ba41e7c96a`: no blocking defect, one P3 | 2026-12-23 | 2026-12-23 | Record the findings, the GCC 8, 11 and 14 builds, test results and coverage limits |
