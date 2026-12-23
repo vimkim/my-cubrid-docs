@@ -54,3 +54,9 @@ The difference of `cbrd_28247.sql` was read in the `sql_by_cci` evidence only. T
 | `cbrd_25817.sh` | no procedure result within 20 seconds after `cub_pl` was killed | CBRD-29187 |
 
 Both testcases have passed and failed on the same commit in other runs of the last 14 days.
+
+### Rerun of the two failed testcases
+
+[Run 51275537985](https://github.com/CUBRID/cubrid/actions/runs/51275537985) on the same head: `cbrd_25817.sh` passed, `check_option.sh` case 62 failed again at the same file time comparison. That testcase passed in run 51249035995. From 2026-12-22 08:00 UTC, after its last revision, it failed in 27 of 115 runs of all pull requests (partial index).
+
+`develop` then gained `637375a93c` (CBRD-28926), which deletes `unit_tests/log_recovery/test_no_logging_index_judgment.cpp`. This branch modifies that file, so the PR has a modify/delete conflict.
