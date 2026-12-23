@@ -1,8 +1,8 @@
 # CBRD-28151 PR context
 
 - Ticket: CBRD-28151 (`Analysis`, Minor, Sub-task of CBRD-26482)
-- Source: branch `CBRD-28151`, `SOURCE_COMMIT` `f6b5bbd9cf206b2fa5647f5b1da960614d81a4ff`, on `origin/develop` `5d86d4e3a3`. Push routing: `vk` (github.com/vimkim/cubrid). The remote branch does not exist yet.
-- Target: `CUBRID/cubrid`, base `develop`. Operation: create a draft PR, assignee `vimkim`. No existing PR for this head.
+- Source: branch `CBRD-28151`, `SOURCE_COMMIT` `f6b5bbd9cf206b2fa5647f5b1da960614d81a4ff`, on `origin/develop` `5d86d4e3a3`. Push routing: `vk` (github.com/vimkim/cubrid). Pushed on 2026-12-23.
+- Target: `CUBRID/cubrid`, base `develop`. Operation: created draft PR [#9455](https://github.com/CUBRID/cubrid/pull/9455), assignee `vimkim`.
 - Title: `[CBRD-28151] Retry a failed apply info commit in applylogdb`
 - Body: `cbrd-28151/pr-body.md`. Docs branch: `cbrd-28151-pr`, integration branch `main`.
 - Testcases: none in either testcase repository. Every check needs fault injection, so all are in `unit_tests/log_applier`.
@@ -31,3 +31,8 @@ The same change before the rebase onto `5d86d4e3a3` (`fe90d05d42`; the rebase br
 - After a 20,000-row batch and an idle master, the stored `committed_lsa` reached the last transaction in both "after" setups.
 
 Not run: SQL, medium, and shell suites locally (left to `/run all`).
+
+## Publication record
+
+- 2026-12-23: draft PR #9455 created at head `f6b5bbd9cf`; the published body equals `pr-body.md`. JIRA was already `Analysis`, so no transition ran.
+- The empty `tc/pr-9455` testcase PRs are left to the bot.
