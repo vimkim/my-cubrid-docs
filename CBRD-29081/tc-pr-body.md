@@ -23,6 +23,5 @@ https://jira.cubrid.org/browse/CBRD-29081
 - 수정 전 TC는 로컬에서 적재가 느려 모두 OK입니다. 대신 loaddb가 끝난 뒤 `delete`를 실행하면 CI 실패와 같은 결과(`1 row affected`, 999999건)가 나옵니다.
 - 행을 1,000개나 100,000개로 줄여 적재를 빨리 끝내도 20회 모두 OK입니다. 반대로 `gate`를 바로 풀어 겹침을 없애면 6회 모두 새 검사가 NOK입니다(`with_dml_2` 기준, debug).
 - 같은 디렉터리의 `with_ddl_1`도 같은 방식으로 기다리지만, 겹치지 않아도 결과가 같고 CI 실패 이력이 없어 바꾸지 않았습니다.
-- [#6122](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6122)에 같은 변경이 있습니다. #6122는 CI 확인용이라 머지하지 않고, 이 PR로 리뷰하고 머지합니다.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

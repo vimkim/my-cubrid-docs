@@ -25,7 +25,10 @@
 - Approval: the user's message of 2026-12-23 asks to move the three scripts to a separate testcase-only Draft PR. Keep
   CUBRID/cubrid#9458 open, do not merge or close tc/pr-9458 by hand, and do not rerun CI. Request hornetmj only when the
   PR becomes ready.
-- Operation: create (draft). Source: vimkim/cubrid-testcases-private-ex, branch CBRD-29081 (absent on the remote before
+- Result: another session had already pushed the branch and created
+  https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6130 at 2026-12-23T11:02:04Z, ready for review and with
+  hornetmj requested. This session created no second PR and left that state unchanged.
+- Planned operation: create (draft). Source: vimkim/cubrid-testcases-private-ex, branch CBRD-29081 (absent on the remote before
   the push). Target: CUBRID/cubrid-testcases-private-ex, base develop. Assignee: vimkim.
 - SOURCE_COMMIT: 746d1dde531614ce4f274d98dd613abcc31f29ac. Its tree is identical to fd98e94d5b on tc/pr-9458, which CI ran.
   The commit SHA is different, so the two PRs do not share a merge-guard status.
