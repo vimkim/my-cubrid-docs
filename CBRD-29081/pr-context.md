@@ -16,7 +16,6 @@
   (https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6122), title and body updated, reviewer hornetmj requested.
   Its body is tc-pr-body.md plus a carrier note and the squash-message block.
 - "/run shell" once: https://github.com/CUBRID/cubrid/actions/runs/51295597580
-- Not done, needs approval: closing the carrier PR and opening the TC-only PR from a fork.
 - 2026-12-23 CI result: with_dml_1 (20.3 s), with_dml_2 (19.5 s) and with_ddl_2 (28.7 s) passed. The suite failed only on
   cbrd_25817 ("Timeout waiting for marker 'Result'"), the symptom of CBRD-29187, seen on other PRs since 2026-12-18.
 
@@ -34,3 +33,14 @@
   The commit SHA is different, so the two PRs do not share a merge-guard status.
 - Title: [CBRD-29081] Stabilize testcases for with_dml_1, with_dml_2 and with_ddl_2
 - Body: CBRD-29081/tc-pr-body.md
+
+## Second approval and results
+
+Approved by the user on 2026-12-23: open the TC-only PR from the fork, request hornetmj, then close the carrier PR.
+Not approved: merging the TC-only PR; ask after the review approval.
+
+1. Pushed 746d1dde5 to vimkim/cubrid-testcases-private-ex CBRD-29081 and created
+   https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6130 (body verified, diff identical to #6122),
+   reviewer hornetmj requested.
+2. Closed CUBRID/cubrid#9458 without merging. The bot closed TC PRs private-ex#6122 and cubrid-testcases#5362 and
+   deleted tc/pr-9458 in private-ex.
