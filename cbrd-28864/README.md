@@ -1,0 +1,10 @@
+# CBRD-28864
+
+[CBRD-28864](https://jira.cubrid.org/browse/CBRD-28864): an HA server in `TO_BE_STANDBY` must wait for its normal clients and not move to `STANDBY` on a log applier notification. Engine PR: [CUBRID/cubrid#9442](https://github.com/CUBRID/cubrid/pull/9442). Testcase PR: [cubrid-testcases-private-ex#6106](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6106).
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | PR body of CUBRID/cubrid#9442 | 2026-12-23 | 2026-12-23 | cubrid-pr-create draft for review |
+| [pr-context.md](pr-context.md) | Source, target, verification and static-check record of the PR draft | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |
+| [code-review.md](code-review.md) | Review of CUBRID/cubrid#9442 at head `0b05b2fe30`: changes-required, 3 blocking (F1 stuck `TO_BE_STANDBY` race, TC-1 and TC-2 rulebook breaches) | 2026-12-23 | 2026-12-23 | cubrid-code-review report for the cubrid-pr-flow review gate |
+| [code-review-coverage.md](code-review-coverage.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
