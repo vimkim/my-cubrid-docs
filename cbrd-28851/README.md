@@ -7,3 +7,4 @@
 | [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-23 | 2026-12-23 | `cubrid-pr-create` draft |
 | [pr-context.md](pr-context.md) | Source, target, verification evidence, static-check results, and publication metadata | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |
 | [pr-9437-code-review.md](pr-9437-code-review.md) | Code review of PR #9437 at `edd81fd1c4` and its testcase PR #6098: verdict, findings, base and PR comparison | 2026-12-23 | 2026-12-23 | Record the review evidence and the changes the testcase needs |
+| [pr-9437-code-review-round3.md](pr-9437-code-review-round3.md) | Code review of PR #9437 at `111f5321f8` and its testcase PR #6098: state of the round 2 findings, two new P3 findings, base and PR comparison | 2026-12-23 | 2026-12-23 | Record that the blocking findings are fixed |
