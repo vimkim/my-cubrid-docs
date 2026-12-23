@@ -36,3 +36,14 @@ Not run: SQL, medium, and shell suites locally (left to `/run all`).
 
 - 2026-12-23: draft PR #9455 created at head `f6b5bbd9cf`; the published body equals `pr-body.md`. JIRA was already `Analysis`, so no transition ran.
 - The empty `tc/pr-9455` testcase PRs are left to the bot.
+
+## Review fix round (`97fa6a6920`, F1, N1, N2)
+
+Findings come from [code-review-pr9455-f6b5bbd9cf.md](code-review-pr9455-f6b5bbd9cf.md). No Greptile thread was open.
+
+- F1: a failed commit now clears the `stored` marks (`la_stat_store_rolled_back ()`) and the statistics interval.
+- N1: the `ha_replica_time_bound` wait calls `la_coordinator_store_requested_apply_info ()`.
+- N2: the test asserts the request after each caller alone. The periodic commit case had passed without running, because its start time overflowed the millisecond difference; that is fixed. The test now runs the real statistics store.
+- Mutation check: with the three production changes undone, the three matching cases fail. The call at the top of the main loop is not covered by a unit test; the HA run below covers it.
+- Verification at `97fa6a6920`: `debug_gcc` build and install passed, applier tests 4 of 4 passed, the new test passed 48 repeats, `cubrid-static-check` found 0 new issues. The two changed sources compiled with `-O2 -DNDEBUG -Werror` for both client libraries.
+- Two-node HA with the same production code, one failed commit, then an insert after 5 s idle: on the slave after 1 s with the thread and without it, `fail_counter` 1 in both.
