@@ -19,7 +19,7 @@ https://jira.cubrid.org/browse/CBRD-28869
 - 결과: release OK 7/7, debug OK 7/7
 - 4번 검사만 반복: 64회 모두 OK. 일부러 종료하지 않거나 없는 인덱스를 종료한 52회는 모두 NOK
 - 디버거로 로그인을 3초 멈춘 상태에서도 4번 검사는 OK입니다.
-- CI: 같은 TC 내용을 [CUBRID/cubrid#9422](https://github.com/CUBRID/cubrid/pull/9422)의 `gha-ci`에서 돌려 통과했습니다([실행 51097118923](https://github.com/CUBRID/cubrid/actions/runs/51097118923)). 이 실행에서 실패한 `cbrd_27594`, `cbrd_29127`은 [같은 기준 커밋의 develop 실행](https://github.com/CUBRID/cubrid/actions/runs/51095204274)에서도 실패합니다.
+- CI: 같은 TC 내용을 [CUBRID/cubrid#9422](https://github.com/CUBRID/cubrid/pull/9422)의 `gha-ci`에서 돌렸습니다([실행 51097118923](https://github.com/CUBRID/cubrid/actions/runs/51097118923)). `_enhance_csql03`은 통과했지만, `test_shell` job은 다른 TC 2건(`cbrd_27594`, `cbrd_29127`) 때문에 실패했습니다. 두 TC는 [같은 기준 커밋의 develop 실행](https://github.com/CUBRID/cubrid/actions/runs/51095204274)에서도 실패합니다.
 - 과거 CI 실패의 `output4.log`가 남아 있지 않아, CI에서도 같은 원인이었다는 것은 로컬 재현과 소요 시간으로 추론한 것입니다.
 - 빌린 인덱스가 목록에 빈 행으로 나오는 문제는 [CBRD-29236](https://jira.cubrid.org/browse/CBRD-29236)에서 다룹니다.
 

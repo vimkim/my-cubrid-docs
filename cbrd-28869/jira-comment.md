@@ -24,5 +24,7 @@ TC는 `a.sh`의 csql이 로그인을 마쳤는지 확인하지 않고 바로 `;k
 **수정**
 
 - 로그인이 끝난 csql을 PID로 찾아 종료하고, 마지막 목록에서 사라졌는지 확인합니다. TC PR: <TC PR 링크>
-- 로컬 release와 debug 모두 OK 7/7이고, `gha-ci`에서도 통과했습니다([실행 51097118923](https://github.com/CUBRID/cubrid/actions/runs/51097118923)). 한 번 통과한 것이라 간헐 실패가 사라졌다는 증명은 아닙니다.
+- 로컬에서는 release와 debug 모두 OK 7/7입니다.
+- `gha-ci`에서 대상 TC `_enhance_csql03`은 통과했지만, `test_shell` job은 다른 TC 2건(`cbrd_27594`, `cbrd_29127`) 때문에 실패했습니다([실행 51097118923](https://github.com/CUBRID/cubrid/actions/runs/51097118923)). 두 TC는 [같은 기준 커밋의 develop 실행](https://github.com/CUBRID/cubrid/actions/runs/51095204274)에서도 실패합니다.
+- 대상 TC가 한 번 통과한 것이라 간헐 실패가 사라졌다는 증명은 아닙니다.
 - 빌린 인덱스가 `tranlist`, `killtran`, `;k`에 빈 행으로 나오는 문제는 [CBRD-29236](https://jira.cubrid.org/browse/CBRD-29236)으로 분리했습니다.
