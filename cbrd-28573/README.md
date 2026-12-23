@@ -6,3 +6,4 @@
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of [CUBRID/cubrid#9454](https://github.com/CUBRID/cubrid/pull/9454) | 2026-12-23 | 2026-12-23 | cubrid-pr-create material |
 | [pr-context.md](pr-context.md) | Source and target of the PR, operations, verification evidence and publication record | 2026-12-23 | 2026-12-23 | Resume metadata for the PR |
+| [code-review-pr9454.md](code-review-pr9454.md) | Code review of PR #9454 at `5ce4900990`: verdict, safety facts, old code, PR and mutant comparison, suggestions | 2026-12-23 | 2026-12-23 | Record the review evidence |
