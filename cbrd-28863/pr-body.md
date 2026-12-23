@@ -10,13 +10,14 @@ https://jira.cubrid.org/browse/CBRD-28863
 
 - `src/query/vacuum_block_data_queue.hpp`(신규): 기존 lock-free 버퍼 뒤에 넘침 목록을 붙였습니다. 목록이 빌 때까지 버퍼를 쓰지 않아 순서가 유지됩니다.
 - `vacuum_produce_log_block_data ()`: 저장에 성공한 뒤에만 로그 헤더의 block 정보를 지웁니다. 목록 할당에 실패하면 서버를 멈추지 않고, 재시작할 때까지 새 block을 받지 않습니다(인계 중지).
-- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1455)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1456)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
+- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1456)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1457)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
 - `src/transaction/log_append.cpp`: 인계 중지 상태에서는 맞지 않는 debug `assert` 조건을 완화했습니다.
 
 ## Remarks
 
 - 리뷰할 부분: 로그를 쓰는 쪽은 `prior_lsa_mutex`를 잡고 있어 vacuum을 기다릴 수 없습니다. 락 순서는 `prior_lsa_mutex` → 넘침 목록 mutex입니다.
 - 인계 중지의 대가: 재시작할 때까지 새 block의 vacuum이 멈추고 보관 로그가 쌓입니다. 그 재시작 때 TDE 키 파일이 없으면 받지 않은 block을 영구히 잃습니다. 기존 복구 코드의 한계이며, 알림 메시지에 키 파일이 필요하다고 적었습니다.
+- 이 PR로 해결되지 않는 결함: 디스크가 가득 차 vacuum data에 새 페이지를 할당하지 못하면, 버퍼에서 이미 꺼낸 block을 잃습니다. 이전부터 있던 결함이며 [CBRD-29320](https://jira.cubrid.org/browse/CBRD-29320)에서 다룹니다.
 - 디스크와 로그 형식은 바뀌지 않습니다. 이미 잃은 block은 되살리지 않습니다. TC 저장소 변경은 없습니다.
 
 ### Test Plan
@@ -26,11 +27,9 @@ https://jira.cubrid.org/browse/CBRD-28863
 - release 재현(50만 행 삭제, vacuum 주기 12초): 남은 행이 178,265개에서 0개가 됐고 `checkdb`가 정상입니다.
 - 추가한 `ctest` 4개는 통과했습니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다. block을 버리던 동작으로 되돌리면 서버 테스트 3개가 실패합니다.
 - 기존 shell `cbrd_27966`, `cbrd_28286`은 통과했습니다.
-- debug 전체 `ctest`: 현재 커밋에서 113개 중 112개 통과, 1개 실패입니다.
+- debug 전체 `ctest`: 현재 커밋에서 116개 중 114개 통과, 2개 실패입니다.
   - `test_oos_vacuum_server`(원인 확인): 이 변경이 없는 `develop`(`683b9d6af7`)에서도 똑같이 실패합니다. CBRD-29089(#9389)가 다루는 결함입니다.
-- 리베이스 전 커밋의 전체 `ctest`에서는 2개가 더 실패했습니다. 따로 4회씩, 그리고 현재 커밋에서는 모두 통과했습니다.
-  - `test_oos_concurrent_insert_2`(느린 장비로 추정): 60초 시간 초과입니다. [재검증](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review-minor-verification.md)에서도 시간 초과가 났습니다. 그때 같은 작업을 이 PR이 있는 빌드와 없는 빌드로 동시에 돌리니 둘 다 60초를 넘었고 시간은 거의 같았습니다(107.8초와 107.8초, 98.0초와 97.4초).
-  - `test_oos_concurrent_insert_3`(원인 확인): 앞 테스트가 시간 초과로 끝나며 남긴 서버 때문에 시작하지 못했습니다.
+  - `test_oos_concurrent_insert_2`(디스크 지연으로 추정): 60초 시간 초과입니다. 멈춘 문장은 없고, INSERT 한 문장의 중간값이 1ms에서 46ms로 고르게 느려졌습니다. 그때 디스크 사용률은 약 80%였습니다. 따로 3회 돌리면 매번 6~7초에 통과합니다. [이전 커밋의 비교](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review-minor-verification.md)에서는 이 PR이 없는 빌드도 똑같이 60초를 넘었습니다.
 - TDE 키 파일 없이 한 번 재시작하는 경우는 [자체 리뷰](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review.md)에서 실행했습니다. 48행 중 25행이 키를 되돌린 뒤에도 정리되지 않았습니다.
 - 실행하지 않은 검증: 실제 메모리 부족 상황입니다. 오류 주입으로만 확인했습니다.
 

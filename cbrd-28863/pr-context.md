@@ -77,3 +77,13 @@ New SOURCE_COMMIT: `1e57d7c5f9356ba6ac728f4905bdf809d16027cb`, on top of `8771bb
 A stand-alone vacuum that finds the handoff stopped now fails with `ER_VACUUM_BLOCK_HANDOFF_STOPPED` and the block number instead of `ER_OUT_OF_VIRTUAL_MEMORY`. No normal way to this path is known. A debugger set the stopped state in `cubrid vacuumdb -S`: it printed message 1456, and the next run and `checkdb` passed.
 
 Full debug ctest: 112 of 113 pass; only `test_oos_vacuum_server` fails. `cubrid-static-check`: 0 new findings.
+
+## Rebase on develop (2026-12-24)
+
+New SOURCE_COMMIT: `99f1434abe1be4f6d5e7ae98bc2b7c4533f997fd`, on `6249fbd06d`. It replaces `1e57d7c5f9`. The user approved the rebase, the push with `--force-with-lease`, and one new CI run.
+
+- `develop` took error code -1455 (#8688). The codes of this PR moved to -1456 and -1457, and `ER_LAST_ERROR` to -1458. The changed lines of all other files are the same as before the rebase.
+- Both `tc/pr-9447` branches got a merge of the `develop` snapshot that matches the new engine base. Their content equals that snapshot.
+- `cubrid-static-check`: 0 new findings.
+- Full debug ctest: 114 of 116 pass. `test_oos_vacuum_server` is CBRD-29089. `test_oos_concurrent_insert_2` ran out of time: all 8 sessions were evenly slow (median INSERT 46 ms, 1 ms in a normal run), the longest statement (6.9 s) matches a volume extension, and the disk was about 80% busy in that 10-minute period. Alone, the three concurrent tests passed 9 of 9.
+- The body now names CBRD-29320 as a defect that this PR does not fix.
