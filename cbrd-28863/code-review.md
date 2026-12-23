@@ -58,6 +58,7 @@ This review checks whether [PR #9447](https://github.com/CUBRID/cubrid/pull/9447
 ## Older defect on the same path, not caused by this PR
 
 - **PRE-1 (source only, suggested P2, separate ticket): a consumed block is lost when vacuum data cannot get a new page.** `vacuum_consume_buffer_log_blocks` takes a block out of the buffer ([`vacuum.c:6052`](https://github.com/CUBRID/cubrid/blob/837e2d64e4a652b7532d59da4b04c5698dbd5668/src/query/vacuum.c#L6052)). If `file_alloc` then fails (line 6090), for example on a full disk, the function returns and the block is gone. `vacuum_data::update` ignores the error, and the next successful call marks the gap as vacuumed. The base has the same code. Both reviewers found it independently; nobody has run it.
+  - **Update, 2026-12-23:** filed as [CBRD-29320](https://jira.cubrid.org/browse/CBRD-29320) and now reproduced on release builds with a really full disk, also with the fix of this PR. One detail above was wrong: the lost block is not marked as vacuumed. The new page is empty, so the block is skipped without an entry.
 
 ## Safety facts
 
