@@ -32,3 +32,11 @@ cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
 
 - PR #8972 (CBRD-28571, open, approved, conflicting) edits the hash search lines that this change removes. The JIRA analysis of 2026-12-05 settled the order: the later PR adapts to the one merged first.
 - No testcase repository change: every checked item needs a fixed thread order inside the page buffer, so all are in `unit_tests`.
+
+## Publication record (2026-12-23)
+
+- Pushed `vk/CBRD-28573` = `5ce4900990dc6c85b46cb2a4c7a86aa7690814fd` (new branch).
+- Created draft PR https://github.com/CUBRID/cubrid/pull/9454 (assignee `vimkim`). The live body equals `pr-body.md`.
+- JIRA transition skipped: already `Analysis`. No reviewers requested.
+- TC Branch Sync opened cubrid-testcases#5358 and cubrid-testcases-private-ex#6118; both stay empty.
+- The first `cubrid-pr-flow start` was cut by a 110 s command limit after it posted the Greptile request and before it launched the self-review and CI. It was restarted with `--reset-review-attempts`.

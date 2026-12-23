@@ -4,5 +4,5 @@
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
-| [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-23 | 2026-12-23 | cubrid-pr-create material |
+| [pr-body.md](pr-body.md) | Body of [CUBRID/cubrid#9454](https://github.com/CUBRID/cubrid/pull/9454) | 2026-12-23 | 2026-12-23 | cubrid-pr-create material |
 | [pr-context.md](pr-context.md) | Source and target of the PR, operations, verification evidence and publication record | 2026-12-23 | 2026-12-23 | Resume metadata for the PR |
