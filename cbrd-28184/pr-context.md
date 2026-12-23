@@ -1,5 +1,10 @@
 # Draft context: TC-only PR for cbrd_29127
 
+**Superseded, do not publish.** https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6080
+(xmilex-git, opened 2026-12-23 09:05 KST, review requested from shparkcubrid) already makes the same three
+changes to the TC. The first duplicate check missed it; the recheck before publication found it.
+Nothing was pushed to the TC repository.
+
 - Ticket: CBRD-28184 (engine change that broke the TC: CUBRID/cubrid#8630, `1281bf66c3`)
 - Operation: create (TC-only, non-`tc/pr-*`)
 - Target: `CUBRID/cubrid-testcases-private-ex`, base `develop`
@@ -30,4 +35,4 @@ The release run used the CBRD-28849 build because the local release build of `ce
 `src/object/object_domain.c` with `-Werror=return-local-addr` (GCC 11.5.0).
 
 Related CI failure: https://github.com/CUBRID/cubrid/actions/runs/51097118923 (shard 45).
-No other open PR fixes this TC. `tc/pr-9415` (#6068) only excludes it for its own CI (`9032e813f`, temporary).
+`tc/pr-9415` (#6068) only excludes it for its own CI (`9032e813f`, temporary).
