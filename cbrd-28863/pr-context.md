@@ -57,3 +57,15 @@ The user approved `cubrid-pr-flow start` with the change to ready and the defaul
 - New SOURCE_COMMIT: `837e2d64e4a652b7532d59da4b04c5698dbd5668`. `git range-diff` shows only context changes.
 - Full debug ctest at the new commit: 112 of 113 pass. Only `test_oos_vacuum_server` fails, as on `develop`. `test_oos_concurrent_insert_1` and `_3` took 46 s with a host load near 100.
 - The body has the marker `<!-- no-auto-merge -->`, because the flow configuration of the host merges automatically. The marker blocks the automatic merge and the automatic force-merge request for this PR only.
+
+## Minor findings of the self-review and Greptile (2026-12-23)
+
+New SOURCE_COMMIT: `8771bb6595330ef087cb47d68bd708b6fa3f6581`, one commit on top of `837e2d64e4`.
+
+| Finding | Action |
+| --- | --- |
+| CR-1: a restart without the TDE key loses the refused blocks | Message 1456, the vacuum dump and the comment of `vacuum_Handoff_stopped_blockid` say that the key file must be in place. No change of behavior: the user accepted this limit with the design. |
+| CR-2 and Greptile: the tests depend on the message language and on `error_log_level` | The tests set both. Before the fix, `CUBRID_MSG_LANG=ko_KR.utf8` failed 2 of 3 server tests and `CUBRID_ERROR_LOG_LEVEL=error` failed 3 of 3. After it, all pass in both and in the default environment. |
+| N-1: wrong comment in `vacuum_finalize` | Corrected |
+
+Full debug ctest: 112 of 113 pass; only `test_oos_vacuum_server` fails. `cubrid-static-check`: 0 new findings. The review also reports an older defect, PRE-1, that this PR does not fix.
