@@ -49,3 +49,14 @@ Covered by `cubrid-vimkim.md` standing authorization (2026-12-23) and user appro
   - `cubrid-tc-rules-check --strict`: PASS (0 errors, 0 warnings).
   - `cubrid-pr-tc-base-check --pr 9442`: PASS (Public: PASS, Private: PASS).
 - Orchestration (`cubrid-pr-flow`): `started` on head `0b05b2fe30b1ffb4871cec4139e2273d6c65bad9`, CI `/run all` queued (`request_id: 335`, comment `#7983884349`), self-review attempt 2 running (`t81`), Greptile requested, `cubrid-wf` `PR_GATE (review=running ci=running)`.
+
+## Review fix round (`b8d08a3045`, F1 + TC-1..TC-6)
+
+- Addressed blocking findings from `cbrd-28864/code-review.md` (F1 P2 concurrent drain race, TC-1 applier registration proof in verdict, TC-2 leftover cleanup) and minor items TC-3..TC-6.
+- Engine head: `b8d08a3045ca4be61b8c47b83975c84310ba48da` (touches `src/connection/server_support.c` and `src/transaction/boot_sr.c`, `codestyle.sh` clean, `cubrid-static-check origin/develop HEAD` 0 new issues).
+- Private TC commit: `8d9ebb38ce` on `origin/tc/pr-9442` (`cubrid-tc-rules-check --strict` PASS: 0 errors, 0 warnings).
+- Verification:
+  - Unpatched `0b05b2fe30` (`debug_gcc`): TC-1 missing copylog probe caught `cbrd_28864-3 : NOK` and F1 reproduced `cbrd_28864-5 : NOK` (`261223-3rq6mvvb`).
+  - Pre-fix base `683b9d6af798` (`debug_gcc`): `cbrd_28864` NOK on V3, V4, V7 (`261223-smuagzr6`).
+  - Post-fix `b8d08a3045` (`debug_gcc`): `direnv exec . just build-and-install` + `just ctest` (0 tests under `debug_gcc`), `cbrd_28864` PASS 1/1 (`261223-csbuu72d`, all 7 verdicts OK, clean `databases/`, 0 coredumps), TC-1 negative probe NOK (`261223-xpd7z4rs`, V3 NOK with empty access log), `cbrd_28251` PASS 1/1 (`261223-kc11ayzl`).
+  - Post-fix `b8d08a3045` (`release_gcc`): `server_support.c` and `boot_sr.c` compiled with 0 warnings, `cbrd_28864` PASS 1/1 (`261223-n0tj97sa`, all 7 verdicts OK, clean `databases/`, 0 coredumps). Presets and `cub-workenv` restored to `debug_gcc`.
