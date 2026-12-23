@@ -60,3 +60,16 @@ Both testcases have passed and failed on the same commit in other runs of the la
 [Run 51275537985](https://github.com/CUBRID/cubrid/actions/runs/51275537985) on the same head: `cbrd_25817.sh` passed, `check_option.sh` case 62 failed again at the same file time comparison. That testcase passed in run 51249035995. From 2026-12-22 08:00 UTC, after its last revision, it failed in 27 of 115 runs of all pull requests (partial index).
 
 `develop` then gained `637375a93c` (CBRD-28926), which deletes `unit_tests/log_recovery/test_no_logging_index_judgment.cpp`. This branch modifies that file, so the PR has a modify/delete conflict.
+
+## CI result at `f7e87e51d0`
+
+The head merges `develop` `637375a93c`. The one conflict was the deleted `test_no_logging_index_judgment.cpp`, which stays deleted. GCC 11.5 and 14.2 Release builds with unit tests passed (bison 3.0.5, JDK 8). `tc/pr-9436` was then merged with testcase `develop` in both repositories, by user approval: `dce127d5e5` (`cubrid-testcases`, up to `bebd9d621`) and `1b837cd7c7` (`cubrid-testcases-private-ex`, up to `0f80f8922`).
+
+[Run 51294795185](https://github.com/CUBRID/cubrid/actions/runs/51294795185), merged with `develop` `5d86d4e3a3`. Both builds, `test_medium`, `test_sql` and `test_sql_by_cci` passed. `test_shell` failed: 3990 passed, 30 skipped, 2 failed. Both testcases passed in the two earlier full runs of this PR.
+
+| Testcase | Failure | Known issue |
+| --- | --- | --- |
+| `cbrd_28270.sh` case 6 | one busy session moved to another connection worker (`11 10 10 10` to `10 11 10 10`) | CBRD-29295 |
+| `bug_bts_12003.sh` case 8 | `broker2` could not bind port 55512 (`Address already in use`), so the broker did not start and the later `cubrid broker stop` failed | none found |
+
+For `bug_bts_12003.sh`, the process that held the port is not known. Port 55512 is inside the default Linux range for outgoing connections (32768 to 60999), so a temporary connection may have used it. This is a hypothesis; the range in the CI container was not read. The PR does not change the code that binds the broker port. The four earlier failing runs in the index all belong to PR #7837 and failed in other cases (5, 15 to 18), so they are not the same failure.
