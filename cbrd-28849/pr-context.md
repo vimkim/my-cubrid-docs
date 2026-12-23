@@ -66,3 +66,15 @@ The user approved: wait for #8961 and merge develop for SC-1 (do not add the hel
 - Static check: no new finding; `fileio_format` CCN 27 -> 34, accepted as before.
 - Filed https://jira.cubrid.org/browse/CBRD-29307 (`issues/CBRD-29307-restoredb-up-to-date-one-hour-early.md` in my-cubrid-jira).
 - Pushed without force. CI was not started. `pr-body-r2.md` is a proposed update of the engine PR body; it is not published.
+
+## SC-1 fix (2026-12-23, head `e1eb2585c9`)
+
+The user was shown both earlier answers (wait for #8961, or add the helper here) and chose to add the helper to this PR now. This replaces the decision in the previous section.
+
+- `e1eb2585c9` adds `pgbuf_flush_and_wait`, copied from #8961 (`6af0168145`), and uses it in `disk_set_link` and `pgbuf_rv_flush_page`. Pushed without force on top of `dea9ad86b5`.
+- Held-write run, debug, DWB off, server mode: an LD_PRELOAD shim holds the checkpoint's write of the dirty `d_x001` header until `addvoldb -C` waits for it, and records whether the last synchronized header has the link. `dea9ad86b5`: no link on disk when `_vinf` and then the first volume are written, 2 of 2 runs. `e1eb2585c9`: link on disk first, 2 of 2 runs. `addvoldb` and `checkdb` succeeded in all runs.
+- Earlier runs of the same script do not count: the previous volume had not been expanded, so the held write was one that owns the page latch and cannot race.
+- With DWB on, the DWB flush in `fileio_format` waits for the held write before the sweep, so this method does not create the race. The rollback path was not run with a held write.
+- TC `cbrd_28849` on `e1eb2585c9`, debug: 10 OK.
+- `git merge-tree` with #8961 (`6af0168145`): one conflict, in `pgbuf_rv_flush_page`. The helper merges into one copy.
+- Static check: no new finding; `fileio_format` as before.
