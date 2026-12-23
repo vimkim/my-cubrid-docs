@@ -1,0 +1,48 @@
+# PR Draft Context: CBRD-28863
+
+- **Status**: approved by the user on 2026-12-23 ("vk 포크 push와 Draft PR 생성을 승인합니다"), on condition that the material checks and the docs integration pass. Not yet published.
+- **Operation**: `create` (Draft PR)
+- **Target repository / base**: `CUBRID/cubrid` / `develop`
+- **Source repository / branch**: `vimkim/cubrid` (`vk`) / `CBRD-28863`
+- **SOURCE_COMMIT**: `03705d2491c2fe39bcf95e0733eefdba4fb40c22`, parent `683b9d6af7`. `origin/develop` is one commit ahead (`637375a93c`) and merges without conflict, so the branch was not rebased.
+- **Observed remote head**: branch absent on `vk`
+- **Proposed title**: `[CBRD-28863] Keep log blocks when the vacuum buffer is full`
+- **Docs branch / integration branch**: `docs/cbrd-28863-pr` -> `main`
+- **Paths**: `cbrd-28863/pr-body.md`, `cbrd-28863/pr-context.md`
+- **TC repositories**: no changes
+
+## Operations
+
+1. Push `CBRD-28863` to `vk`.
+2. Create the Draft PR, assigned to `vimkim`.
+3. JIRA `Confirmed` -> `Analysis` (standing authorization, forward only).
+
+Out of scope for this step, by the user's instruction: ready for review, merge. The CI and review handoff is not started, because it promotes the PR to ready.
+
+## Verification
+
+At `03705d2491` unless noted. GCC 11.5. The mutation and sanitizer runs came before the last edit, which moved the notice in `vacuum_finalize ()` and changed the type of the notice interval.
+
+| Check | Result |
+| --- | --- |
+| Release, 500,000 rows deleted, master interval 12 s | `Num_recs` 0 (178,265 before the fix), `checkdb` passes |
+| Release, 200,000 rows deleted, master interval 15 s | `checkdb` passes (failed before the fix) |
+| Debug, 400,000 rows inserted, master interval 90 s; before the rebase | no assertion, `checkdb` passes |
+| Shell `cbrd_27966`, `cbrd_28286`, release | pass |
+| New ctests, 8 repeats; before a last edit of the notice code | pass |
+| Queue test with TSan and with ASan+UBSan, 3 runs each | pass |
+| Mutation: drop a block when the ring is full | 3 server tests fail; 8 of 48 rows removed |
+| Mutation: the queue does not stop after a failed allocation | 2 restart tests and the queue test fail |
+| Mutation: the header is reset for a refused block | the shutdown test failed in 2 of 2 runs, the crash test in 1 of 2 |
+| `cubrid-static-check` | 0 new findings |
+| Full debug ctest | 110 of 113 pass |
+
+The three failures of the full run:
+
+- `test_oos_vacuum_server`: `test_oos_vacuum_server.cpp:361`, -1 instead of -1396. Same failure on `develop` `683b9d6af7`. CBRD-29089 / #9389.
+- `test_oos_concurrent_insert_2`: timeout at 60 s with 93% to 98% of the statements done. The median statement took 14 to 17 ms instead of 2 ms and none took over 1 s. The load of the host is a guess. 12 of 12 separate runs of the three tests passed.
+- `test_oos_concurrent_insert_3`: "oosconcurdb is already running; refusing to stop it", the server that the timeout left.
+
+Not run: a real out-of-memory condition, and a restart without the TDE key.
+
+Merge check on 2026-12-23: no conflict in `vacuum.c` with #9127 (`a933a06741`) or #9350 (`bb18a1b69d`). #9127 already conflicts with `develop` in `server_support.c`.

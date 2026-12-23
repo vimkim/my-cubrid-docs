@@ -1,0 +1,34 @@
+https://jira.cubrid.org/browse/CBRD-28863
+
+## Purpose
+
+- vacuum은 삭제된 행을 나중에 정리하는 기능입니다. 정리할 로그 구간(log block)을 1024개짜리 버퍼로 전달받습니다. vacuum이 밀려 이 버퍼가 가득 차도 block을 잃지 않게 합니다.
+- AS-IS: 넘친 block을 버립니다. release 서버는 계속 돌지만, 뒤 block이 처리되면 버린 block은 재시작해도 정리되지 않고 `checkdb`가 실패합니다. debug 서버는 `assert`로 멈춥니다.
+- TO-BE: 넘친 block을 메모리에 보관했다가 순서대로 처리합니다. 보관할 메모리도 없으면 다음 재시작 때 로그에서 다시 찾습니다.
+
+## Implementation
+
+- `src/query/vacuum_block_data_queue.hpp`(신규): 기존 lock-free 버퍼 뒤에 넘침 목록을 붙였습니다. 목록이 빌 때까지 버퍼를 쓰지 않아 순서가 유지됩니다.
+- `vacuum_produce_log_block_data ()`: 저장에 성공한 뒤에만 로그 헤더의 block 정보를 지웁니다. 목록 할당에 실패하면 서버를 멈추지 않고, 재시작할 때까지 새 block을 받지 않습니다(인계 중지).
+- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1455)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1456)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
+- `src/transaction/log_append.cpp`: 인계 중지 상태에서는 맞지 않는 debug `assert` 조건을 완화했습니다.
+
+## Remarks
+
+- 리뷰할 부분: 로그를 쓰는 쪽은 `prior_lsa_mutex`를 잡고 있어 vacuum을 기다릴 수 없습니다. 락 순서는 `prior_lsa_mutex` → 넘침 목록 mutex입니다.
+- 인계 중지의 대가: 재시작할 때까지 새 block의 vacuum이 멈추고 보관 로그가 쌓입니다.
+- 디스크와 로그 형식은 바뀌지 않습니다. 이미 잃은 block은 되살리지 않습니다. TC 저장소 변경은 없습니다.
+
+### Test Plan
+
+모두 로컬 결과입니다.
+
+- release 재현(50만 행 삭제, vacuum 주기 12초): 남은 행이 178,265개에서 0개가 됐고 `checkdb`가 정상입니다.
+- 추가한 `ctest` 4개는 통과했습니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다. block을 버리던 동작으로 되돌리면 서버 테스트 3개가 실패합니다.
+- 기존 shell `cbrd_27966`, `cbrd_28286`은 통과했습니다.
+- debug 전체 `ctest`: 113개 중 110개 통과, 3개 실패입니다.
+  - `test_oos_vacuum_server`(원인 확인): 이 변경이 없는 `develop`(`683b9d6af7`)에서도 똑같이 실패합니다. CBRD-29089(#9389)가 다루는 결함입니다.
+  - `test_oos_concurrent_insert_2`(원인 미확정): 60초 시간 초과입니다. 멈춘 문장 없이 전체가 고르게 느렸습니다. 장비 부하로 추정하지만 확정하지 못했습니다.
+  - `test_oos_concurrent_insert_3`(원인 확인): 앞 테스트가 시간 초과로 끝나며 남긴 서버 때문에 시작하지 못했습니다.
+  - `test_oos_concurrent_insert_1`~`3`을 따로 4회씩 다시 돌렸을 때는 모두 통과했습니다.
+- 실행하지 않은 검증: 실제 메모리 부족 상황(오류 주입으로만 확인)과 TDE 키 없는 재시작입니다. TDE 키가 없으면 기존 복구 코드가 로그를 읽지 못해 block을 잃을 수 있습니다.
