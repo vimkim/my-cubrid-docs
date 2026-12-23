@@ -1,0 +1,8 @@
+# CBRD-28849
+
+[CBRD-28849](https://jira.cubrid.org/browse/CBRD-28849): make the volume links and `boot_Db_parm` durable in the order restart depends on when a permanent volume is added, removed, or rolled back. Stacked on [CUBRID/cubrid#9287](https://github.com/CUBRID/cubrid/pull/9287) (CBRD-28873).
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | Body of the planned engine PR, not published yet | 2026-12-23 | 2026-12-23 | cubrid-pr-create draft for review |
+| [pr-context.md](pr-context.md) | Source, target, proposed operations, relation to #9287, #8961 and #8544, verification and static-check dispositions | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |

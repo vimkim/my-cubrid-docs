@@ -1,0 +1,44 @@
+# CBRD-28849 PR draft context
+
+- Ticket: CBRD-28849 (`Confirmed`, Minor)
+- Source: CUBRID/cubrid worktree branch `CBRD-28849`, `SOURCE_COMMIT` `602388fd6dd561caf3a201418b1403b99e8ce3ca`, on `origin/develop` `a20ed83b8e`. The first commit is a cherry-pick of the head of PR #9287 (`548d0700b7`, CBRD-28873); the other three are this ticket's.
+- Source push routing: `vk` (github.com/vimkim/cubrid), branch `CBRD-28849`. The remote branch does not exist yet.
+- Target: `CUBRID/cubrid`, base `develop`. Operation: create. No existing PR for this head.
+- Proposed title: `[CBRD-28849] Make volume writes durable in the order restart needs`
+- Body: `cbrd-28849/pr-body.md` (no separate explanation document)
+- Testcase: `cubrid-testcases-private-ex` local branch `CBRD-28849` at `73ea33e2bdfbc312a2f37f9ef1543e8a16ca0bb2`, `shell/_06_issues/_26_2h/cbrd_28849`. No change for `cubrid-testcases`.
+
+## Proposed publication operations (not confirmed yet)
+
+1. `git push vk CBRD-28849` from the source worktree (new branch).
+2. Create a draft PR in `CUBRID/cubrid` (`vimkim:CBRD-28849` -> `develop`) with the title above and `pr-body.md`; assign `vimkim`.
+3. JIRA CBRD-28849: `Confirmed` -> `Analysis` (`Start Analysis`), skipped if unavailable.
+4. After the `Create TC Branch` job succeeds, push the TC commits to `tc/pr-<N>` in `cubrid-testcases-private-ex` without force.
+5. `cubrid-pr-flow start --pr <N> --ticket CBRD-28849` (review gate and one CI run). No reviewers requested, stays Draft.
+
+Docs integration: Tier 1, authorized; landed with git-tier1-land.
+
+## Relation to other open PRs (2026-12-23)
+
+- #9287 (CBRD-28873, OPEN, review required) fixes the missing count in `dwb_write_block`. This branch first carried the same change; it was dropped in favor of that commit. Merge #9287 first, then rebase.
+- #8961 (CBRD-27626, OPEN): `git merge-tree` is clean against this change. It writes the header of a volume with temporary purposes without DWB, so `dwb_synchronize` in `pgbuf_rv_flush_page` may not synchronize that volume. Recheck when both are in.
+- #8544 (CBRD-26249, OPEN, conflicting with develop): needs #9287 for `delvoldb -S` with DWB on.
+
+## Verification evidence (local, debug build)
+
+- TC `cbrd_28849`: 4 of 8 checks NOK with #9287 and the fault injection only (`a87e82f1bf`), 8 OK at `SOURCE_COMMIT`.
+- Existing TCs at `SOURCE_COMMIT`: `cbrd_27093`, `_07_addvoldb/itrack_10003` and `itrack_10005`, `_08_copydb`, `_16_restoredb/itrack_10007` and `itrack_10008` OK. `itrack_10004`: see below.
+- Unit test `test_double_write_buffer` passed at `SOURCE_COMMIT`.
+- `itrack_10004` fails now and then because of an existing defect: `restoredb -d` leaves `tm_isdst` unset before `mktime` (`src/executables/util_sa.c`), so the restore time can be one hour early. It was NOK in 6 of 6 runs at `SOURCE_COMMIT` and in 1 of 5 runs on unmodified develop `a20ed83b8e`, with the same one-hour error, and OK in 1 run of the equivalent commit `bb149a6a47`. Not caused by this change; no JIRA issue yet.
+- Measured on `1019fec8e6` before the rebase and restructuring (same change to these files except one comment): the performance numbers in the body, the release TC run, 30 forced terminations of `addvoldb -S`, and the restore of a volume added after a backup.
+
+## Static check (cubrid-static-check a20ed83b8e..602388fd6d)
+
+| Check | New |
+| --- | --- |
+| cppcheck | 0 |
+| clang-tidy bugprone | 0 |
+| duplicated code | 0 |
+| complexity flags | 1 |
+
+Disposition: `fileio_format` CCN 27 -> 33, length 159 -> 189. The growth is the DWB flush before the file is created and the error path of the final synchronization. Accepted; not a defect.
