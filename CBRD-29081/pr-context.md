@@ -8,3 +8,12 @@
 - TC commit: cubrid-testcases-private-ex local branch CBRD-29081, 746d1dde531614ce4f274d98dd613abcc31f29ac.
 - Approval: the task request of 2026-12-23 approves the source push, the Draft PR, the push to tc/pr-<N>, the
   reviewer hornetmj on the changed TC PR, and the CI run. It does not approve closing the carrier PR.
+
+## Results
+
+- 2026-12-23: pushed vimkim/cubrid CBRD-29081 at 1ff78ac8da and created https://github.com/CUBRID/cubrid/pull/9458 (draft, body verified).
+- TC commit pushed without force to cubrid-testcases-private-ex tc/pr-9458 at fd98e94d5
+  (https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6122), title and body updated, reviewer hornetmj requested.
+  Its body is tc-pr-body.md plus a carrier note and the squash-message block.
+- "/run shell" once: https://github.com/CUBRID/cubrid/actions/runs/51295597580
+- Not done, needs approval: closing the carrier PR and opening the TC-only PR from a fork.
