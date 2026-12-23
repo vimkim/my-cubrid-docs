@@ -8,7 +8,7 @@
 - TC commits: cubrid-testcases-private-ex branch CBRD-28869, 351d091fe and 179ea2b8a.
 - Approved by the user on 2026-12-22/23 (answer "승인"): push the empty-commit branch to vk, create the Draft PR,
   push the two TC commits to tc/pr-<N>, run "/run shell" once, report, then stop.
-- Not approved: closing the Draft PR, opening the TC-only PR, JIRA transition.
+- Not approved at that time: closing the Draft PR, opening the TC-only PR, JIRA transition.
 
 ## Results
 
@@ -17,9 +17,12 @@
 - "/run shell" once: https://github.com/CUBRID/cubrid/actions/runs/51097118923
 - 2026-12-23 CI result: `_enhance_csql03` passed. The suite failed on cbrd_27594 and cbrd_29127, which also fail on develop 8b3df338a9 (run 51095204274).
 
-## Proposed next operations (not approved yet)
+## Second approval and results
 
-1. Close CUBRID/cubrid#9422 without merging. The bot closes TC PR #6075 and deletes tc/pr-9422; never do that by hand.
-2. Push cubrid-testcases-private-ex branch CBRD-28869 (179ea2b8a) to vimkim's fork and create a PR to develop.
-   Title: [CBRD-28869] Stabilize testcase for _enhance_csql03. Assignee: vimkim. Body: cbrd-28869/tc-pr-body.md.
-3. Post cbrd-28869/jira-comment.md on CBRD-28869 with the TC PR link filled in.
+Approved by the user on 2026-12-23 (answer "세 작업 승인"): the three operations below. Not approved: reviewer
+requests, merge, CI rerun, JIRA transition.
+
+1. Closed CUBRID/cubrid#9422 without merging. The bot closed TC PR #6075 and deleted tc/pr-9422.
+2. Pushed 179ea2b8a to vimkim/cubrid-testcases-private-ex CBRD-28869 and created the draft PR
+   https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6091 (body verified).
+3. Posted jira-comment.md on CBRD-28869 as comment 4782250 (rendering verified).
