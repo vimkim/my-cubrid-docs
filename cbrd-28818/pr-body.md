@@ -32,7 +32,10 @@ https://jira.cubrid.org/browse/CBRD-28818
 - 검증: GCC 11.5와 14.2는 외부 라이브러리까지 새로 빌드했고, GCC 8.5는 관련 오브젝트 321개의 컴파일만 확인했습니다.
 - Debug `ctest`는 101개 중 100개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함이며, Release에서도 실패합니다.
 - Release에서는 `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`도 실패합니다. 수정 전 테스트 코드로도 똑같이 실패합니다.
-- SQL, shell, HA 회귀 테스트와 Windows 빌드는 아직 확인하지 않았습니다. 새 테스트케이스는 없습니다.
+- 회귀 테스트([run 51294795185](https://github.com/CUBRID/cubrid/actions/runs/51294795185), head `f7e87e51d0`): SQL은 통과했고, shell은 4,022건 중 2건이 실패했습니다. 이 PR은 두 실패와 관련된 세션 분배 코드나 broker 포트를 여는 코드를 바꾸지 않았으므로, PR과 무관한 실패로 추정합니다.
+  - `cbrd_28270`: 세션 하나가 다른 worker로 옮겨져 worker별 세션 수가 기대값과 달라졌습니다. CBRD-29295에서 다루는 간헐 실패와 증상이 같습니다.
+  - `bug_bts_12003`: broker 포트 55512가 이미 사용 중(`Address already in use`)이라 broker가 뜨지 않았습니다. 다른 연결이 이 포트를 잠시 쓴 것으로 추정하며, 어떤 프로세스가 썼는지는 확인하지 못했습니다.
+- HA 회귀 테스트와 Windows 빌드는 아직 확인하지 않았습니다. 새 테스트케이스는 없습니다.
 - CBRD-28961의 PoC(#9266)와 고친 곳이 겹칩니다. 이 PR이 먼저 반영되면 PoC를 rebase해야 합니다.
 
 [no-auto-merge]
