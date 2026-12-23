@@ -1,16 +1,16 @@
 # CI analysis of PR #9447 at `99f1434abe`
 
-Analysis date: 2026-12-24 (Asia/Seoul). The [earlier warning report](ci-analysis.md) covers the old head `1e57d7c5f9`.
+Analysis date: 2026-12-24 (Asia/Seoul). **Corrected later the same day:** the first version said that no issue tracks the `cbrd_27950_cas.sh` failure. [CBRD-29136](https://jira.cubrid.org/browse/CBRD-29136) does. See [Follow-up reproduction](#follow-up-reproduction). The [earlier warning report](ci-analysis.md) covers the old head `1e57d7c5f9`.
 
 ## Result
 
 - `test_shell` is the only red suite: 2 failures in 4,028 cases. `test_medium`, `test_sql` and `test_sql_by_cci` pass.
 - **Neither failure looks caused by this PR.** Both occur with the same symptom on PRs that do not have this change.
 - `_06_partition_extend.sh` is a tracked flaky testcase: [CUBRIDQA-1821](https://jira.cubrid.org/browse/CUBRIDQA-1821) (Open).
-- `cbrd_27950_cas.sh` is a **new-bug candidate**. After the testcase kills the only CAS, the broker serves no client until it is restarted. No issue tracks this.
+- `cbrd_27950_cas.sh` shows a **known broker defect**, [CBRD-29136](https://jira.cubrid.org/browse/CBRD-29136) (Develop). After the testcase kills the only CAS, the broker serves no client until it is restarted. The fix is [PR #9435](https://github.com/CUBRID/cubrid/pull/9435), not merged on 2026-12-24.
 - Both testcases passed on the merge base and on the tested base. The baseline alone therefore does not clear the PR. The conclusion depends on the failures of other PRs and on the scope of the change.
-- **Next action:** file an issue for `cbrd_27950_cas.sh`. No fix is needed in this PR for these two failures.
-- **Automatic rerun: no.** There is a new-bug candidate, and `_06_partition_extend.sh` would probably fail again.
+- **Next action:** wait for PR #9435. Do not file a new issue for `cbrd_27950_cas.sh`. No fix is needed in this PR for these two failures.
+- **Automatic rerun: no.** The broker fix is not merged, and `_06_partition_extend.sh` would probably fail again.
 
 ## CI snapshot
 
@@ -46,7 +46,7 @@ All suites belong to [run 51367289815](https://github.com/CUBRID/cubrid/actions/
 | Signature | One line differs: `Avg_rec_len` is 23, the answer is 24 | No client gets a row after the CAS kill of scenario 5 |
 | Baseline class | `additional_on_head` | `additional_on_head` |
 | `cubrid-tcr` verdict | `no_match` (no approved rule) | `no_match` (no approved rule) |
-| Category | Known flaky testcase | New-bug candidate, broker/CAS |
+| Category | Known flaky testcase | Known broker defect, CBRD-29136 |
 | PR relation | `unlikely`, confidence medium-high | `unlikely`, confidence high |
 
 Reconciliation: 2 head failures = 0 also on the base + 2 additional + 0 uncomparable. One failure is `base_only`.
@@ -111,15 +111,30 @@ The start point varies, but every case ends at the same broker restart. Engine `
 
 **Falsifier.** Many repeated runs of the tested base never show the symptom, but the same number of runs with this PR do.
 
-**Next action.** File a CBRD issue for Broker/CAS. To reproduce, run scenario 5 in a loop. At the first failure, keep `s5.out`, `cubrid broker status -f`, the process list and the broker logs.
+**Next action.** Continue under CBRD-29136.
 
-## Duplicate check for the new-bug candidate
+### Follow-up reproduction
 
-`cubrid-jira-dup candidate-find` completed, and a JQL search for the testcase name found only CBRD-27950 (Resolved, the feature itself) and CBRD-28373 (another subject). Nearest issues:
+On 2026-12-24 the testcase driver ran the cycle "connect, SIGKILL the CAS, reconnect" in a loop on a local debug build with one CAS. One round kills the CAS twice.
+
+| Broker | Result |
+|---|---|
+| `develop` (`src/broker` of `6999c2b130`) | 3 of 4 runs stopped, at rounds 24, 9 and 6. The fourth run did 60 rounds without a stop. |
+| `develop` + PR #9435 (`6d54a28441`) | 447 rounds in 3 runs, no stop |
+
+- **Observed:** in the stopped state, the broker recorded the pid of a dead CAS with status `IDLE`. This is the state that CBRD-29136 describes.
+- **Observed:** a CAS that the broker does not know stayed after `cubrid broker stop`. This is [CBRD-29311](https://jira.cubrid.org/browse/CBRD-29311). It also occurs with PR #9435 (50 leftover CASes in 447 rounds), so that PR does not fix it.
+- **Inference from the code:** the monitor thread writes `IDLE` over the `BUSY` of the dispatch thread. The order of the writes was not traced.
+- **Not confirmed:** that the CI failures took the same path. CI does not keep the broker state.
+
+## Duplicate check for `cbrd_27950_cas.sh`
+
+`cubrid-jira-dup candidate-find` completed, and a JQL search for the testcase name found only CBRD-27950 (Resolved, the feature itself) and CBRD-28373 (another subject). The first version of this report missed CBRD-29136. Nearest issues:
 
 | Issue | Status | Relation |
 |---|---|---|
-| [CBRD-29311](https://jira.cubrid.org/browse/CBRD-29311) | Open | Two broker threads restart the same CAS. The trigger can fit, but the report says that clients got no error. Suspected only. |
+| [CBRD-29136](https://jira.cubrid.org/browse/CBRD-29136) | Develop | **Duplicate.** The broker does not restart a dead CAS whose status is `IDLE`. The local reproduction ends in this state, and PR #9435 prevents it. |
+| [CBRD-29311](https://jira.cubrid.org/browse/CBRD-29311) | Open | Related, not a duplicate. Two broker threads restart the same CAS and one CAS is left over. It occurs in the same reproduction and stays with PR #9435. |
 | [CBRD-28648](https://jira.cubrid.org/browse/CBRD-28648) | Closed | The same visible effect: the only CAS is unusable until a broker restart. The trigger is `cubrid_broker restart`, not SIGKILL. Its fix `4dddaee93f` is in the tested build. |
 
 ## Baseline comparison
@@ -150,7 +165,7 @@ The start point varies, but every case ends at the same broker restart. Engine `
 
 ## Actions
 
-1. **File the `cbrd_27950_cas.sh` issue.**
+1. **Follow PR #9435 for `cbrd_27950_cas.sh`.** Its failure should stop after that PR is merged. No new issue is necessary.
 2. **Rerun only by decision, not automatically.** No `/run rerun` disqualifier was found (`rerun_short=0`, `rerun_gone=0`; the `held` value was not read). `cbrd_27950_cas.sh` will probably pass, but `_06_partition_extend.sh` will probably fail.
 3. **Decide on the rule proposals below.**
 
@@ -160,7 +175,8 @@ The start point varies, but every case ends at the same broker restart. Engine `
 - Link `CBRD-29311`, relation `suspected`, added to `cbrd_27950_cas.sh`.
 - One note added to each testcase.
 - **Proposed rule, not approved and not written:** `_06_partition_extend.sh`, signature `partition-extend-avg-rec-len`, issue CUBRIDQA-1821. It must cover only a difference in `Avg_rec_len`.
-- **Rule for `cbrd_27950_cas.sh`:** propose one after an issue exists.
+- Link `CBRD-29136`, relation `tracks`, added to `cbrd_27950_cas.sh` after the reproduction.
+- **Rule for `cbrd_27950_cas.sh`:** none proposed yet. CBRD-29136 is the issue to use.
 
 ## Evidence files
 
