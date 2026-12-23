@@ -54,3 +54,15 @@ Confirmation: the user's answers of 2026-12-23 to the question dialog: publish t
 - cubrid-pr-flow held CI because the engine branch was 10 commits behind the TC base. Merged `origin/develop` `f197186658` without a force-push: head `f1da81f7c4`, same patch id. The volume TCs passed again on its debug build (`cbrd_28849` 8 OK).
 - cubrid-pr-flow restarted on `f1da81f7c4`: `/run all` posted (https://github.com/CUBRID/cubrid/pull/9439#issuecomment-7983285516, watch request 333), self-review attempt 2 started, Greptile re-review requested.
 - Correction to the `restoredb -d` note above: the new JIRA draft is `issues/restoredb-up-to-date-one-hour-early.md` in my-cubrid-jira, not filed yet.
+
+## Review fixes (2026-12-23, head `dea9ad86b5`)
+
+The user approved: wait for #8961 and merge develop for SC-1 (do not add the helper here), fix T-1, T-2, and SC-3 now, run CI once after SC-1 is fixed, file the `restoredb -d` issue. No PR merge.
+
+- CI run 51272632276 on `f1da81f7c4`: 2 of 4030 shell TCs failed. `check_option.sh` check 62 is CBRD-28871 and also failed on develop. `bug_bts_8907.sh` check 2 is CBRD-28587.
+- SC-3: `dea9ad86b5`. EIO on each of the 5 synchronizations of a new 64MB volume now reports the synchronization error (4 of 5 said "insufficient space" before). With EIO on the final synchronization during an automatic extension, `f1da81f7c4` stopped on the assertion in `disk_reserve_sectors` (debug); `dea9ad86b5` returns the error.
+- T-1 and T-2: TC `634a6f0e7`, with a new check for the rollback at the server start. Debug: 10 OK, 20 of 20 runs. Release: 6 OK. Without the fix: 6 of 10 NOK. The TC PR body gives the reasons for the scenarios that are left out.
+- Existing volume TCs on `dea9ad86b5` (debug): `cbrd_27093` 2, `_07_addvoldb/itrack_10003` 75, `itrack_10005` 1, `_08_copydb` 16, `_16_restoredb/itrack_10007` and `itrack_10008` 1 each, all OK.
+- Static check: no new finding; `fileio_format` CCN 27 -> 34, accepted as before.
+- Filed https://jira.cubrid.org/browse/CBRD-29307 (`issues/CBRD-29307-restoredb-up-to-date-one-hour-early.md` in my-cubrid-jira).
+- Pushed without force. CI was not started. `pr-body-r2.md` is a proposed update of the engine PR body; it is not published.
