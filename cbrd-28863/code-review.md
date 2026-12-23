@@ -48,7 +48,7 @@ This review checks whether [PR #9447](https://github.com/CUBRID/cubrid/pull/9447
 - **Location:** [`test_vacuum_block_handoff_server.cpp:381`](https://github.com/CUBRID/cubrid/blob/837e2d64e4a652b7532d59da4b04c5698dbd5668/unit_tests/oos/test_vacuum_block_handoff_server.cpp#L381). Greptile reported the same line on the PR.
 - **Cause:** `run_out_of_memory` looks for the English text of message 1456 in the server log.
 - **Reproduction:** `CUBRID_MSG_LANG=ko_KR.utf8`, filter `VacuumBlockHandoff.RestartAfterShutdownFindsRefusedBlocks`. Expected: pass. Actual: exit 1 with `child check failed: text of the notification`. The same test passes with the default language.
-- **Not reproduced:** Greptile also names a stricter `er_log_level`. The test passed with `CUBRID_ER_LOG_LEVEL=error`, but it was not established that this variable took effect.
+- **Not reproduced:** Greptile also names a stricter `er_log_level`. The test passed with `CUBRID_ER_LOG_LEVEL=error`, but it was not established that this variable took effect. Correction: that is not the parameter's name. With `CUBRID_ERROR_LOG_LEVEL=error` the test fails, as Greptile said; see [the verification of the fix](code-review-minor-verification.md#runs-for-cr-2).
 - **Suggested direction:** set `CUBRID_MSG_LANG=en_US.utf8` for these tests, as `test_oos_concurrent_insert.py` does, or drop the text check, because the error code is already counted.
 
 ### Non-blocking note

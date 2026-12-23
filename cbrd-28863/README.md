@@ -8,3 +8,4 @@
 | [pr-context.md](pr-context.md) | Source identity, operations, verification and failed tests | 2026-12-23 | 2026-12-23 | Audit and resume PR publication |
 | [code-review.md](code-review.md) | Code review of PR [#9447](https://github.com/CUBRID/cubrid/pull/9447) at `837e2d64e4`: verdict, findings, safety facts and probes | 2026-12-23 | 2026-12-23 | Self-review gate of the Draft PR |
 | [code-review-coverage.md](code-review-coverage.md) | Paths and invariants the review covered, by reviewer | 2026-12-23 | 2026-12-23 | Support the review verdict |
+| [code-review-minor-verification.md](code-review-minor-verification.md) | Check of the minor fixes in commit `8771bb6595` of PR [#9447](https://github.com/CUBRID/cubrid/pull/9447) | 2026-12-23 | 2026-12-23 | Show that the minor findings are resolved without a regression |
