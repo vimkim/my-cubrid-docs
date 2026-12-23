@@ -21,7 +21,7 @@ https://jira.cubrid.org/browse/CBRD-28863
 
 ### Test Plan
 
-모두 로컬 결과입니다. release 재현과 shell 결과는 `develop`에 다시 리베이스하기 전 커밋의 것입니다. 그 뒤에는 메시지, 주석, 테스트만 바꿨습니다.
+모두 로컬 결과입니다. release 재현과 shell 결과는 `develop`에 다시 리베이스하기 전 커밋의 것입니다. 그 뒤에는 메시지, 오류 코드, 주석, 테스트만 바꿨습니다.
 
 - release 재현(50만 행 삭제, vacuum 주기 12초): 남은 행이 178,265개에서 0개가 됐고 `checkdb`가 정상입니다.
 - 추가한 `ctest` 4개는 통과했습니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다. block을 버리던 동작으로 되돌리면 서버 테스트 3개가 실패합니다.
@@ -29,7 +29,7 @@ https://jira.cubrid.org/browse/CBRD-28863
 - debug 전체 `ctest`: 현재 커밋에서 113개 중 112개 통과, 1개 실패입니다.
   - `test_oos_vacuum_server`(원인 확인): 이 변경이 없는 `develop`(`683b9d6af7`)에서도 똑같이 실패합니다. CBRD-29089(#9389)가 다루는 결함입니다.
 - 리베이스 전 커밋의 전체 `ctest`에서는 2개가 더 실패했습니다. 따로 4회씩, 그리고 현재 커밋에서는 모두 통과했습니다.
-  - `test_oos_concurrent_insert_2`(원인 미확정): 60초 시간 초과입니다. 멈춘 문장 없이 전체가 고르게 느렸습니다. 장비 부하로 추정하지만 확정하지 못했습니다.
+  - `test_oos_concurrent_insert_2`(느린 장비로 추정): 60초 시간 초과입니다. [재검증](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review-minor-verification.md)에서도 시간 초과가 났습니다. 그때 같은 작업을 이 PR이 있는 빌드와 없는 빌드로 동시에 돌리니 둘 다 60초를 넘었고 시간은 거의 같았습니다(107.8초와 107.8초, 98.0초와 97.4초).
   - `test_oos_concurrent_insert_3`(원인 확인): 앞 테스트가 시간 초과로 끝나며 남긴 서버 때문에 시작하지 못했습니다.
 - TDE 키 파일 없이 한 번 재시작하는 경우는 [자체 리뷰](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review.md)에서 실행했습니다. 48행 중 25행이 키를 되돌린 뒤에도 정리되지 않았습니다.
 - 실행하지 않은 검증: 실제 메모리 부족 상황입니다. 오류 주입으로만 확인했습니다.

@@ -69,3 +69,11 @@ New SOURCE_COMMIT: `8771bb6595330ef087cb47d68bd708b6fa3f6581`, one commit on top
 | N-1: wrong comment in `vacuum_finalize` | Corrected |
 
 Full debug ctest: 112 of 113 pass; only `test_oos_vacuum_server` fails. `cubrid-static-check`: 0 new findings. The review also reports an older defect, PRE-1, that this PR does not fix.
+
+## Second Greptile comment, N-2 (2026-12-23)
+
+New SOURCE_COMMIT: `1e57d7c5f9356ba6ac728f4905bdf809d16027cb`, on top of `8771bb6595`.
+
+A stand-alone vacuum that finds the handoff stopped now fails with `ER_VACUUM_BLOCK_HANDOFF_STOPPED` and the block number instead of `ER_OUT_OF_VIRTUAL_MEMORY`. No normal way to this path is known. A debugger set the stopped state in `cubrid vacuumdb -S`: it printed message 1456, and the next run and `checkdb` passed.
+
+Full debug ctest: 112 of 113 pass; only `test_oos_vacuum_server` fails. `cubrid-static-check`: 0 new findings.
