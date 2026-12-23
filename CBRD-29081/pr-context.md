@@ -19,3 +19,15 @@
 - Not done, needs approval: closing the carrier PR and opening the TC-only PR from a fork.
 - 2026-12-23 CI result: with_dml_1 (20.3 s), with_dml_2 (19.5 s) and with_ddl_2 (28.7 s) passed. The suite failed only on
   cbrd_25817 ("Timeout waiting for marker 'Result'"), the symptom of CBRD-29187, seen on other PRs since 2026-12-18.
+
+## TC-only PR
+
+- Approval: the user's message of 2026-12-23 asks to move the three scripts to a separate testcase-only Draft PR. Keep
+  CUBRID/cubrid#9458 open, do not merge or close tc/pr-9458 by hand, and do not rerun CI. Request hornetmj only when the
+  PR becomes ready.
+- Operation: create (draft). Source: vimkim/cubrid-testcases-private-ex, branch CBRD-29081 (absent on the remote before
+  the push). Target: CUBRID/cubrid-testcases-private-ex, base develop. Assignee: vimkim.
+- SOURCE_COMMIT: 746d1dde531614ce4f274d98dd613abcc31f29ac. Its tree is identical to fd98e94d5b on tc/pr-9458, which CI ran.
+  The commit SHA is different, so the two PRs do not share a merge-guard status.
+- Title: [CBRD-29081] Stabilize testcases for with_dml_1, with_dml_2 and with_ddl_2
+- Body: CBRD-29081/tc-pr-body.md
