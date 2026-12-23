@@ -44,3 +44,8 @@ Not approved: merging the TC-only PR; ask after the review approval.
    reviewer hornetmj requested.
 2. Closed CUBRID/cubrid#9458 without merging. The bot closed TC PRs private-ex#6122 and cubrid-testcases#5362 and
    deleted tc/pr-9458 in private-ex.
+
+## Merge and closing
+
+- 2026-12-23: hornetmj approved #6130 at 746d1dde5. With the user's approval it was squash-merged as 5afeb33632.
+- JIRA: posted jira-comment.md as comment 4782394 and moved CBRD-29081 to Resolved (Fixed), Fix Version/s guava.
