@@ -104,7 +104,7 @@ PR과 무관해 보인다는 사실이 PR의 CI 요구사항을 면제하지는 
 ## cubrid-tcr 기록
 
 - `check --ci-attempt --record`: 이번 실패를 signature `partition-extend-avg-rec-len` 에 연결했다.
-- note 1건: #8688 이후 연속 실패한다는 내용과 근거 run. 이 note에는 정정 전 수치(14/14)가 남아 있다.
+- note 1건: #8688 이후 연속 실패한다는 내용과 근거 run. 이 note(id 798)의 14/14는 정정 전 수치이며, 2026-12-24에 정정 note(id 801)를 추가했다.
 - link 1건: CBRD-26787, relation `suspected`.
 - 제안하는 규칙(승인 전, 등록하지 않음): id와 signature `partition-extend-avg-rec-len`, 이슈 CUBRIDQA-1821, `not_covered` "Any difference other than Avg_rec_len, or an Avg_rec_len outside 16..24".
 - 중복 확인: `cubrid-jira-dup candidate-find --json` 상위 20개에 이 TC를 다루는 CBRD 이슈는 없었다. 이 도구는 CBRD만 색인하므로 CUBRIDQA-1821은 `cubrid-tcr` 과 JIRA에서 직접 확인했다.

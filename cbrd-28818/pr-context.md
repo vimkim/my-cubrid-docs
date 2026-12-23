@@ -73,3 +73,11 @@ The head merges `develop` `637375a93c`. The one conflict was the deleted `test_n
 | `bug_bts_12003.sh` case 8 | `broker2` could not bind port 55512 (`Address already in use`), so the broker did not start and the later `cubrid broker stop` failed | none found |
 
 For `bug_bts_12003.sh`, the process that held the port is not known. Port 55512 is inside the default Linux range for outgoing connections (32768 to 60999), so a temporary connection may have used it. This is a hypothesis; the range in the CI container was not read. The PR does not change the code that binds the broker port. The four earlier failing runs in the index all belong to PR #7837 and failed in other cases (5, 15 to 18), so they are not the same failure.
+
+## Body correction of 2026-12-24
+
+The user asked for this body-only update of PR #9436 at head `ef224cfd4d`. The previous body said that all 17 checked runs with #8688 failed on `_06_partition_extend.sh`. That count was incomplete. The body now gives the count of 2026-12-23 23:04 KST: 28 failures and 2 passes with #8688, 0 failures and 17 passes without it. It calls #8688 a probable cause of the higher failure rate, with medium confidence. The source of the count is [ci-analysis-ef224cfd4d.md](ci-analysis-ef224cfd4d.md).
+
+- Body SHA-256 before: `3259212868ff23434bb9e51577d2c4100f18c792ca4dfc41cc7ae458b1308505`
+- Body SHA-256 after: `dfd8816bbd6ebd7cc68925e6920df869360f256de3550052ca851b5fb3042450`; the live body equals `pr-body.md`.
+- Title, state, head, base, reviewers, labels and the no-auto-merge marker did not change.
