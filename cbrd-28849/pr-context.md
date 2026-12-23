@@ -42,3 +42,15 @@ Docs integration: Tier 1, authorized; landed with git-tier1-land.
 | complexity flags | 1 |
 
 Disposition: `fileio_format` CCN 27 -> 33, length 159 -> 189. The growth is the DWB flush before the file is created and the error path of the final synchronization. Accepted; not a defect.
+
+## Publication record (2026-12-23)
+
+Confirmation: the user's answers of 2026-12-23 to the question dialog: publish the Draft PR now, update the JIRA title and body, and prepare a draft for the `restoredb -d` issue.
+
+- Body sha256 at upload `012cdc724d4021c890c5c74924a5344fc03906a242f872e83a2920f2d3e3b67f` (unchanged since review). Pushed `vk/CBRD-28849` = `602388fd6d` and created draft PR https://github.com/CUBRID/cubrid/pull/9439 (assignee vimkim, no reviewers). The live body equals `pr-body.md`.
+- JIRA CBRD-28849: title and description updated (verified exact), `Confirmed` -> `Analysis`. Priority unchanged.
+- TC PR https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6103 at `58e1a57edf` (one squashed commit, same files as `73ea33e2b`); title and body filled in, still Draft. https://github.com/CUBRID/cubrid-testcases/pull/5340 has no change and stays open.
+- The release build of `602388fd6d` passed the TC: 6 OK.
+- cubrid-pr-flow held CI because the engine branch was 10 commits behind the TC base. Merged `origin/develop` `f197186658` without a force-push: head `f1da81f7c4`, same patch id. The volume TCs passed again on its debug build (`cbrd_28849` 8 OK).
+- cubrid-pr-flow restarted on `f1da81f7c4`: `/run all` posted (https://github.com/CUBRID/cubrid/pull/9439#issuecomment-7983285516, watch request 333), self-review attempt 2 started, Greptile re-review requested.
+- Correction to the `restoredb -d` note above: the new JIRA draft is `issues/restoredb-up-to-date-one-hour-early.md` in my-cubrid-jira, not filed yet.

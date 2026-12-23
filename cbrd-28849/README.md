@@ -4,5 +4,5 @@
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
-| [pr-body.md](pr-body.md) | Body of the planned engine PR, not published yet | 2026-12-23 | 2026-12-23 | cubrid-pr-create draft for review |
+| [pr-body.md](pr-body.md) | Body of [CUBRID/cubrid#9439](https://github.com/CUBRID/cubrid/pull/9439) | 2026-12-23 | 2026-12-23 | cubrid-pr-create draft for review |
 | [pr-context.md](pr-context.md) | Source, target, proposed operations, relation to #9287, #8961 and #8544, verification and static-check dispositions | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |
