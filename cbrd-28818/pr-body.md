@@ -32,9 +32,10 @@ https://jira.cubrid.org/browse/CBRD-28818
 - 검증: GCC 11.5와 14.2는 외부 라이브러리까지 새로 빌드했고, GCC 8.5는 관련 오브젝트 321개의 컴파일만 확인했습니다.
 - Debug `ctest`는 101개 중 100개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함이며, Release에서도 실패합니다.
 - Release에서는 `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`도 실패합니다. 수정 전 테스트 코드로도 똑같이 실패합니다.
-- 회귀 테스트([run 51294795185](https://github.com/CUBRID/cubrid/actions/runs/51294795185), head `f7e87e51d0`): SQL은 통과했고, shell은 4,022건 중 2건이 실패했습니다. 이 PR은 두 실패와 관련된 세션 분배 코드나 broker 포트를 여는 코드를 바꾸지 않았으므로, PR과 무관한 실패로 추정합니다.
-  - `cbrd_28270`: 세션 하나가 다른 worker로 옮겨져 worker별 세션 수가 기대값과 달라졌습니다. CBRD-29295에서 다루는 간헐 실패와 증상이 같습니다.
-  - `bug_bts_12003`: broker 포트 55512가 이미 사용 중(`Address already in use`)이라 broker가 뜨지 않았습니다. 다른 연결이 이 포트를 잠시 쓴 것으로 추정하며, 어떤 프로세스가 썼는지는 확인하지 못했습니다.
+- 회귀 테스트([run 51331244530](https://github.com/CUBRID/cubrid/actions/runs/51331244530), head `ef224cfd4d`를 `develop` `e72c343e67`과 병합해 테스트): SQL, medium, SQL(CCI)은 모두 통과했고, shell은 4,027건 중 1건이 실패했습니다(30건은 건너뜀).
+  - `_06_partition_extend`: `SHOW HEAP CAPACITY`의 `Avg_rec_len`이 정답 24가 아니라 23으로 나왔습니다.
+  - 단순 간헐 실패가 아니라 `develop`에서 계속 나는 실패로 봅니다. #8688(CBRD-26787, `d3d26599d0`)이 들어간 `develop`을 기준으로 돈 run은 이 run을 포함해 확인한 17개가 모두 이 테스트에서 실패했고, 바로 앞 커밋을 기준으로 돈 17개는 모두 통과했습니다.
+  - 이 PR과는 무관한 것으로 추정합니다. 이 PR의 이전 head는 #8688이 들어가기 전 기준에서 이 테스트를 통과했고, 이 PR은 레코드 길이 계산이나 vacuum 코드를 바꾸지 않습니다. #8688 이후 값이 달라진 이유는 아직 확인하지 못했습니다. 고정값과 비교하는 테스트의 문제는 CUBRIDQA-1821에서 다룹니다.
 - HA 회귀 테스트와 Windows 빌드는 아직 확인하지 않았습니다. 새 테스트케이스는 없습니다.
 - CBRD-28961의 PoC(#9266)와 고친 곳이 겹칩니다. 이 PR이 먼저 반영되면 PoC를 rebase해야 합니다.
 
