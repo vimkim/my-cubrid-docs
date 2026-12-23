@@ -12,3 +12,5 @@
 | [code-review-coverage-attempt3.md](code-review-coverage-attempt3.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
 | [code-review-attempt4.md](code-review-attempt4.md) | Review of CUBRID/cubrid#9442 at head `0c73a2bab5`: F2 and F3 fixed; changes-required, 2 blocking (F4 prepared transaction keeps the server in `TO_BE_STANDBY`, TC-11 unstable testcase) | 2026-12-23 | 2026-12-23 | cubrid-code-review delta report for the cubrid-pr-flow review gate |
 | [code-review-coverage-attempt4.md](code-review-coverage-attempt4.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
+| [code-review-attempt5.md](code-review-attempt5.md) | Review of CUBRID/cubrid#9442 at head `205ee22842`: F4 and TC-11 fixed; no blocking defect, one P3 text error (TC-13); CI not finished | 2026-12-23 | 2026-12-23 | cubrid-code-review delta report for the cubrid-pr-flow review gate |
+| [code-review-coverage-attempt5.md](code-review-coverage-attempt5.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
