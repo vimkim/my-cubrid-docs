@@ -8,4 +8,6 @@
 | [pr-context.md](pr-context.md) | Source, target, proposed operations, relation to #9287, #8961 and #8544, verification and static-check dispositions | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |
 | [code-review.md](code-review.md) | Review of #9439 at `f1da81f7c4` and of its shell TC #6103: changes required, 3 blocking items (SC-1, T-1, T-2) | 2026-12-23 | 2026-12-23 | Self-review gate before the PR leaves draft |
 | [code-review-coverage.md](code-review-coverage.md) | Paths, roles, and checks behind the review | 2026-12-23 | 2026-12-23 | Show what the review covered |
+| [code-review-e1eb2585c9.md](code-review-e1eb2585c9.md) | Review of #9439 at `e1eb2585c9` and of its shell TC #6103: no blocking findings; SC-1, T-1, T-2, and SC-3 are fixed; two P3 items | 2026-12-23 | 2026-12-23 | Check the fixes of the previous review |
+| [code-review-e1eb2585c9-coverage.md](code-review-e1eb2585c9-coverage.md) | Paths, roles, and checks behind that review | 2026-12-23 | 2026-12-23 | Show what the review covered |
 | [ci-analysis.md](ci-analysis.md) | CI analysis (warning report) of #9439 at `f1da81f7c4`, gha-ci run 51272632276: two known flaky shell failures, evidence limits, rerun decision | 2026-12-23 | 2026-12-23 | Record why `test_shell` failed and what to do next |
