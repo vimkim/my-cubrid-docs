@@ -6,3 +6,5 @@
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Body of [CUBRID/cubrid#9439](https://github.com/CUBRID/cubrid/pull/9439) | 2026-12-23 | 2026-12-23 | cubrid-pr-create draft for review |
 | [pr-context.md](pr-context.md) | Source, target, proposed operations, relation to #9287, #8961 and #8544, verification and static-check dispositions | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |
+| [code-review.md](code-review.md) | Review of #9439 at `f1da81f7c4` and of its shell TC #6103: changes required, 3 blocking items (SC-1, T-1, T-2) | 2026-12-23 | 2026-12-23 | Self-review gate before the PR leaves draft |
+| [code-review-coverage.md](code-review-coverage.md) | Paths, roles, and checks behind the review | 2026-12-23 | 2026-12-23 | Show what the review covered |
