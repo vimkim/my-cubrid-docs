@@ -73,7 +73,7 @@ No normal way to this path is known, so a debugger set the stopped state at bloc
 The failures in the full `ctest`:
 
 - `test_oos_vacuum_server` fails at `test_oos_vacuum_server.cpp:361`, as [CBRD-29089](https://jira.cubrid.org/browse/CBRD-29089) describes for `develop`. It failed in every earlier round too.
-- `test_oos_concurrent_insert_1` passed its 60-second limit. It was slow, not stuck: all 8 sessions had run about 590 of 1,500 statements and were still working at the end. The median statement took 4 to 5 ms instead of 0.4 ms, and one pause of 13.7 s hit all sessions at once. A busy host is the likely cause, but this run did not record disk load.
+- `test_oos_concurrent_insert_1` ran over its 60-second limit and was stopped. It was slow, not stuck: all 8 sessions had run about 590 of 1,500 statements and were still working at the end. The median statement took 4 to 5 ms instead of 0.4 ms, and one pause of 13.7 s hit all sessions at once. A busy host is the likely cause, but this run did not record disk load.
 - `test_oos_concurrent_insert_2` and `_3` did not start, because the server of the first test was still running ("oosconcurdb is already running; refusing to stop it").
 
 Run without the rest of the suite, these three tests passed 3 times each, in 7 to 12 seconds. The [earlier comparison](code-review-minor-verification.md) showed the same slowdown in a build without this PR.
