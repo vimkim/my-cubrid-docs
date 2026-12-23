@@ -95,3 +95,23 @@ Findings are from [code-review-pr9423-6fd4b1780e.md](code-review-pr9423-6fd4b178
 - **Update**: `develop` (`154f8f4736`) was merged without conflicts and pushed without force. The PR's own patch did not change. The debug build and the two 3rdparty tests passed; the full `ctest` was not repeated.
 - **TC branches**: `develop` was merged into `tc/pr-9423` in both repositories (`5a0db94d81`, `d0afbf3a34`). Both TC PRs still change no file.
 - **CI**: `/run all` ([receipt](https://github.com/CUBRID/cubrid/pull/9423#issuecomment-7981273724)), run [51259745001](https://github.com/CUBRID/cubrid/actions/runs/51259745001). It was posted without `cubrid-pr-flow start`, so that the flow does not merge the PR before the user is told.
+
+## CI result, approval and the manager PR (2026-12-23 KST)
+
+- **CI at `314f65d0f3`**: run [51259745001](https://github.com/CUBRID/cubrid/actions/runs/51259745001) passed both builds, `test_sql`, `test_medium` and `test_sql_by_cci`. `test_shell` failed on two testcases. `cubrid-tc-health` classifies both as strict flaky and unrelated to the PR (`force_merge_eligible=true`, no blocking case).
+
+  | Testcase | Failure | Issue |
+  | --- | --- | --- |
+  | `check_option.sh` | case 62 | CBRD-28871 |
+  | `cbrd_28270.sh` | case 6 (S1) | CBRD-29295 |
+
+- **Approval**: `hornetmj` approved #9423 at `314f65d0f3`. No review thread is open.
+- **Manager PR**: `hornetmj` found that `server/build_cmake.sh` of the manager cannot find OpenSSL in a new build directory. [cubrid-manager-server#185](https://github.com/CUBRID/cubrid-manager-server/pull/185) makes it look in the new location first and in the old one next.
+- **#185 at `0d16e87ccb`**: also checks `libcrypto.a`, as `kisoo-han` asked. Seven build directory cases gave the expected result in a Rocky Linux 8.10 container (debug build). The built server was not started. All five checks passed and `kisoo-han` approved. `hornetmj` and `hwany7seo` have not reviewed it yet.
+
+User decisions:
+
+1. Merge #185 only after `hornetmj` reviews it.
+2. Do not rerun `test_shell` on #9423, and keep the head `314f65d0f3`. Request a force merge that cites the two flaky testcases.
+3. Merge order, as `hornetmj` [asked](https://github.com/CUBRID/cubrid/pull/9423#discussion_r5029686113): #185, the bot PR that updates the submodule commit, then #9423.
+4. No merge and no force-merge request until the user gives a separate instruction.
