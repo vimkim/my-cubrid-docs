@@ -48,3 +48,12 @@ The three failures of the full run:
 Not run: a real out-of-memory condition, and a restart without the TDE key.
 
 Merge check on 2026-12-23: no conflict in `vacuum.c` with #9127 (`a933a06741`) or #9350 (`bb18a1b69d`). #9127 already conflicts with `develop` in `server_support.c`.
+
+## Rebase and handoff to the review and CI flow (2026-12-23)
+
+The user approved `cubrid-pr-flow start` with the change to ready and the default reviewer request, and forbade the final merge and any merge or close of the TC PRs.
+
+- `cubrid-pr-tc-base-check` failed at `03705d2491`: `tc/pr-9447` of private-ex starts from the TC change of CBRD-28926, which `develop` got after the base of this branch. The branch was rebased onto `637375a93c`.
+- New SOURCE_COMMIT: `837e2d64e4a652b7532d59da4b04c5698dbd5668`. `git range-diff` shows only context changes.
+- Full debug ctest at the new commit: 112 of 113 pass. Only `test_oos_vacuum_server` fails, as on `develop`. `test_oos_concurrent_insert_1` and `_3` took 46 s with a host load near 100.
+- The body has the marker `<!-- no-auto-merge -->`, because the flow configuration of the host merges automatically. The marker blocks the automatic merge and the automatic force-merge request for this PR only.
