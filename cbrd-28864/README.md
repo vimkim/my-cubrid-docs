@@ -8,3 +8,5 @@
 | [pr-context.md](pr-context.md) | Source, target, verification and static-check record of the PR draft | 2026-12-23 | 2026-12-23 | Resume metadata for the PR draft |
 | [code-review.md](code-review.md) | Review of CUBRID/cubrid#9442 at head `0b05b2fe30`: changes-required, 3 blocking (F1 stuck `TO_BE_STANDBY` race, TC-1 and TC-2 rulebook breaches) | 2026-12-23 | 2026-12-23 | cubrid-code-review report for the cubrid-pr-flow review gate |
 | [code-review-coverage.md](code-review-coverage.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
+| [code-review-attempt3.md](code-review-attempt3.md) | Review of CUBRID/cubrid#9442 at head `b8d08a3045`: F1, TC-1 and TC-2 fixed; changes-required, 3 blocking (F2 slow maintenance switch, F3 commit stalls on an active master, TC-7 rulebook breach) | 2026-12-23 | 2026-12-23 | cubrid-code-review delta report for the cubrid-pr-flow review gate |
+| [code-review-coverage-attempt3.md](code-review-coverage-attempt3.md) | Coverage table for that review | 2026-12-23 | 2026-12-23 | Coverage record required by cubrid-code-review |
