@@ -9,3 +9,4 @@
 | [pr-body.md](pr-body.md) | Engine PR body (Purpose / Implementation / Remarks) | 2026-12-23 | 2026-12-23 | Draft PR description for upload |
 | [pr-context.md](pr-context.md) | PR draft context: source commit, target, operations, verification | 2026-12-23 | 2026-12-23 | Resume and audit the PR publication |
 | [code-review-pr9462-8ce4faabcf.md](code-review-pr9462-8ce4faabcf.md) | Code review of PR #9462 at `8ce4faabcf`: verdict, runtime probes, TC rulebook check, and older defects found nearby | 2026-12-23 | 2026-12-23 | Record the evidence behind the review comment |
+| [code-review-pr9462-c3fda94993.md](code-review-pr9462-c3fda94993.md) | Verification of the minor fixes in PR #9462 at `c3fda94993` | 2026-12-23 | 2026-12-23 | Confirm that the P3 notes are fixed without a new defect |
