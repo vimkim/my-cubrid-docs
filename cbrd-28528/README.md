@@ -1,0 +1,8 @@
+# CBRD-28528
+
+[CBRD-28528](https://jira.cubrid.org/browse/CBRD-28528): a failed page flush and a page change at the same time can lose an older committed change after a crash.
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | Body of the engine Draft PR | 2026-12-23 | 2026-12-23 | Text to upload to GitHub |
+| [pr-context.md](pr-context.md) | Source identity, operations and verification | 2026-12-23 | 2026-12-23 | Audit and resume PR publication |
