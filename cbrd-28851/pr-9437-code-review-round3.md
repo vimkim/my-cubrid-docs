@@ -62,9 +62,12 @@ Both findings have the same consequence. The database does not start under its o
   - PR: the header holds `.../ln/q1`, and `checkdb` fails with `Unable to interpret ".../q1" as a database.`
 - **Optional fix:** copy the current volume label before the dismount and restore that.
 
-## Read from source only, not run
+## Points added after publication
 
-These two points were added after the first publication of this report. Both come from reading the source. Neither was reproduced, so they are not counted as findings and the verdict does not change.
+These two points were added after the first publication of this report. They are not counted as findings and the verdict does not change. The user decided to leave both out of this PR.
+
+- The point about old core files comes from reading the source. It was not run.
+- The point about error exits was first described from the source, and that text had two errors. It said that the problem needs an I/O error, and that only volume 0 differs from the base. Both statements were wrong. The text below is corrected, and one of the exits was run on the base and on the PR.
 
 ### An old core file in `cases/` makes a scenario NOK
 
@@ -75,13 +78,23 @@ These two points were added after the first publication of this report. Both com
 - **Why it is not counted as a breach:** the bold rule sentence asks to check for core files and delete them, which the testcase does. The `cubrid deletedb` wrapper of CTP also searches the testcase directory and writes a NOK for any core file there, so an old file fails the run in either case. A stricter reading of the example is possible.
 - **Optional fix:** record the core files that exist before the command, and report and delete only the new ones.
 
-### An I/O error before the file rename leaves the new name in the header
+### An error before the file rename leaves the new name in the header
 
 - **Where:** [`log_page_buffer.c:11844-11866`](https://github.com/CUBRID/cubrid/blob/111f5321f8e1a44339b33e8c593ccb19d4fff4df/src/transaction/log_page_buffer.c#L11844-L11866). The error exits after `disk_set_link ()`, `pgbuf_flush_all ()` and `dwb_synchronize ()` go straight to `error`. The new restore covers only a failed `fileio_rename ()`.
-- **Trigger:** a flush or sync of a volume fails just before its file is renamed.
-- **Expected effect:** the header can keep the new name while the file still has the old one. On the base, the transaction abort wrote the old name back from the undo record. The consequence is the one of `E-03`: the database does not start under its old name until `_vinf` is written by hand.
-- **Limit:** it needs an I/O error. From volume 1 on, the link in the previous volume already names the new file, so the base is not expected to start without `_vinf` either.
-- **Optional fix:** restore the header name on these exits as well.
+- **Trigger without an I/O error:** `disk_set_link ()` runs from volume 1 on. It fails when the new names of the previous volume and the current volume do not fit together in the volume header. This needs a small database page and very long paths. With 4K pages the two names must be shorter than 3922 bytes together. With the default 16K page, two names of at most `PATH_MAX` (4096) bytes always fit.
+- **Trigger with an I/O error:** a flush or sync of a volume fails just before its file is renamed.
+- **Effect:** the header keeps the new name while the file has, or is moved back to, the old one. On the base, the transaction abort writes the old name back from the undo record. The consequence is the one of `E-03`: the database does not start under its old name until `_vinf` is written by hand. No data is lost.
+
+| Failing step | Base after the files are moved back | PR head after the files are moved back | Evidence |
+| --- | --- | --- | --- |
+| Link write at volume 1 (names too long) | Starts | Starts only with `_vinf` | Run, debug, 4K pages |
+| Flush or sync at volume 0 | Expected to start | Expected to start only with `_vinf` | Source |
+| Flush or sync at volume 1 or later | Not expected to start without `_vinf` | Not expected to start without `_vinf` | Source |
+
+In the last row the link in the previous volume already names the new file, and that link is not logged. So the builds differ at volume 0 and also at the link write of volume 1.
+
+- **Reproduction:** a two-volume database made with `--db-page-size=4096`, renamed with a control file into a directory whose path has 2295 characters. `renamedb` ends with `Absolute pathname for the database is too long`, combined length 4601, on both builds. After volume 0, the log and the key file are moved back, `checkdb`, `spacedb` and `csql` succeed on the base. On the PR head they fail with `Unable to interpret ".../n1" as a database`, and succeed with all 200 rows once `_vinf` is written.
+- **Optional fix:** check all new names before the first volume is changed, and restore the header name on the flush and sync exits as well. A restore after an I/O error can fail too. A restore of only the current volume does not cover the link failure at volume 1, because volume 0 is already renamed.
 
 ## Suggestions that are not defects
 
@@ -138,7 +151,7 @@ Format only: label truth, the bug path, placement, and known wrong results need 
 
 Judged by reading: the description of each scenario matches its checks, the testcase takes the bug path, and the placement, single file, setup checks, abort paths, cleanup and positive control follow the rulebook. It records no known wrong result.
 
-One reviewer raised two rule questions, and a third point about old core files that is described in [Read from source only, not run](#read-from-source-only-not-run). The coordinator judged that none is a breach. The two questions:
+One reviewer raised two rule questions, and a third point about old core files that is described in [Points added after publication](#points-added-after-publication). The coordinator judged that none is a breach. The two questions:
 
 - **`count_fatal_errors ()` reads every log under `$CUBRID/log`.** The rule asks for a grep "in the log of this database and this TC". The testcase compares the count before and after its own command, so older lines do not count, and CTP gives each testcase the installation for itself. The `cubrid deletedb` wrapper of CTP reads the same directory.
 - **Two `rm` lines appear both in `cleanup ()` and before Scenario A.** The rule is about a multi-step sequence. This is one step, deleting leftovers.
@@ -159,7 +172,7 @@ Limits:
 - A real power loss and `renamedb -E` were not tested.
 - The base was run on a debug build only, and so was `E-04`.
 - Row counts were checked on debug builds only. On the release build the seed query of the probes crashes `csql -S` before any rename; round 2 describes this crash.
-- The failed remount, the crash inside the new branch, and the two points in [Read from source only, not run](#read-from-source-only-not-run) were read, not run.
+- The failed remount, the crash inside the new branch, the point about old core files, and the flush and sync error exits in [Points added after publication](#points-added-after-publication) were read, not run.
 - The CI run of this head was pending and is not part of this verdict.
 - The local CTP checkout was 22 commits behind its `develop`.
 
