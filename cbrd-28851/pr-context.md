@@ -1,20 +1,22 @@
 # CBRD-28851 PR draft context
 
-- Ticket: CBRD-28851 (`Confirmed`, Minor)
-- Source: `CUBRID/cubrid` branch `CBRD-28851`, `SOURCE_COMMIT` `7872837c34e46fafcdf083d4853993dee4ae4448`, on `origin/develop` `ef1c2b9b929a1b4e5d061a81673d555c2d30ff8a`
+- Ticket: CBRD-28851 (`Analysis`, Minor) — https://jira.cubrid.org/browse/CBRD-28851
+- Source: `CUBRID/cubrid` branch `CBRD-28851`, `SOURCE_COMMIT` `edd81fd1c4bbb3fae15219d3ac9654e0a0fe3906`, rebased onto `origin/develop` `286f64cb2345` (initial commit before rebase was `7872837c34e46fafcdf083d4853993dee4ae4448` on `ef1c2b9b929a`)
 - Source push routing: `vk` (`github.com/vimkim/cubrid`), branch `CBRD-28851`
 - Target: `CUBRID/cubrid`, base `develop`. Operation: `create`
-- Proposed title: `[CBRD-28851] Skip RVDK_CHANGE_CREATION logging in offline volume rename`
+- Engine Draft PR: https://github.com/CUBRID/cubrid/pull/9437 (`#9437`, Draft, assignee `vimkim`)
+- Title: `[CBRD-28851] Skip RVDK_CHANGE_CREATION logging in offline volume rename`
 - Body: `cbrd-28851/pr-body.md` (no separate explanation document)
-- Testcase: `cubrid-testcases-private-ex` local branch `CBRD-28851` at `d7a34db722`, `shell/_06_issues/_26_2h/cbrd_28851/cases/cbrd_28851.sh`. No change for `cubrid-testcases`.
+- Private Shell TC PR: https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6098 (`#6098`, `tc/pr-9437` at `cb25b30d0310bb6f5113cbb5451e9af87e501a91`, `shell/_06_issues/_26_2h/cbrd_28851/cases/cbrd_28851.sh`, reviewer `hornetmj` requested)
+- Public SQL/Medium TC PR: https://github.com/CUBRID/cubrid-testcases/pull/5333 (`#5333`, `tc/pr-9437`, empty / no changes)
 
-## Proposed publication operations
+## Execution status
 
-1. `git push -u vk CBRD-28851` from the source worktree.
-2. Create a draft PR in `CUBRID/cubrid` (`vimkim:CBRD-28851` -> `develop`) with the title above and `pr-body.md`; assign `vimkim`.
-3. JIRA `CBRD-28851`: `Confirmed` -> `Analysis` (`Start Analysis`).
-4. After `TC Branch Sync` (`Create TC Branch (cubrid-testcases-private-ex)`) completes, cherry-pick `d7a34db722` to `tc/pr-<N>` in `cubrid-testcases-private-ex` without force-push, update TC PR title/body, and assign `hornetmj`.
-5. `cubrid-pr-flow start --pr <N> --ticket CBRD-28851 --json`.
+1. Pushed `vk CBRD-28851` and opened Draft PR `#9437` (`https://github.com/CUBRID/cubrid/pull/9437`).
+2. Transitioned JIRA `CBRD-28851` `Confirmed` -> `Analysis` (`Start Analysis`, transition id `21`).
+3. Waited for `TC Branch Sync` (`51254839984`), cherry-picked `d7a34db722` to `tc/pr-9437` (`cb25b30d0310bb6f5113cbb5451e9af87e501a91`), updated `#6098` title/body, and requested `hornetmj`.
+4. Rebased engine branch onto `origin/develop` (`286f64cb2345` -> `edd81fd1c4bb`), re-verified `debug_gcc`, and force-with-lease pushed to `vk CBRD-28851`.
+5. Confirmed `cubrid-pr-tc-base-check --pr 9437` (`aligned-latest`) and started `cubrid-pr-flow start --pr 9437 --ticket CBRD-28851` (`request_id: 324`, CI `/run all` receipt `https://github.com/CUBRID/cubrid/pull/9437#issuecomment-7980729420`, self-review `t7r`, Greptile requested, `cubrid-wf` state `PR_GATE`).
 
 Docs integration: Tier 1, authorized; landed with `git-tier1-land`.
 
@@ -29,7 +31,9 @@ Docs integration: Tier 1, authorized; landed with `git-tier1-land`.
 - After fix (`7872837c34`, release):
   - `release_gcc` (GCC 11.5): `src/transaction/log_page_buffer.c` compiled cleanly; full build stopped on pre-existing `origin/develop` `src/object/object_domain.c:3624` (`-Werror=return-local-addr`).
   - `release_clang19` (`RelWithDebInfo`, `-DNDEBUG -Werror`): build/install succeeded, `cbrd_28851.sh` 6/6 OK (attempt `261223-kezm8h6i`). (Note: `db_class` cross-join in the initial TC version hit a pre-existing Clang 19 O2 crash in `src/query/expr_batch.c:1542` `eb_add_str_leaf`, so the TC was updated to explicit `INSERT ... VALUES` 10 rows and re-verified on both `debug_gcc` and `release_clang19`.)
-- `cubrid-tc-rules-check` on `CBRD-28851` (`d7a34db722` vs `origin/develop`): `PASS: 0 error(s), 0 warning(s), 0 waived, 1 TC file(s) checked, 0 skipped`.
+- After rebase (`edd81fd1c4`, `debug_gcc`):
+  - `cbrd_28851.sh`: 6/6 OK (attempt `261223-bsr5k0lx`).
+- `cubrid-tc-rules-check` on `tc/pr-9437` (`cb25b30d03` vs `origin/develop`): `PASS: 0 error(s), 0 warning(s), 0 waived, 1 TC file(s) checked, 0 skipped`.
 
 ## Static check (`cubrid-static-check origin/develop 7872837c34`)
 
