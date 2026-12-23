@@ -71,3 +71,15 @@ Covered by `cubrid-vimkim.md` standing authorization (2026-12-23) and user appro
   - Direct F2 verification (`0c73a2bab5`, `debug_gcc`): 1-node standby, `max_connection_worker=4`, 16 `RO` broker CAS sessions -> `cubrid changemode -m maintenance` finished in `5172 ms`, `unclosed_err_hits=0`.
   - Direct F3 verification (`0c73a2bab5`, `debug_gcc`): 1-node active (`cubrid heartbeat start`), `max_connection_worker=1`, sync `copylogdb`, 6 `csql` churn loops over 20s -> `commits=492 stalls=0 max_gap_sec=0.599`.
   - `release_gcc` (`0c73a2bab5`): `boot_sr.c` and `server_support.c` compiled cleanly with 0 warnings, `cbrd_28864` PASS 1/1 (`261223-n27i5kn4`, Verdicts 1–7 all OK, `copylog_2h` count=21, clean `databases/`). Presets and `cub-workenv` restored to `debug_gcc`.
+
+## Review fix round (`205ee22842`, F4 + TC-11 + TC-12 + TC-6)
+
+- Addressed `cbrd-28864/code-review-attempt4.md` blocking findings F4 (2PC prepared loose-end transaction sticking `TO_BE_STANDBY` after client disconnect in `logtb_count_clients`), TC-11 (`prepare_db_and_copylog` waiting for `HA file status : SYNCHRONIZED` and retrying `applylogdb` in Scenario 2 if dropped early by `TO_BE_STANDBY` server), and minor items TC-6 (`applier_1h.conf` `ha_mode=off` comment), TC-12 (`Add shell testcase for ...` squash message & Scenario 1 vs 2 bullet split on PR #6106), plus Verdict 6 F4 coverage (`PREPARE TO COMMIT`).
+- Engine head: `205ee22842` (`src/transaction/log_tran_table.c`, `codestyle.sh` clean, `cubrid-static-check origin/develop HEAD` 0 new issues).
+- Private TC commit: `5aa06d59f1` on `origin/tc/pr-9442` (`cubrid-tc-rules-check --strict` PASS: 0 errors, 0 warnings).
+- Verification:
+  - Pre-fix `0c73a2bab5` (`debug_gcc`): `cbrd_28864` failed Verdict 6 (`261223-j_7jzwv4`, stuck in `to-be-standby`, all other verdicts 1–5 and 7–8 OK).
+  - Post-fix `205ee22842` (`debug_gcc`): `build-and-install` (0 warnings) + `ctest` (0 tests under `debug_gcc`), `cbrd_28864` PASS 1/1 across 3 consecutive runs (`261223-axljchre`, `261223-ehhshixc`, `261223-2zci54yt`, Verdicts 1–8 all OK, Scenario 2 `xtrace` `copylog_2h=23`, clean `databases/`, 0 coredumps).
+  - Direct F2 verification (`205ee22842`, `debug_gcc`): `elapsed_ms=5151`, `unclosed_err_hits=0`.
+  - Direct F3 verification (`205ee22842`, `debug_gcc`): `commits=713`, `stalls=0`, `max_gap_sec=0.253`.
+  - Post-fix `205ee22842` (`release_gcc`): full build-and-install with 0 warnings/errors in `build.log`, `cbrd_28864` PASS 1/1 (`261223-_sdy21a7`, Verdicts 1–8 all OK, `SYNCHRONIZED` + applier check intact). Presets and `cub-workenv` restored to `debug_gcc`.
