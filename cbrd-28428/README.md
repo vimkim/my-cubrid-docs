@@ -6,3 +6,5 @@ An interrupted stand-alone `VACUUM` statement reported success.
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | PR description with before and after results | 2026-12-23 | 2026-12-23 | Text of the engine PR |
 | [pr-context.md](pr-context.md) | Source revision, target, and verification evidence | 2026-12-23 | 2026-12-23 | Resume or audit the publication |
+| [code-review.md](code-review.md) | Code review of PR #9456 at `7e5b34542b`: old and new behavior per interrupt point, suggestions, limits | 2026-12-23 | 2026-12-23 | Record the review verdict and its evidence |
+| [code-review-coverage.md](code-review-coverage.md) | What each reviewer checked for PR #9456 | 2026-12-23 | 2026-12-23 | Show the scope behind the review verdict |
