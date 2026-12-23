@@ -1,5 +1,7 @@
 # Code review: CUBRID PR #9436 at `ba41e7c96a` (CBRD-28818)
 
+> **Correction (2026-12-23):** the GCC 11.5 and 14.2 builds below used bison 3.0.5. With RHEL 9's bison 3.7.4, the GCC 11.5 Release build fails, with or without this PR. See F-02 in the [review of `f7e87e51d0`](code-review-pr9436-f7e87e51d0.md#findings), which also supersedes this report.
+
 **Question:** does [PR #9436](https://github.com/CUBRID/cubrid/pull/9436) make the Release build (`-Werror`) pass with GCC 8, 11 and 14 without changing engine behavior?
 
 **Answer:** yes, within the inspected scope. Clean Release builds of the pinned head with every unit test finish with 0 compiler errors and 0 GCC warnings on GCC 8.5, 11.5 and 14.2. No blocking defect was found. One P3 documentation gap remains.
