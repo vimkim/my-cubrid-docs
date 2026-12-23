@@ -1,5 +1,26 @@
 # Code Review Report — CUBRID PR #9457 (CBRD-28528)
 
+## Minor-Verification Update (`7e231bacf0`, 2026-12-23 KST)
+
+- **Incremental Scope**: Verified commit [`7e231bacf0ef5e06233100c902aa7c6a787953a6`](https://github.com/CUBRID/cubrid/commit/7e231bacf0ef5e06233100c902aa7c6a787953a6) against the prior reviewed head `d5101f57278ebd4307d8514bd8b6c1bf9e5e692f` (base / merge-base `5d86d4e3a3b9eae79ed458eca6377064eff3c9bb`).
+- **Verdict**: `no-confirmed-findings` (`blocking_count: 0`, `follow_up_required: no`, `minor_findings: []`).
+- **Diff Summary (`d5101f5727..7e231bacf0`)**: Only [`unit_tests/oos/test_pgbuf_oldest_unflush_lsa_server.cpp`](https://github.com/CUBRID/cubrid/blob/7e231bacf0ef5e06233100c902aa7c6a787953a6/unit_tests/oos/test_pgbuf_oldest_unflush_lsa_server.cpp) changed (+26/-8 lines). `src/` is byte-for-byte identical to `d5101f5727`, so the prior `cubrid-static-check` (`0` new findings) and 3-specialist engine audit carry forward unchanged.
+- **Disposition of Prior Minor Items**:
+  - `MINOR-2` (`SYS-01`): **Resolved** — `read_only_volume` ([lines 92-135](https://github.com/CUBRID/cubrid/blob/7e231bacf0ef5e06233100c902aa7c6a787953a6/unit_tests/oos/test_pgbuf_oldest_unflush_lsa_server.cpp#L92-L135)) now initializes `m_saved_fd = -1` and `m_is_ready = false`, returns early if `m_fd < 0 || label == NULL` or `read_only_fd < 0`, and guards `dup2` on `m_is_ready` and `close(m_saved_fd)` on `m_saved_fd >= 0`. The `open`/`dup2`/`close` POSIX `fcntl` lock drop remains intentionally noted as harmless under `RUN_SERIAL TRUE`.
+  - `MINOR-3` (`SYS-02`): **Resolved** — `read_only_volume read_only (m_vpid.volid)` and `ASSERT_TRUE (read_only.is_ready ())` are now declared before `scope_exit join` in both `FailedFlushBetweenCheckAndStoreOfNewLsa` ([lines 223-241](https://github.com/CUBRID/cubrid/blob/7e231bacf0ef5e06233100c902aa7c6a787953a6/unit_tests/oos/test_pgbuf_oldest_unflush_lsa_server.cpp#L223-L241)) and `FailedFlushAfterStoreOfNewLsa` ([lines 292-302](https://github.com/CUBRID/cubrid/blob/7e231bacf0ef5e06233100c902aa7c6a787953a6/unit_tests/oos/test_pgbuf_oldest_unflush_lsa_server.cpp#L292-L302)), ensuring early fatal `ASSERT_*` unwind releases locks and joins worker threads before restoring `m_fd`.
+  - `MINOR-1` (`CONC-1` / `RS-01`): **Deferred by design** — `PGBUF_BCB::oldest_unflush_lsa` remains plain `LOG_LSA` (pre-existing unlocked read at `src/storage/page_buffer.c:5727`, hardware durability verified; keeping the 1-hunk fix preserves backport parity to `10.2`–`11.4`). Tracked as an optional `develop`-only follow-up note, not an open PR action item.
+- **Incremental Verification Evidence at `7e231bacf0`**:
+  - Isolated scratch Debug rebuild (`test_pgbuf_oldest_unflush_lsa_server`): exit `0`.
+  - `ctest --no-tests=error --output-on-failure -R "^(test_pgbuf_oldest_unflush_lsa_server|test_pgbuf_conditional_latch_server)$"`: exit `0` (`4/4` passed including `oos_setup_db` and `oos_cleanup_db`).
+  - `ctest --no-tests=error --output-on-failure --repeat until-fail:5 -R "^test_pgbuf_oldest_unflush_lsa_server$"`: exit `0` (`5/5` repeats passed).
+  - Release (`RelWithDebInfo`, `-Werror`, `-DUNIT_TEST_OOS=ON`) rebuild of `test_pgbuf_oldest_unflush_lsa_server.cpp.o`: exit `0`.
+  - `.github/workflows/codestyle.sh` (astyle 3.1): `0` diff lines on `unit_tests/oos/test_pgbuf_oldest_unflush_lsa_server.cpp`.
+  - Linked TC PRs (`CUBRID/cubrid-testcases#5361`, `CUBRID/cubrid-testcases-private-ex#6121`): rechecked live, both `changedFiles: 0`.
+
+---
+
+## Initial Full Review (`d5101f5727`, 2026-12-23 KST)
+
 - **Review Goal**: Review [CUBRID/cubrid#9457](https://github.com/CUBRID/cubrid/pull/9457) (`[CBRD-28528] Keep the older unflushed LSA when a page flush fails`) at its pinned head snapshot.
 - **Principal Result**: **No confirmed blocking defects** (`verdict: no-confirmed-findings`, `blocking_count: 0`, `follow_up_required: no`). Three non-blocking improvement notes (`P3` / test-hygiene / follow-up atomicity item) were recorded.
 
