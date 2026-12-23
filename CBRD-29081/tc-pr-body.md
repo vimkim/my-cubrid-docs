@@ -18,6 +18,7 @@ https://jira.cubrid.org/browse/CBRD-29081
 ## Remarks
 
 - 결과: 세 TC 합계로 release OK 28/28, debug OK 28/28
+- CI: [CUBRID/cubrid#9458](https://github.com/CUBRID/cubrid/pull/9458)의 `gha-ci`에서 세 TC가 모두 통과했습니다([실행 51295597580](https://github.com/CUBRID/cubrid/actions/runs/51295597580)). `test_shell` job은 다른 TC `cbrd_25817` 하나 때문에 실패했습니다. 이 TC는 12-18부터 다른 PR에서도 같은 증상으로 실패하며 [CBRD-29187](https://jira.cubrid.org/browse/CBRD-29187)에서 다룹니다. 간헐 실패라서 한 번 통과한 것이 문제가 사라졌다는 증명은 아닙니다.
 - 수정 전 TC는 로컬에서 적재가 느려 모두 OK입니다. 대신 loaddb가 끝난 뒤 `delete`를 실행하면 CI 실패와 같은 결과(`1 row affected`, 999999건)가 나옵니다.
 - 행을 1,000개나 100,000개로 줄여 적재를 빨리 끝내도 20회 모두 OK입니다. 반대로 `gate`를 바로 풀어 겹침을 없애면 6회 모두 새 검사가 NOK입니다(`with_dml_2` 기준, debug).
 - 같은 디렉터리의 `with_ddl_1`도 같은 방식으로 기다리지만, 겹치지 않아도 결과가 같고 CI 실패 이력이 없어 바꾸지 않았습니다.

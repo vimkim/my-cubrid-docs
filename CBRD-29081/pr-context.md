@@ -17,3 +17,5 @@
   Its body is tc-pr-body.md plus a carrier note and the squash-message block.
 - "/run shell" once: https://github.com/CUBRID/cubrid/actions/runs/51295597580
 - Not done, needs approval: closing the carrier PR and opening the TC-only PR from a fork.
+- 2026-12-23 CI result: with_dml_1 (20.3 s), with_dml_2 (19.5 s) and with_ddl_2 (28.7 s) passed. The suite failed only on
+  cbrd_25817 ("Timeout waiting for marker 'Result'"), the symptom of CBRD-29187, seen on other PRs since 2026-12-18.
