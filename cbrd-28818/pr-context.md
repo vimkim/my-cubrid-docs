@@ -43,3 +43,14 @@ Body SHA-256 at publication: `14f6f66b3df92de8f938209c4f570bb32eccd7b275a407b8e7
 | `cbrd_27594.sh` | CTE too small for a parallel scan after CBRD-28842 | [private-ex #6048](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6048) |
 
 The difference of `cbrd_28247.sql` was read in the `sql_by_cci` evidence only. The corrections have not been run with this PR. TC Merge Gate allows the merge; both TC PRs have no change.
+
+## CI result at `569fca7dec`
+
+[Run 51261053064](https://github.com/CUBRID/cubrid/actions/runs/51261053064), merged with `develop` `154f8f4736`. The head adds one line to `unit_tests/AGENTS.md`. Both builds, `test_medium`, `test_sql` and `test_sql_by_cci` passed, and the three testcases of the previous run passed. `test_shell` failed: 3997 passed, 30 skipped, 2 failed.
+
+| Testcase | Failure | Known issue |
+| --- | --- | --- |
+| `check_option.sh` case 62 | the file time comparison of the unload and the DDL; every other check of the case passed | CBRD-28871 |
+| `cbrd_25817.sh` | no procedure result within 20 seconds after `cub_pl` was killed | CBRD-29187 |
+
+Both testcases have passed and failed on the same commit in other runs of the last 14 days.
