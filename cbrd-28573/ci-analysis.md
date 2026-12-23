@@ -2,7 +2,7 @@
 
 > **This snapshot supports no regression conclusion and no root-cause conclusion.**
 > The evidence set is incomplete. `test_sql` has no validated summary, and the merge base has no CI run.
-> The report mode is `warning`.
+> The report mode is `warning`. A second collection at 12:04Z did not change this mode. See [Recollection](#recollection-at-1204z).
 
 ## Result
 
@@ -10,6 +10,8 @@
 - The failure text matches a registered signature. [CBRD-29295](https://jira.cubrid.org/browse/CBRD-29295) (Open) tracks this failure shape as flaky.
 - `test_medium` and `test_sql_by_cci` pass with validated evidence.
 - GitHub reports `test_sql` as successful, but the collector could not validate its evidence.
+  The raw files have an `ok` verdict for all 18,302 cases. The JUnit of shard 01 omits 18 of them because of CUBRIDQA-1693.
+- The classification for `cubrid-pr-flow` stays `incomplete_evidence`.
 - Do not rerun CI automatically. See [Actions](#actions).
 
 ## Identity
@@ -65,6 +67,34 @@ Two collections of this head exist. Each reports a different integrity error.
    - This is `failure-tracker` pattern #132. The evidence files were not changed.
 
 If the second error is removed, the first error can still prevent a validated `test_sql` summary.
+The 12:04Z collection confirmed this.
+
+### Recollection at 12:04Z
+
+This collection used a new, empty data directory, thus the retained `collect.log` files could not cause a conflict. CI was not run again.
+
+| Item | Value |
+|---|---|
+| Observation | `20261223T120410.979788714Z-616307-0`, outcome `incomplete` |
+| Exit codes | `collect` 4, `verify` 3, `collect-base` 3 |
+| `report_mode.py` | `mode: warning`, `regression_conclusions_allowed: false`, `comparison_scope: none` |
+| Validated suites | `test_medium`, `test_shell`, `test_sql_by_cci`, with the same counts as before |
+| `test_sql` | `collection_failed`: shard 01 JUnit omits 18 testcases that `summary_info` reports (3,561 against 3,543) |
+| Merge base | All four suites are still `not_observed` at `5d86d4e3a3` |
+
+**Unvalidated raw comparison of `test_sql`.** A script compared the `summary_info` rows with the JUnit names in the 10 retained shards.
+
+- `summary_info` has 18,302 rows, and all have the verdict `ok`. JUnit has 18,284 cases and no failure or error.
+- Nine shards agree. In shard 01, JUnit omits 18 cases and adds none. All 18 are below `_05_bug_fix/` and have the verdict `ok`.
+- The CI collect directory has an empty `failed.list` and the verdict `pass`.
+
+This comparison agrees with the GitHub success status. It is not a validated summary and does not change the report mode.
+
+**The defect is in the published files.** A new collection of this run cannot add the omitted JUnit cases.
+The correction, [cubrid-testtools#793](https://github.com/CUBRID/cubrid-testtools/pull/793), merged at 10:55Z on 2026-12-23.
+This run used test tools `6c35bb21a7`, before that merge. Only a run with the corrected test tools can show if the omission is gone.
+
+**`failure-tracker` #132 occurred again.** All four new `collect.log` files are the medium job log (`e2974bdf9216…`). The new directory had no earlier files, so the collector wrote the incorrect log itself.
 
 ## Validated evidence for the `test_shell` failure
 
@@ -119,7 +149,7 @@ CBRD-29295 has a hypothesis: workers send statistics at different intervals, so 
 
 1. **Do not start a same-head rerun for this failure.** `cubrid-tc-health` reports `likely_new: 0`. In that case the user's CI policy permits no automatic rerun. A rerun also does not supply the missing baseline.
 2. **Decide on the rule proposal below.** With an approved rule, `cubrid-tcr check` can return `known` for this signature.
-3. **For a full report,** correct the `test_sql` evidence defects (CUBRIDQA-1693 and `failure-tracker` #132) and get a CI run at `5d86d4e3a3`. Then collect again.
+3. **Do not collect this run again to get a full report.** The `test_sql` JUnit defect is in its published files. A validated `test_sql` summary needs a later run with cubrid-testtools#793. A comparison also needs a CI run at the merge base.
 4. **Continue the testcase or engine correction in CBRD-29295.** It has no assignee.
 
 ## Registry records
@@ -127,6 +157,7 @@ CBRD-29295 has a hypothesis: workers send statistics at different intervals, so 
 - Occurrence recorded with signature `cbrd28270-s1-busy-sessions-per-worker-changed`.
 - `cubrid-tcr note` added for this run.
 - No new link was necessary. CBRD-29295 already has the relation `tracks`.
+- The 12:04Z update made no `cubrid-tcr` write. `cubrid-tcr check` still returns `no_match`.
 - **Proposed rule, not approved and not written:** `cbrd-29295-s1`, for signature `cbrd28270-s1-busy-sessions-per-worker-changed`, issue CBRD-29295. It does not cover other NOK steps, a server exit or crash, a busy session without output, or worker counts that end more than 1 apart.
 
 ## Evidence files
@@ -137,3 +168,4 @@ Root: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/`
 - Failure: `providers/github-actions/runs/51298095432/attempts/1/test_shell/failures/shell_40_guava_cbrd_28270_cases_cbrd_28270_sh-48a72d8e6e/` below the head directory
 - Merge base: `commits/5d86d4e3a3b9eae79ed458eca6377064eff3c9bb/observations/20261223T112324.939932206Z-3117860-0/result.json`
 - Chronicle execution of this failure: 483455
+- 12:04Z collection: the same layout below `~/.local/share/cubrid-ci-data-recollect-pr9454/github-actions/CUBRID-cubrid/`
