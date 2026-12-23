@@ -63,4 +63,15 @@ One more debug run does not count. Its server did not start: `Out of virtual mem
 
 - I used no extra reviewers for a change of 8 lines. No budget limit was set.
 - Not run: a real power failure, restore, performance, the testcase on a release build, and the full regression suites. CI for this head had not finished when I wrote this.
-- The notes of the previous review on merging with #9287 and #8961 still hold.
+- The note of the previous review on merging with #9287 still holds. The one on #8961 needs the correction below.
+
+## Merging with #8961 (corrected after publication)
+
+The first version of this report said that the previous note on #8961 still holds. That was wrong: I had not repeated the trial merge. With #8961 at `6af016814569237b542db2830bdc7095af6c7557` there are now two conflicts, not one. The verdict does not change.
+
+| Function | Origin | Keep when resolving |
+| --- | --- | --- |
+| `disk_set_link` (`disk_manager.c`) | New, from `2fbab52594` | The `ASSERT_ERROR_AND_SET` block of this PR. Without it, SC-5 comes back. |
+| `pgbuf_rv_flush_page` (`page_buffer.c`) | Same as in the previous review | Both parts: the synchronization of temporary-purpose volumes from #8961, and the `dwb_synchronize` of this PR after it |
+
+`pgbuf_flush_and_wait` still merges into one copy. I did not build or run the merged tree.

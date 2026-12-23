@@ -36,7 +36,7 @@ https://jira.cubrid.org/browse/CBRD-28849
   - 지워진 볼륨과 같은 번호로 새 볼륨을 만들 때, DWB에 남은 옛 페이지가 새 볼륨을 덮어쓰지 않도록 먼저 DWB를 비웁니다. 이 부분은 코드로만 확인했습니다.
 - 리뷰할 부분: `fileio_format`의 DWB 우회와 복구 경로. DWB를 껐을 때 새 볼륨이 링크보다 늦게 fsync되는 기존 동작은 바꾸지 않았습니다.
 - #8961과의 관계
-  - 나중에 병합하는 쪽은 `pgbuf_rv_flush_page`의 충돌을 정리해야 합니다. `pgbuf_flush_and_wait`는 내용이 같아 자동으로 하나로 합쳐집니다.
+  - 나중에 병합하는 쪽은 `disk_set_link`와 `pgbuf_rv_flush_page`의 충돌을 정리해야 합니다. `pgbuf_flush_and_wait`는 내용이 같아 자동으로 하나로 합쳐집니다.
   - DWB가 켜져 있고 이전 볼륨이 임시 용도(`addvoldb -p temp`)이면 링크가 fsync되지 않습니다. 이 PR 이전부터 있던 문제이며 #8961이 해결합니다.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
