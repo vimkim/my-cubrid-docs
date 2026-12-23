@@ -40,3 +40,10 @@ cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
 - JIRA transition skipped: already `Analysis`. No reviewers requested.
 - TC Branch Sync opened cubrid-testcases#5358 and cubrid-testcases-private-ex#6118; both stay empty.
 - The first `cubrid-pr-flow start` was cut by a 110 s command limit after it posted the Greptile request and before it launched the self-review and CI. It was restarted with `--reset-review-attempts`.
+
+## Body revision (2026-12-23, head `c48dc6c21a`)
+
+- The body now names both failing `HeapRecdesGetOosRefsRejects*` cases and reports the full debug ctest of `c48dc6c21a`: 104/108. Both cases were recorded as failures at develop `5c72a93aee` (`cbrd-29065/pr-context.md`).
+- `test_oos_concurrent_insert_1` timed out twice with the database on `/home` (99.7% disk utilization, 14-18 ms per 4 KiB sync write). `_2` and `_3` refused to start because the server of `_1` still ran. With the database on NVMe the same command passed in 16, 15 and 13 s.
+- The JIRA comment on the changed verification plan was already live (posted from `my-cubrid-jira` `16f4cc9`), so it was not posted again.
+- `cbrd_27120`, `cbrd_27062` and `cbrd_27263` passed in CI run 51298095432. The only `test_shell` failure there is `cbrd_28270` (see `ci-analysis.md`).
