@@ -1,0 +1,11 @@
+# CBRD-29211: serial 부분 redo 레코드 길이가 실행마다 달라지는 문제
+
+- **JIRA**: [CBRD-29211](https://jira.cubrid.org/browse/CBRD-29211)
+- **관련 이슈**: [CBRD-28802](https://jira.cubrid.org/browse/CBRD-28802)
+
+## Documents
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | 엔진 PR 본문: 원인, 수정, 검증 결과 | 2026-12-23 | 2026-12-23 | PR 생성과 리뷰 |
+| [pr-context.md](pr-context.md) | PR 대상, 기준 커밋, 검증 근거 | 2026-12-23 | 2026-12-23 | PR 작업 재개와 근거 보존 |
