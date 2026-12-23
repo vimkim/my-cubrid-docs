@@ -87,3 +87,11 @@ Findings are from [code-review-pr9423-6fd4b1780e.md](code-review-pr9423-6fd4b178
 
 - `ncurses-static`, an older line of the same Dockerfile, is in neither the default repositories nor PowerTools, so the image still cannot be built. Not changed.
 - Full `ctest` with the fixes, before the merge: 102 of 103 passed; `test_oos_vacuum_server` failed as before. After the merge: debug build and the two 3rdparty tests passed.
+
+## Ready for review, and update to `314f65d0f3` (2026-12-23 KST)
+
+- **Ready for review**: the user approved a one-time exception to the `cubrid-pr-flow` gate, because the CI analysis of `17c457d980` was `incomplete_evidence`. The PR was opened, `hornetmj` was requested, and JIRA moved to `Develop`.
+- **Testcase fixes on `develop`**: cubrid-testcases#5318, cubrid-testcases-private-ex#6080 and #6048 are merged. They cover the four testcases that failed in run 51105180450.
+- **Update**: `develop` (`154f8f4736`) was merged without conflicts and pushed without force. The PR's own patch did not change. The debug build and the two 3rdparty tests passed; the full `ctest` was not repeated.
+- **TC branches**: `develop` was merged into `tc/pr-9423` in both repositories (`5a0db94d81`, `d0afbf3a34`). Both TC PRs still change no file.
+- **CI**: `/run all` ([receipt](https://github.com/CUBRID/cubrid/pull/9423#issuecomment-7981273724)), run [51259745001](https://github.com/CUBRID/cubrid/actions/runs/51259745001). It was posted without `cubrid-pr-flow start`, so that the flow does not merge the PR before the user is told.
