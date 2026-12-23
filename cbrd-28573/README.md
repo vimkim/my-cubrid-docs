@@ -1,0 +1,8 @@
+# CBRD-28573
+
+[CBRD-28573](https://jira.cubrid.org/browse/CBRD-28573): `pgbuf_ordered_fix()` and `pgbuf_ordered_callback()` release the dealloc protection of a held page on the BCB that has the page now, not on the BCB they registered it on. Follow-up of [CBRD-27263](https://jira.cubrid.org/browse/CBRD-27263).
+
+| File | What it contains | Created | Last modified | Why it was created |
+| --- | --- | --- | --- | --- |
+| [pr-body.md](pr-body.md) | Body of the engine PR | 2026-12-23 | 2026-12-23 | cubrid-pr-create material |
+| [pr-context.md](pr-context.md) | Source and target of the PR, operations, verification evidence and publication record | 2026-12-23 | 2026-12-23 | Resume metadata for the PR |

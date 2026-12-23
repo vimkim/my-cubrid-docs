@@ -1,0 +1,34 @@
+# CBRD-28573 PR draft context
+
+- Ticket: CBRD-28573 (Sub-task of CBRD-27193), JIRA status `Analysis`
+- Source: branch `CBRD-28573` of github.com/vimkim/cubrid (remote `vk`), `SOURCE_COMMIT` `5ce4900990dc6c85b46cb2a4c7a86aa7690814fd`, on `origin/develop` `5d86d4e3a3`. The remote branch does not exist yet.
+- Target: `CUBRID/cubrid`, base `develop`. Operation: create. No existing PR for this head.
+- Title: `[CBRD-28573] Release a held page's dealloc protection only on its BCB`
+- Body: `cbrd-28573/pr-body.md` (no separate explanation)
+- Docs task branch `cbrd-28573-pr`, integration branch `main`
+
+## Operations
+
+Authorization: the user's task message of 2026-12-23 ("`vk` 푸시·Draft PR 생성·정방향 JIRA 전이·... `cubrid-pr-flow start`(/run all)도 상시 승인되어 있으므로 중간 확인 없이 이어서 실행하세요") and the standing authorization of the same date in `cubrid-vimkim.md`.
+
+1. `git push vk CBRD-28573`
+2. Create the draft PR (`vimkim:CBRD-28573` -> `develop`), assignee `vimkim`
+3. JIRA transition skipped: already `Analysis`
+4. Hand off to cubrid-pr-flow; no reviewers requested, PR stays Draft
+
+## Verification evidence (local)
+
+- Before the fix (develop `637375a93c` engine with the new test, debug): 4 cases failed because the other request's protection was gone, 2 cases aborted at `page_buffer.c` 14229 and 14627 (`assert (false)`), 3 control cases passed.
+- After the fix: see below.
+- `71ade067d5` (same patch on `637375a93c`, `git range-diff` shows `=`): full debug ctest 107/108. The failure is `OosVacuumCodePathServer.HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute` (returns -1 instead of -1396) in `test_oos_vacuum_server`, recorded by earlier work as a develop failure since #8884. It was not rerun on an unmodified develop here.
+- `5ce4900990`: debug build and install; `test_pgbuf_ordered_refix_server` and `test_pgbuf_conditional_latch_server` passed; `test_oos_vacuum_server` without the known case, 17/17.
+- Release (RelWithDebInfo, local GCC 11.5): both page buffer tests passed (9/9, 4/4), about 220 repeats of the new test in 70 s without a failure. Two warnings outside this change (`object_domain.c` return-local-addr, `test_oos_sql_visible_version.cpp` sign-compare) stop the local `-Werror` build, so they were made non-fatal in the build cache only. No warning in the changed files.
+
+## Static check (637375a93c..71ade067d5, same patch)
+
+cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
+
+## Notes
+
+- PR #8972 (CBRD-28571, open, approved, conflicting) edits the hash search lines that this change removes. The JIRA analysis of 2026-12-05 settled the order: the later PR adapts to the one merged first.
+- No testcase repository change: every checked item needs a fixed thread order inside the page buffer, so all are in `unit_tests`.

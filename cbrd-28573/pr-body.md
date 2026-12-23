@@ -1,0 +1,31 @@
+https://jira.cubrid.org/browse/CBRD-28573
+
+## Purpose
+
+- `pgbuf_ordered_fix()`와 `pgbuf_ordered_callback()`은 페이지를 정해진 순서로 잡으려고, 이미 잡은 페이지를 잠시 놓았다가 다시 잡습니다. 놓은 동안 vacuum이 그 페이지를 지우지 못하게 BCB(메모리 버퍼 한 칸의 제어 정보)에 해제 방지 보호를 등록합니다.
+- AS-IS: 보호를 등록한 BCB가 아니라 "지금 그 페이지를 가진 BCB"에서 보호를 해제합니다. 놓은 사이 버퍼가 교체되면 다른 요청이 건 보호를 빼앗고, 오류로 끝날 때 페이지가 버퍼에 없으면 debug 빌드가 `assert (false)`로 중단됩니다.
+- TO-BE: 등록한 BCB를 기억하고, 그 BCB가 아직 같은 페이지를 가질 때만 해제합니다. CBRD-27263(#8820)이 요청 페이지에 넣은 규칙과 같습니다.
+
+## Implementation
+
+- `PGBUF_HOLDER_INFO`의 `prevent_dealloc`(bool)을 등록한 BCB 포인터 `avoid_dealloc_bcb`로 바꿨습니다.
+- 다시 잡은 뒤에는 잡은 BCB가 등록한 BCB와 같을 때만 해제합니다.
+- 오류 출구에서는 등록한 BCB를 잠그고 페이지가 같을 때만 해제합니다. 두 함수의 hash 재검색과 `assert (false)` 4개는 없앴습니다.
+- "잠그고 페이지를 확인한 뒤 해제"는 새 함수 `pgbuf_bcb_release_kept_avoid_dealloc()`에 모았습니다. #8820이 만든 같은 코드 두 곳도 이 함수를 부르며, 동작은 같습니다.
+- debug 전용 `pgbuf_fi_move_page()`는 보호를 옮길 때 포인터도 갱신합니다.
+
+## Remarks
+
+- 새 단위 시험 `unit_tests/oos/test_pgbuf_ordered_refix_server.cpp`는 sleep이나 오류 주입 코드 없이 스레드 순서를 고정합니다. 기존 시험의 `other_thread`는 `test_other_thread.hpp`로 옮겨 함께 씁니다.
+
+| 시험 (`ordered_fix`와 `ordered_callback` 각각) | 수정 전 (debug) | 수정 후 |
+|---|---|---|
+| 다른 BCB에서 다시 잡음 | 다른 요청의 보호가 사라짐 | 유지 |
+| 다른 BCB에 실린 뒤 인터럽트로 종료 | 다른 요청의 보호가 사라짐 | 유지 |
+| 버퍼에 없을 때 인터럽트로 종료 | `assert (false)`로 중단 | `ER_INTERRUPTED` 반환 |
+| BCB가 그대로임 | 자기 보호 해제 | 자기 보호 해제 |
+
+- debug와 release에서 새 시험 9건이 통과했습니다. debug 전체 `ctest`는 108개 중 107개가 통과했습니다. 남은 `test_oos_vacuum_server`는 이 PR과 무관한 OOS 레코드 해석 사례에서 실패하며, #8884 이후 develop에서도 실패한 기록이 있습니다. 그 사례를 뺀 17건은 통과했습니다.
+- 남은 제한: 같은 BCB에 같은 페이지가 다시 실리면 구별하지 못합니다. #8820과 같이 받아들인 위험이며 코드 주석에 적었습니다.
+- #8972(CBRD-28571)가 같은 오류 출구의 hash 검색 줄을 고칩니다. 이 PR이 먼저 병합되면 #8972의 그 두 곳은 필요 없어집니다.
+- 회귀 시험 저장소 변경은 없습니다. 이 결함은 내부 카운터에만 나타나 SQL이나 shell로 확정적으로 재현할 수 없습니다.
