@@ -1,21 +1,23 @@
 # PR Draft Context: CBRD-28863
 
-- **Status**: approved by the user on 2026-12-23 ("vk 포크 push와 Draft PR 생성을 승인합니다"), on condition that the material checks and the docs integration pass. Not yet published.
+- **Status**: approved by the user on 2026-12-23 ("vk 포크 push와 Draft PR 생성을 승인합니다"), on condition that the material checks and the docs integration pass. Published on 2026-12-23 as Draft PR [#9447](https://github.com/CUBRID/cubrid/pull/9447).
 - **Operation**: `create` (Draft PR)
 - **Target repository / base**: `CUBRID/cubrid` / `develop`
 - **Source repository / branch**: `vimkim/cubrid` (`vk`) / `CBRD-28863`
 - **SOURCE_COMMIT**: `03705d2491c2fe39bcf95e0733eefdba4fb40c22`, parent `683b9d6af7`. `origin/develop` is one commit ahead (`637375a93c`) and merges without conflict, so the branch was not rebased.
-- **Observed remote head**: branch absent on `vk`
+- **Observed remote head**: branch absent on `vk` before publication; now `SOURCE_COMMIT`
 - **Proposed title**: `[CBRD-28863] Keep log blocks when the vacuum buffer is full`
 - **Docs branch / integration branch**: `docs/cbrd-28863-pr` -> `main`
 - **Paths**: `cbrd-28863/pr-body.md`, `cbrd-28863/pr-context.md`
 - **TC repositories**: no changes
 
-## Operations
+## Operations (done)
 
 1. Push `CBRD-28863` to `vk`.
 2. Create the Draft PR, assigned to `vimkim`.
 3. JIRA `Confirmed` -> `Analysis` (standing authorization, forward only).
+
+Body SHA-256 at publication: `c97cefcde73dd1372c9924ea275bc60c024e69b047d1696a7086e4d64d6a24d3`. The body on GitHub is the same.
 
 Out of scope for this step, by the user's instruction: ready for review, merge. The CI and review handoff is not started, because it promotes the PR to ready.
 
