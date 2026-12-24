@@ -78,3 +78,13 @@ The user was shown both earlier answers (wait for #8961, or add the helper here)
 - TC `cbrd_28849` on `e1eb2585c9`, debug: 10 OK.
 - `git merge-tree` with #8961 (`6af0168145`): one conflict, in `pgbuf_rv_flush_page`. The helper merges into one copy.
 - Static check: no new finding; `fileio_format` as before.
+
+## Merge of #8961 (2026-12-24, local head `bc31ac5034`, not pushed)
+
+- develop `44aba607c7` merged into the branch. Conflicts in `disk_set_link` (kept the report of the real I/O error) and `pgbuf_rv_flush_page` (kept both synchronizations; a failure is only logged, as in #8961). The second one waits for the user's decision.
+- I/O error injected in the rollback, `addvoldb -S`, debug, DWB off: `dea9ad86b5`, which returns the error, stops on the assert in `log_rollback_record`. The merge shows the original I/O error, rolls the volume back, and restarts.
+- RH-1: DWB on, previous volume with temporary purposes: the link is synchronized before `_vinf`. It was not on `dea9ad86b5`.
+- SC-1, held checkpoint write, DWB off: `dea9ad86b5` 1 failure in 7 runs, the merge 0 in 13. The old build often writes the link by chance when the page is unfixed, so the counts alone prove little; `pgbuf_flush_and_wait` is identical to #8961.
+- TC `cbrd_28849`: debug 10 OK, release 6 OK. Six existing volume testcases: all OK. Static check: no new defect; `fileio_format` complexity as before.
+- With DWB on, a failed fsync of a volume in a DWB flush is ignored (`dwb_flush_block`). This is older than the PR.
+- Proposed, not published: `pr-body-r3.md` (body update) and `reply-beyondykk9.md` (reply to review comment 5040000927).
