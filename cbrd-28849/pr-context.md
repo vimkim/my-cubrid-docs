@@ -88,3 +88,11 @@ The user was shown both earlier answers (wait for #8961, or add the helper here)
 - TC `cbrd_28849`: debug 10 OK, release 6 OK. Six existing volume testcases: all OK. Static check: no new defect; `fileio_format` complexity as before.
 - With DWB on, a failed fsync of a volume in a DWB flush is ignored (`dwb_flush_block`). This is older than the PR.
 - Proposed, not published: `pr-body-r3.md` (body update) and `reply-beyondykk9.md` (reply to review comment 5040000927).
+
+## Merge of develop with #9287 (2026-12-28, local head `f1f09d2a5f`, not pushed)
+
+- #9287 merged on 2026-12-28 and is identical to the first commit of this branch, so the diff no longer has it. hornetmj approved `2fbab52594` and asked to keep both synchronizations in `pgbuf_rv_flush_page`; the merge keeps both.
+- Conflict in `fileio_format`: develop formats with a buffer on the stack (#9330). Two leftover frees of the old buffer were removed.
+- Repeated on `f1f09d2a5f`: TC `cbrd_28849` debug 10 OK and release 6 OK, six existing volume testcases OK, I/O errors in the rollback and in the new volume, RH-1, static check (no new defect). Not repeated: the held-write run for SC-1 and the performance runs.
+- Local builds use `WITH_CMSERVER=OFF`: `cub_manager` does not link on this host. Not related to this PR.
+- `pr-body-r3.md` updated for the merge of #9287. Still not published.
