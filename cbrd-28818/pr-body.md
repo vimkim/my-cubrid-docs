@@ -32,10 +32,10 @@ https://jira.cubrid.org/browse/CBRD-28818
 - 디스크, 로그, 통신 형식은 바뀌지 않습니다.
 - 검증(head `d246195406`): GCC 11.5와 14.2 Release 빌드가 단위 테스트까지 오류와 GCC 경고 없이 통과했고, 두 빌드에서 `test_eval_prop`도 통과했습니다. 외부 라이브러리까지 새로 빌드한 뒤, 마지막 커밋(`calloc ()` 수정)은 이어서 빌드했습니다.
 - 회귀 테스트([run 52229560987](https://github.com/CUBRID/cubrid/actions/runs/52229560987), 같은 head를 `develop` `418ad73eb6`과 병합해 테스트): shell, SQL, medium, SQL(CCI)이 모두 통과했습니다. shell은 4,075건 중 4,045건이 통과했고 30건은 건너뛰었습니다. 이전 run에서 실패한 `_06_partition_extend`도 테스트 수정(CUBRIDQA-1821) 뒤 통과했습니다.
-- 이전 head `ef224cfd4d`에서 확인하고 새 head에서 다시 실행하지 않은 것:
-  - GCC 8.5 Release 빌드(bison 3.0.4)가 단위 테스트까지 통과했습니다.
-  - Debug `ctest`는 138개 중 137개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함이며, Release에서도 실패합니다.
-  - Release에서는 `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`도 실패합니다. 수정 전 테스트 코드로도 똑같이 실패합니다.
+- 같은 head의 GCC 8.5 Release 빌드(bison 3.0.4)도 단위 테스트까지 경고 없이 통과했습니다.
+- `ctest`(142개): Debug(GCC 11.5)는 141개 통과, 1개 실패이고, Release(GCC 14.2)는 137개 통과, 3개 건너뜀, 2개 실패입니다. Debug에서 통과한 5개는 처음에 시간 제한을 넘겨 다시 실행했습니다.
+  - `test_oos_vacuum_server`(Debug, Release): CBRD-29089의 기존 결함이며, 이 head 이후 `develop`에 #9389로 수정이 들어갔습니다.
+  - `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`(Release): 수정 전 테스트 코드로도 똑같이 실패합니다.
 - HA 회귀 테스트와 Windows 빌드는 아직 확인하지 않았습니다. 새 테스트케이스는 없습니다.
 - CBRD-28961의 PoC(#9266)와 고친 곳이 겹칩니다. 이 PR이 먼저 반영되면 PoC를 rebase해야 합니다.
 

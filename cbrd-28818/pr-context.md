@@ -92,3 +92,9 @@ The user asked for this body-only update of PR #9436 at head `d246195406db25543f
 - The macro count changed from 116 to more than 120 (124 uses in `src` at the new head).
 - Body SHA-256 before: `dfd8816bbd6ebd7cc68925e6920df869360f256de3550052ca851b5fb3042450`
 - Body SHA-256 after: `f7ed971fa669c5ffe3bf43b26c1a88046f21eabd97fc8b47330c0d28268ce6bf`
+
+### Correction after the self-review
+
+The [review at `d246195406`](code-review-pr9436-d246195406.md) repeated the GCC 8.5 build and `ctest` at the new head, so the body now gives those results instead of the results at `ef224cfd4d`. `develop` #9330 conflicts with this head in `src/thread/thread_manager.cpp`; that merge is not made.
+
+- Body SHA-256 after: `a52ff6a8ce1c4c58978684d508f2a83bd8fde504003cb6651f11a499ae2778e5`
