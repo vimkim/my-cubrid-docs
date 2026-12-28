@@ -72,3 +72,21 @@ cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
 - `unit_tests/oos/test_pgbuf_conditional_latch_server.cpp`: both sides moved `other_thread` to a header, and only the include lines conflict.
 - No text conflict, but duplicate code: `test_other_thread.hpp` (this PR) and `test_server_other_thread.hpp` (#9457) define the same class.
 - `src/storage/page_buffer.c` merges without a conflict.
+- Resolved in the second develop merge. See the next section.
+
+## Second develop merge (2026-12-28, head `3bc5d629c8`)
+
+- `3bc5d629c8161138a874caf20cd26e09a893526d` merges develop `eb2e743e12` into `8e1e35a28e`. It was pushed to `vk/CBRD-28573` without force.
+- Conflicts: only the two unit test files above. `CMakeLists.txt` keeps both new tests. `test_pgbuf_conditional_latch_server.cpp` is now the same as in develop. `test_other_thread.hpp` is deleted, and `test_pgbuf_ordered_refix_server.cpp` includes `test_server_other_thread.hpp` of #9457.
+- The lines that the PR adds to `page_buffer.c` are the same as at the approved `c48dc6c21a`. Only the removed lines differ, because of #8972.
+- Debug (`debug_gcc_unit`): `test_pgbuf_ordered_refix_server` 9/9; `test_pgbuf_conditional_latch_server` 3 passed, 1 skipped by design; `test_pgbuf_oldest_unflush_lsa_server` 3/3; `test_oos_vacuum_server` 19/19; `test_oos_reference_errors` 14/14. Release: 9/9, 4/4 and 3/3 for the three page buffer tests. The full ctest was not run on this head.
+- `cubrid-static-check`: no new finding.
+- Both TC branches were synced to the develop commits that match the engine (cubrid-testcases `9f3e269eb3`, cubrid-testcases-private-ex `2b4bef03fd`). They have no changed files.
+- CI run 52245653896 (merged with develop `90176ec`): all six contexts passed.
+
+## Second body revision (2026-12-28)
+
+- Operation: update the body of #9454 only, after CI passed. The user approved this plan on 2026-12-28. The title, the state and the reviewers stay the same.
+- The live body before the update equaled the saved `pr-body.md`.
+- Changes: the header name, the test results of `3bc5d629c8`, and the #9457 conflict.
+- hornetmj gets one PR comment that asks for confirmation of the changes since `c48dc6c21a`. No review is requested again.

@@ -4,7 +4,7 @@
 > The evidence set is incomplete. `test_sql` has no validated summary, and the merge base has no CI run.
 > The report mode is `warning`. A second collection at 12:04Z did not change this mode. See [Recollection](#recollection-at-1204z).
 
-> **Later runs:** this report covers only run 51298095432. The current head `8e1e35a28e` passed every suite in run 52226267562. See [Later runs](#later-runs).
+> **Later runs:** this report covers only run 51298095432. The current head `3bc5d629c8` passed every suite in run 52245653896. See [Later runs](#later-runs).
 
 ## Result
 
@@ -180,3 +180,4 @@ These rows come from the GitHub status of each run. They are not validated evide
 |---|---|---|---|
 | 2026-12-24 | [51496295798](https://github.com/CUBRID/cubrid/actions/runs/51496295798) | `c48dc6c21a` | `test_shell` failed with one testcase, `check_option.sh` (tracked by [CBRD-28871](https://jira.cubrid.org/browse/CBRD-28871)); all other contexts passed |
 | 2026-12-28 | [52226267562](https://github.com/CUBRID/cubrid/actions/runs/52226267562) | `8e1e35a28e` (develop `418ad73eb6` merged) | all six contexts passed |
+| 2026-12-28 | [52245653896](https://github.com/CUBRID/cubrid/actions/runs/52245653896) | `3bc5d629c8` (develop `eb2e743e12` merged) | all six contexts passed |
