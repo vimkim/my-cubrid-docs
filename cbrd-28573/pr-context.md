@@ -63,6 +63,7 @@ cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
 - Operation: update the body of #9454 only. The title, the state and the reviewers stay the same. The user asked for this update on 2026-12-28.
 - The live body before the update equaled the saved `pr-body.md`.
 - Changes: #8972 is now described as merged, the test results are those of `8e1e35a28e`, and the four ctest failures of `c48dc6c21a` are shorter. #9389 (CBRD-29089, `5147afb6b2`) states that it fixes the consistent `test_oos_vacuum_server` failure. This was not run here.
+- Published on 2026-12-28 from docs commit `337bf5609a`. The live body equals `pr-body.md`. No reviewer was requested.
 
 ## New conflict with #9457 (observed 2026-12-28)
 
