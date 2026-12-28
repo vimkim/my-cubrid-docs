@@ -6,6 +6,7 @@ Release build failures (`-Werror`) with GCC 8.5, 11.5 and 14.2: Draft PR #9436.
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | Published body of PR #9436 | 2026-12-22 | 2026-12-28 | Human review before publication |
 | [pr-context.md](pr-context.md) | Source identity, verification, publication and CI results | 2026-12-22 | 2026-12-28 | Audit and resume PR publication |
+| [code-review-pr9436-d246195406.md](code-review-pr9436-d246195406.md) | Code review of PR #9436 at `d246195406`: no defect found, new conflict with `develop` | 2026-12-28 | 2026-12-28 | Review the third `develop` merge and the `ux_internal_lob_read ()` fix, and record the builds, tests and coverage limits |
 | [code-review-pr9436-ef224cfd4d.md](code-review-pr9436-ef224cfd4d.md) | Code review of PR #9436 at `ef224cfd4d`: no defect found | 2026-12-23 | 2026-12-23 | Review the second `develop` merge and the `eval_prop` fix, and record the builds, tests and coverage limits |
 | [code-review-pr9436-f7e87e51d0.md](code-review-pr9436-f7e87e51d0.md) | Code review of PR #9436 at `f7e87e51d0`: no blocking defect, one P3 about bison 3.7.4 | 2026-12-23 | 2026-12-23 | Review the `develop` merge and the fix of F-01, and record the builds, tests and coverage limits |
 | [code-review-pr9436-ba41e7c96a.md](code-review-pr9436-ba41e7c96a.md) | Code review of PR #9436 at `ba41e7c96a`: no blocking defect, one P3 | 2026-12-23 | 2026-12-23 | Record the findings, the GCC 8, 11 and 14 builds, test results and coverage limits |
