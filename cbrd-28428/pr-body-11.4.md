@@ -34,3 +34,10 @@ release 빌드에서 gdb로 중단 플래그를 세워 확인했습니다. 수�
 - `ctest -R test_vacuum_sa_interrupt`: 수정 후 debug와 release에서 통과, 수정 전 release에서 실패(SIGSEGV).
 - 기존 shell 테스트케이스 `cbrd_28196`, `cbrd_23712`, `cbrd_23881_vacuumdb_dump`, `cbrd_24882/vacuumdb`: debug 빌드에서 통과.
 - SQL·shell 테스트케이스는 추가하지 않았습니다. 중단을 이 시점에 정확히 맞추려면 오류 주입이 필요합니다.
+
+### CI 실패 원인
+
+CircleCI의 `build`는 통과했고 테스트 97건이 실패했습니다. 이 PR이 만든 실패는 아니라고 판단합니다.
+
+- `test_medium` 3건, `test_sql` 92건, `test_plcsql`의 `_01_general_serial`: 숫자 출력 형식만 답지와 다릅니다(예: 답지 `0E-15`, 실제 `0.000000000000000`). CI 설정만 바꾼 #9092에서도 같은 테스트가 같은 메시지로 실패했습니다. #9092는 원인을 테스트 도구 변경(CUBRID/cubrid-testtools#820)으로 설명합니다.
+- `test_plcsql`의 `cbrd-27633/05_derived_table_order_by_alias_and_union_group_by_alias`: 원인은 **추정**입니다. #8479(CBRD-27584의 11.4 백포트)가 아직 머지되지 않아 실패하는 것으로 보입니다. [테스트 작성자가 예고한 오류](https://github.com/CUBRID/cubrid-testcases/pull/4155#issuecomment-7372864903)(`-889`, 구문 오류)와 같습니다. #8479를 적용해 확인하지는 않았습니다.
