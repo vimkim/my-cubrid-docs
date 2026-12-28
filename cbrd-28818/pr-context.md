@@ -98,3 +98,11 @@ The user asked for this body-only update of PR #9436 at head `d246195406db25543f
 The [review at `d246195406`](code-review-pr9436-d246195406.md) repeated the GCC 8.5 build and `ctest` at the new head, so the body now gives those results instead of the results at `ef224cfd4d`. `develop` #9330 conflicts with this head in `src/thread/thread_manager.cpp`; that merge is not made.
 
 - Body SHA-256 after: `a52ff6a8ce1c4c58978684d508f2a83bd8fde504003cb6651f11a499ae2778e5`
+
+### Update for head `bcb1396bef`
+
+The head merges `develop` `111a57718a` (`c1d67d502a`, the `thread_manager.cpp` conflict keeps this PR's assert and cast and drops the heap area that #9330 removed) and defines `er_clear ()` in `test_json_builder.cpp` (`bcb1396bef`). The user approved adding the definition to this PR. Plain `develop` `77be509f66` fails to link that test in the same way.
+
+- GCC 8.5, 11.5 and 14.2 Release builds and the `ctest` counts come from the [review at `bcb1396bef`](code-review-pr9436-bcb1396bef.md).
+- [Run 52282533534](https://github.com/CUBRID/cubrid/actions/runs/52282533534), merged with `develop` `f4df07e71b`: both builds passed; shell 4060 passed and 30 skipped of 4090, SQL 18341, medium 975, SQL (CCI) 18341 passed.
+- Body SHA-256 after: `57251b20dbe163711be9c3d06cea80d02d596a0179686d6212c9ab1676a5b9b3`
