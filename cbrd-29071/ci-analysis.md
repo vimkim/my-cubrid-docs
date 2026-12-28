@@ -1,187 +1,192 @@
-# CI analysis of PR #9462 at `c3fda94993` (warning report)
+# CI analysis of PR #9462 at `b11af8d077`
 
-> **This snapshot supports no regression conclusion and no root-cause conclusion.**
-> The evidence set is incomplete. `test_sql` has no validated summary, and neither the merge base nor the tested base has a CI run.
-> The report mode is `warning`.
-
-Analysis date: 2026-12-23 (Asia/Seoul).
+Analysis date: 2026-12-28 (Asia/Seoul).
+This report replaces the analysis of the earlier head `c3fda94993`. See [Earlier snapshots](#earlier-snapshots).
 
 ## Result
 
-- `test_shell` is the only red suite. It has 3 failures in 4,026 cases.
-- Each failure has the symptom of an open flaky-testcase issue, and occurs on other PRs:
+- `test_shell` is the only red suite. It has 2 failures in 4,038 cases. The other three suites pass, and `cbrd_29071.sql`, the testcase of this PR, passes in `test_sql` and `test_sql_by_cci`.
+- The evidence of all four suites is validated. The merge base has a validated run, so a comparison is possible.
+- **No evidence shows that this PR causes either failure.** The comparison does not prove that the PR has no effect on them.
 
-| Testcase | Failed check | Issue |
-|---|---|---|
-| `check_option.sh` | 62 | [CBRD-28871](https://jira.cubrid.org/browse/CBRD-28871) (Confirmed) |
-| `_06_partition_extend.sh` | 1 | [CUBRIDQA-1821](https://jira.cubrid.org/browse/CUBRIDQA-1821) (Open) |
-| `cbrd_28270.sh` | 6 | [CBRD-29295](https://jira.cubrid.org/browse/CBRD-29295) (Open) |
+| Testcase | Merge base `6999c2b130` | Tested base `531e34d0c7` | Same PR head, earlier run | PR relation | Issue |
+|---|---|---|---|---|---|
+| `_06_partition_extend.sh`, check 1 | pass | **fail, same symptom** | pass | `unlikely`, high confidence | [CUBRIDQA-1821](https://jira.cubrid.org/browse/CUBRIDQA-1821) (Resolved) |
+| `apis_1125.sh`, case 19 | pass | pass | pass | `unlikely`, medium confidence | [CBRD-28420](https://jira.cubrid.org/browse/CBRD-28420) (Open) |
 
-- `test_medium` and `test_sql_by_cci` pass with validated evidence. The testcase of this PR, `cbrd_29071.sql`, passed in `test_sql_by_cci` shard 03.
-- GitHub reports `test_sql` as successful, but the collector could not validate its evidence.
-- There is no new-bug candidate.
-- **Next action:** do not rerun only to clear these failures. Continue the PR review, and decide on the three rule proposals below. See [Actions](#actions).
+- Both failures are `additional_on_head` against the exact merge base. That label means only that the merge-base run did not have them. It does not mean that the PR caused them.
+- For `_06_partition_extend.sh`, a `develop` commit without this PR fails with the same symptom.
+- For `apis_1125.sh`, no base run in this comparison fails. The conclusion depends on the history of other PRs and on the code scope.
+- **Next action:** do not change the PR for these failures. See [Actions](#actions).
 
 ## Identity
 
 | Item | Value |
 |---|---|
-| PR | [CUBRID/cubrid#9462](https://github.com/CUBRID/cubrid/pull/9462) (Draft), `[CBRD-29071] Restore the exact LOB file name on a partial rollback` |
-| Head | `c3fda94993c7006abaa45cc18dff14d7557b1ecf` |
-| Merge base | `d3d26599d0d4af7639a828539df5a46aab2f1f14` |
-| Tested engine | `716dc275a1e0fac828916345af3f51a0976e0a6a`, a temporary merge of the head and `9c63c1786c5d0f3a98191eaa5bf4c2f4b5d7c528` (tested base) |
-| Run | [51310075767](https://github.com/CUBRID/cubrid/actions/runs/51310075767), attempt 1, `cubrid-ci-watch` request 360 |
-| Shell testcases | `731306bbd435185ad42152e4ea80de1fa4684294`, a merge of `d7e3ee69b4` (`tc/pr-9462`, no changed files) and `25d65cd1c7` |
-| SQL and medium testcases | `f1f1ada64336e8a267b3e1f18b2ac06e4357a04a`, a merge of `7ad6b07b32` (`tc/pr-9462`) and `3381560207` |
-| Test tools | `6c35bb21a7af4c588c1f6f913553e39ee1cb7ea3` (`develop`) |
+| PR | [CUBRID/cubrid#9462](https://github.com/CUBRID/cubrid/pull/9462) (Open, not a draft), `[CBRD-29071] Restore the exact LOB file name on a partial rollback` |
+| Head | `b11af8d0779ee8ac0e964d7059a3fb3476dc7c27`, a merge of `develop` into `c3fda94993` |
+| Merge base | `6999c2b130b9918861aed0f12b6975954539a361` |
+| Tested engine | `f9648c80bd6535a5f6b5d55585e1524290ef84e6`, a temporary merge of the head and `531e34d0c71abac31ded256dacf687871d9913be` (tested base) |
+| Run | [51501202227](https://github.com/CUBRID/cubrid/actions/runs/51501202227), attempt 1, 2026-12-24 |
+| Shell testcases | `630d16e6bbdfecc84f894702a0f2c0f5c1158e03`, a merge of `7f69c3a91d` (`tc/pr-9462`, no changed files) and `9dce9f8511` |
+| SQL and medium testcases | `4d206c91b8c22eabe9f951b06ccbe3fab2c11006`, a merge of `a9e1f12221` (`tc/pr-9462`) and `c23b93fcbb` |
+| Test tools | `df75ed59d03fbf3dfe59cd93401b011623a3f960` (`develop`) |
 | Collector | `cubrid-ci 0.2.0 (86a083ee9cb2, release)` |
-| Observation | `20261223T122511.771942919Z-1624008-0`, outcome `incomplete` |
+| Observation | `20261228T044351.851730480Z-299704-0`, outcome `complete` |
+| Report mode | `full`, `comparison_scope: validated_cases_only` |
+
+The lines that the PR adds and removes are the same at `c3fda94993` and at `b11af8d077`. Only the merged `develop` commits differ.
 
 ## Suite states
 
-| Suite | CI status | Collection state | Summary | Planned | Passed | Failed | Errors | Skipped |
-|---|---|---|---|---|---|---|---|---|
-| `test_medium` | success | completed | validated | 975 | 975 | 0 | 0 | 0 |
-| `test_shell` | failure | completed | validated | 4,026 | 3,993 | 3 | 0 | 30 |
-| `test_sql` | success | collection_failed | absent | unknown | unknown | unknown | unknown | unknown |
-| `test_sql_by_cci` | success | completed | validated | 18,314 | 18,314 | 0 | 0 | 0 |
+| Suite | CI status | Summary | Planned | Passed | Failed | Errors | Skipped |
+|---|---|---|---|---|---|---|---|
+| `test_medium` | success | validated | 975 | 975 | 0 | 0 | 0 |
+| `test_shell` | failure | validated | 4,038 | 4,006 | 2 | 0 | 30 |
+| `test_sql` | success | validated | 18,318 | 18,318 | 0 | 0 | 0 |
+| `test_sql_by_cci` | success | validated | 18,318 | 18,318 | 0 | 0 | 0 |
 
-`cubrid-ci collect` exited with 4 and `cubrid-ci verify` exited with 3.
-`report_mode.py` returned `mode: warning`, `regression_conclusions_allowed: false` and `comparison_scope: none`.
+The earlier report could not validate `test_sql`. That limitation does not apply to this run.
 
-## Acquisition ledger
+## Comparison with the merge base
 
-| Suite | Shards | Note |
+### Runs compared
+
+All four runs are validated by `cubrid-ci verify`, use the debug build recipe `-m optdebug` for the shell suite, and split the suite into 50 shards.
+
+| Role | Engine | Run | `test_shell` result |
+|---|---|---|---|
+| Head under analysis | head + `531e34d0c7` | [51501202227](https://github.com/CUBRID/cubrid/actions/runs/51501202227) | 2 failures in 4,038 |
+| Merge base | `6999c2b130` | [51367973003](https://github.com/CUBRID/cubrid/actions/runs/51367973003) | 0 failures in 4,028 |
+| Tested base | `531e34d0c7` | [51806580088](https://github.com/CUBRID/cubrid/actions/runs/51806580088) | 4 failures in 4,038 |
+| Same head, earlier run | head + `6999c2b130` | [51369896560](https://github.com/CUBRID/cubrid/actions/runs/51369896560) | 1 failure in 4,028 (another testcase) |
+
+The merge base and the earlier run give the closest test of the PR change. Their engines differ only by this PR.
+
+### What the comparison confirms
+
+| Fact | `_06_partition_extend.sh` | `apis_1125.sh` |
 |---|---|---|
-| `test_medium` | 1 retained | |
-| `test_shell` | 50 retained | Shards 00, 13 and 38 have the failures |
-| `test_sql` | 10 retained | Raw files exist, but they give no suite verdict |
-| `test_sql_by_cci` | 10 retained | |
+| Result at the merge base, without the PR | pass (shard 01) | pass (shard 00) |
+| Result with the PR on the merge base | pass | pass |
+| Result at the tested base, without the PR | fail (shard 29). Line 221 is the only difference: `Avg_rec_len` is 23 and the answer has 24. The head fails with the same values | pass (shard 11) |
+| Testcase directory in both testcase parents of the head run, and in the merge-base and tested-base runs | identical Git tree `c2011a663b` | identical Git tree `8a1bc8876d` |
+| `cubrid-jdbc` revision at the head, merge base and tested base | identical, `556fcbfde3` | identical, `556fcbfde3` |
+| Test tools | same revision as the merge base. The tested base has one more commit, which changes only `CUBRID_install_test/` and `README.md` | same |
 
-The collection used 0 of 536,870,912 bytes of the binary budget.
+From these facts:
 
-**Diagnostic for `test_sql` (`integrity`, `identity_or_integrity`):** shard 01 JUnit omits 18 testcases that `summary_info` reports (3,543 against 3,561).
-All 18 are below `sql/_05_plcsql/_01_testspec/_05_bug_fix/`.
-This has the form of the known tool defect [CUBRIDQA-1693](https://jira.cubrid.org/browse/CUBRIDQA-1693). It is not evidence of a failure in this PR.
+- The PR does not make either testcase fail each time. With the PR, each testcase passed once and failed once.
+- The `_06_partition_extend.sh` symptom exists on `develop` without this PR.
 
-## Validated evidence for the `test_shell` failures
+### What the comparison does not confirm
 
-For all three failures:
+- **The failure rates.** Each engine has one run. One pass at the merge base does not show that a testcase is stable there. One failure at the head does not show a change of rate.
+- **An effect of the PR on `apis_1125.sh` from a base run.** No base run in this comparison has this failure. This comparison alone cannot exclude the PR.
+- **The effect of the nine `develop` commits after the merge base.** The failing engine contains them, and the earlier run does not. For `_06_partition_extend.sh`, the tested base shows that the PR is not necessary for the failure. It does not show which commit, if any, changes the rate.
+- **The runner conditions.** The logs do not record how the runner resolves `localhost.`, or how far vacuum has progressed.
+- **The engine and testcase merges as Git objects.** `f9648c80bd` and `630d16e6bb` are not pushed. Their sources were read from the merge parents.
+- **A controlled repeat.** No testcase was run locally for this report, and no CI rerun was started.
 
-- Baseline classification: `uncomparable` (no baseline run).
-- PR relation: `unknown` under this report mode.
-- `cubrid-tcr` verdict: `no_match` (no approved rule).
-- The testcase directory is equal in both parents of the tested testcase merge.
+### Failure reconciliation
 
-### `check_option.sh`, check 62
+| Class | Against the merge base | Against the tested base |
+|---|---|---|
+| Observed on both | 0 | 1: `_06_partition_extend.sh` |
+| Additional on head | 2: `_06_partition_extend.sh`, `apis_1125.sh` | 1: `apis_1125.sh` |
+| Uncomparable | 0 | 0 |
+| Base only | 0 | 3: `cbrd_27950_cas.sh`, `check_option.sh`, `cbrd_28270.sh` |
 
-`shell/_39_fig_cake/cbrd_25282/check_option/cases/check_option.sh`, shard 00, job 158513570691. The other 62 checks are OK.
+`test_medium`, `test_sql` and `test_sql_by_cci` have no failures at the head, the merge base or the tested base.
 
-**Observed.** Check 62 runs `unloaddb` and `ALTER TABLE` together. The trace shows that:
-
-- `lockdb` showed the `ALTER` waiting for the schema lock.
-- `unloaddb` and both `ALTER` commands returned 0, and `dd.err` was empty.
-- Both tables unloaded 1,000,000 rows, each with 2 or more fetchers.
-- Only the last condition failed: `[ ddl_tbl_d1.rc -nt dd.rc -o ddl_tbl_d2.rc -nt dd.rc ]`. The three files were written in the same 1-second wait.
-
-The failure text says "a hang, an error, or rows missing". The trace shows none of these.
-
-**Explanation in CBRD-28871 (inference, not reproduced here).** `unloaddb` releases its lock before its process ends. The `ALTER` can finish in that interval, so the file times do not prove the order.
-
-**Falsifier.** A failure where the `ALTER` did not wait for the lock, or where rows are missing, disproves this explanation.
+## Failures
 
 ### `_06_partition_extend.sh`, check 1
 
-`shell/_32_features_930/issue_12506_show_heap_header/_06_partition_extend/cases/_06_partition_extend.sh`, shard 13, job 158513571213.
+`shell/_32_features_930/issue_12506_show_heap_header/_06_partition_extend/cases/_06_partition_extend.sh`, shard 18, job 159165750141.
 
-**Observed.** One line of the `SHOW HEAP` output differs from the answer, at line 221: `Avg_rec_len` is 23 and the answer has 24.
+**Observed.** One line of the `SHOW HEAP` output differs from the answer: `Avg_rec_len` is 23 and the answer has 24. The earlier head `c3fda94993` failed with the same values.
 
-**Explanation in CUBRIDQA-1821 (inference, not measured).** Vacuum removes the insert MVCCID from records. The average length then depends on how far vacuum has progressed.
+**Cause recorded in CUBRIDQA-1821 (from the issue, not measured in this run).** Vacuum removes the 8-byte insert MVCCID from records. The average becomes 23 when vacuum has processed only the first records. That depends on whether the `INSERT` crosses a vacuum log block boundary. The issue comments report a local reproduction of this dependency on the log position.
 
-**Falsifier.** A run with vacuum stopped that still gives a value other than 24 disproves this explanation.
+**Fix.** [cubrid-testcases-private-ex#6263](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6263) makes the testcase accept 16 to 24. It was merged on 2026-12-28 as `8444ef0bd1`, after this run. The testcases of this run do not contain it.
 
-### `cbrd_28270.sh`, check 6
+**Falsifier.** A value outside 16 to 24, a difference in another line, or a failure that remains with `8444ef0bd1` disproves this explanation.
 
-`shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh`, shard 38, job 158513571584. The other 18 checks are OK.
+### `apis_1125.sh`, case 19
 
-**Observed.** The busy sessions per connection worker changed from `11 10 10 10` to `10 11 10 10` between 20 and 30 seconds, and then stayed the same. All sessions continued to run queries, and the server process did not change.
+`shell/_06_issues/_26_2h/apis_1125/cases/apis_1125.sh`, shard 15, job 159165749895. The other 44 cases are OK.
 
-**Explanation in CBRD-29295 (hypothesis, not measured).** Workers send statistics at different intervals. The load difference can look large enough for a short time to move one session.
+**Observed.** `_19_trailing_dot_host_name` connects to `localhost.` (with a trailing dot) two times. Both connections return `-21013 Cannot connect to a broker`. The second one uses `useSSL=true`, which does not verify the certificate. The cases that connect to `localhost` pass.
 
-**Falsifier.** A failure where the workers sent statistics at equal intervals disproves this explanation.
+**Explanation in CBRD-28420 (inference, not confirmed there or here).** The runner does not always resolve `localhost.` to a loopback address. The error text has no cause exception, so the logs do not separate a name resolution error from a refused connection.
+
+**Falsifier.** A failure where `getent ahosts localhost.` gives a loopback address on the same runner disproves this explanation. A failure of a `localhost` case at the same time also does.
 
 ### Scope of the PR
 
-The PR changes the LOB file rename in `tx_lob_locator_clear ()`, adds `es_move_file ()` and `xes_posix_move_file ()`, and removes unused LOB locator helpers. The changed branch runs only on a rollback to a savepoint or of a system operation, for a transaction that has LOB locators.
+The PR changes how `tx_lob_locator_clear ()` restores a LOB file name on a partial rollback. It also adds `es_move_file ()` and `xes_posix_move_file ()`, and removes unused LOB locator helpers. The changed branch runs only for a transaction that has LOB locators.
 
-- The tables of check 62 have only `INT` and `VARCHAR` columns.
-- The directories of the other two testcases contain no LOB type name.
-- The PR does not change heap, vacuum, connection worker or `unloaddb` code.
+- The directories of both testcases contain no LOB type name, `SAVEPOINT` or `ROLLBACK`.
+- The PR does not change heap, vacuum, broker, CAS or JDBC code.
 
-These facts do not replace a baseline run.
-
-## Merge-base and tested-base comparison
-
-`cubrid-ci collect-base` exited with 3. All four suites are `not_observed` at the merge base `d3d26599d0`, so the baseline is `unavailable`.
-A separate collection for the tested base `9c63c1786c` gave the same result.
-Each search covered all commit statuses and check runs of the exact commit. It did not scan all workflow runs.
-A missing baseline is not a baseline pass.
-
-The tested base has two commits after the merge base: `7b4dfe122d` (CBRD-28527, checkpoint) and `9c63c1786c` (CBRD-27763, multi-statement text). Their effect on these testcases is unknown.
+This is a source argument. It supports `unlikely`. It is not a runtime test.
 
 ## History and registry context
 
-This section is context. It does not change the report mode or the baseline classification.
+This section is context. It does not change the baseline classification.
 
-`cubrid-tcc 0.3.0` returned `SEEN_BEFORE` for all three testcases. The counts are distinct runs with an ID above 48,300,000,000 (about 2026-12-09 and later). They include this run and count every failure of the testcase, not only the same check.
+`cubrid-tcc 0.3.0` returned `SEEN_BEFORE` for both testcases. The counts are distinct runs that completed from 2026-12-14 to 2026-12-28, include this run, and count every failure of the testcase.
 
-| Testcase | FAIL | PASS | Other failure logs read, same symptom | Same engine with FAIL and PASS |
+| Testcase | Runs with a failure | Failing PRs | Failure logs read, same symptom | Same engine with FAIL and PASS |
 |---|---|---|---|---|
-| `check_option.sh` | 146 | 1,122 | 8 of 8 | `35d3cc5d41` (PR #9369): FAIL 51279598945 and 51299200014, PASS 51316389763 |
-| `_06_partition_extend.sh` | 15 | 1,247 | 7 of 7 | `4037f93b3f` (PR #9349): FAIL 50999716326, PASS 51010277466 |
-| `cbrd_28270.sh` | 149 | 1,024 | 7 of 7 | `1c747f1c79` (PR #7566): FAIL 51243714337, PASS 51275285284 |
+| `_06_partition_extend.sh` | 288 of 1,338 | 164 | 2 of 2, both on `develop` commits | `3104417cc1` (PR #8961): FAIL 51317687299, PASS 51341363318 |
+| `apis_1125.sh` | 79 of 1,312 | 56 | 8 of 8 | `1c747f1c79` (PR #7566): PASS 51243714337 and 51469916159, FAIL 51275285284 |
 
-- **PRs of the logs read:** `check_option.sh`: #8094, #9059, #9369 (2 runs), #9443, #9447, #9457, #9460. `_06_partition_extend.sh`: #9059, #9315, #9349, #9435, #9442, #9457, #9460. `cbrd_28270.sh`: #7566, #9012, #9342, #9436, #9443, #9454, #9460.
-- **Limit of the symptom check:** for `check_option.sh`, the other logs were matched by the failed check only. The last condition was read only for this run.
-- **`check_option.sh` fails more often now.** An existing `cubrid-tcr` note records an increase from 1 of 105 on 2026-12-14 to 20 of 112 on 2026-12-22. The cause is unknown.
-- **`cubrid-tc-health` (cached snapshot, tested engine matched):** `flaky: 3`, `likely_new: 0`, `all_pr_unrelated: true`. This is a statistical label, not an attribution.
-- **Duplicate check:** `cubrid-jira-dup candidate-find` completed on 9,309 CBRD issues for each symptom. It found no other issue for the same testcase symptom. It does not index CUBRIDQA. The link to CUBRIDQA-1821 comes from `cubrid-tcr`.
-- **Index gap:** `cubrid-tcr` suggested a date-window sync from 2026-12-11 to 2026-12-23. It was not run. Chronicle has no testcase revision for these three executions.
-
-## Unknowns
-
-- The `test_sql` testcase counts and verdicts, apart from the GitHub success status. This includes `cbrd_29071.sql` in that suite.
-- The results of the three testcases at the merge base and at the tested base.
-- The vacuum progress and the worker statistics intervals during this run. The logs do not record them.
+- **`_06_partition_extend.sh` on ancestors of the merge base:** `d3d26599d0` ([51368015369](https://github.com/CUBRID/cubrid/actions/runs/51368015369)) and `9c63c1786c` ([51368002962](https://github.com/CUBRID/cubrid/actions/runs/51368002962)) both fail with 23 against 24. These two logs come from Chronicle and were not verified with `cubrid-ci`.
+- **`apis_1125.sh` logs read:** PRs #8914, #8975, #9252, #9461, #9479, #9556 and two dispatch runs (51806574351, 51967574959). In each one, only case 19 fails, with `-21013`.
+- **`cubrid-tc-health` (cached snapshot, tested engine matched):** `flaky: 2`, `likely_new: 0`, `all_pr_unrelated: true`. This is a statistical label, not an attribution.
+- **Duplicate check:** not run, because both failures already have a tracking issue in `cubrid-tcr`.
+- **Index gap:** `cubrid-tcr` suggested a date-window sync from 2026-12-24 to 2026-12-28. It was not run. Chronicle has no testcase revision for these executions.
 
 ## Actions
 
-1. **Do not rerun only to clear these failures.** `/run rerun 51310075767` is technically possible: the head is the same and no case is unrun. The standing policy sets automatic reruns for flaky failures to 0 per head.
-2. **Continue the PR review.** If the PR is Open and its reviews are complete, use the merge handoff for PR-unrelated failures. That handoff makes its own check.
-3. **Decide on the rule proposals below.** With approved rules, later runs identify these failures without a new analysis.
-4. **Fix the testcases under their issues.** For check 62, CBRD-28871 already proposes to remove the file-time condition.
-5. **Get validated `test_sql` evidence** after the fix of CUBRIDQA-1693 is in the test tools.
+1. **Do not change the PR for these failures.** No evidence connects them to the PR.
+2. **Do not rerun only to clear these failures.** The standing policy sets automatic reruns for flaky failures to 0 per head. A rerun is a decision for the PR owner.
+3. **`_06_partition_extend.sh`: no more work here.** A later run whose testcases include `8444ef0bd1` must not show this symptom. If it does, reopen CUBRIDQA-1821.
+4. **`apis_1125.sh`: continue in CBRD-28420.** The issue proposes to log `getent ahosts localhost.` before case 19. That log would confirm or disprove the explanation.
+5. **Decide on the rule proposal below.**
 
 ## Registry records
 
-- The three occurrences were recorded with the existing signatures `check-option-62-fetchers-ddl`, `partition-extend-avg-rec-len` and `cbrd28270-s1-busy-sessions-per-worker-changed`. No signature, link or note was added.
-- `cubrid-tc-health refresh --wait` did not finish in 60 seconds and was stopped. The dashboard can show the new records later.
-- **Proposed rules, not approved and not written:**
+- The two occurrences were recorded with the existing signatures `partition-extend-avg-rec-len` and `apis-1125-19-trailing-dot-host`. No signature, link or note was added.
+- **Proposed rule, not approved and not written:**
 
 | Rule ID | Signature | Issue | Not covered |
 |---|---|---|---|
-| `cbrd-28871-check-option-62` | `check-option-62-fetchers-ddl` | CBRD-28871 | Any other failed check, a hang, missing rows, a nonzero exit code, a non-empty `dd.err`, a crash |
-| `cubridqa-1821-partition-extend-avg-rec-len` | `partition-extend-avg-rec-len` | CUBRIDQA-1821 | Any other differing line, a value outside 16 to 24, a crash, an `Internal Error` |
-| `cbrd-29295-cbrd28270-s1-moved` | `cbrd28270-s1-busy-sessions-per-worker-changed` | CBRD-29295 | S2 checks, a final spread above 1, a stalled session, a server restart, a crash |
+| `cbrd-28420-apis-1125-19` | `apis-1125-19-trailing-dot-host` | CBRD-28420 | Any other failed case, an error other than `-21013`, a crash |
 
-The signature for check 62 matches only the failure text. That text is the same for a real hang or missing rows, so a reader must still check the trace.
+- The earlier report proposed rules for CUBRIDQA-1821 and CBRD-29295. Those issues are now Resolved and Closed, so this report withdraws the two proposals. The proposal for CBRD-28871 is not related to this run and stays open.
+
+## Earlier snapshots
+
+| Head | Run | Tested base | `test_shell` failures |
+|---|---|---|---|
+| `b11af8d077` | [51369896560](https://github.com/CUBRID/cubrid/actions/runs/51369896560), 2026-12-23 | `6999c2b130` | 1 in 4,028: `hide_cubrid_replay.sh`, check 1 |
+| `c3fda94993` | [51310075767](https://github.com/CUBRID/cubrid/actions/runs/51310075767), 2026-12-23 | `9c63c1786c` | 3 in 4,026: `check_option.sh`, `_06_partition_extend.sh`, `cbrd_28270.sh` |
+
+- **Run 51369896560:** the other three suites pass. `hide_cubrid_replay.sh` passes at the merge base and in run 51501202227. [CUBRIDQA-1830](https://jira.cubrid.org/browse/CUBRIDQA-1830) (Resolved) describes it as a testcase that looks for a very short process with `ps`. This report did not analyze that failure further.
+- **Run 51310075767:** the full report is in the history of this file at commit [`d0069fe0`](https://github.com/vimkim/my-cubrid-docs/blob/d0069fe0/cbrd-29071/ci-analysis.md). At that time, no base run existed. `check_option.sh` and `cbrd_28270.sh` pass at `b11af8d077` in both runs, and fail at the tested base `531e34d0c7` without this PR.
 
 ## Evidence files
 
 Root: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/`
 
-- Head: `pr-9462/c3fda94993c7006abaa45cc18dff14d7557b1ecf/manifest.json` and `observations/20261223T122511.771942919Z-1624008-0/result.json`
-- Failures: `providers/github-actions/runs/51310075767/attempts/1/test_shell/failures/` below the head directory
-- Merge base: `commits/d3d26599d0d4af7639a828539df5a46aab2f1f14/observations/20261223T123042.371362941Z-1649001-0/result.json`
-- Tested base: `commits/9c63c1786c5d0f3a98191eaa5bf4c2f4b5d7c528/`
-- Chronicle executions of this run (first 12 digits of the JUnit SHA-256): 484988 `16bf2a370665` (`check_option.sh`), 485001 `5083d779bcb4` (`_06_partition_extend.sh`), 485026 `91b43429776c` (`cbrd_28270.sh`)
+- Head: `pr-9462/b11af8d0779ee8ac0e964d7059a3fb3476dc7c27/observations/20261228T044351.851730480Z-299704-0/result.json`
+- Failures: `providers/github-actions/runs/51501202227/attempts/1/test_shell/failures/` below the head directory
+- Same head, earlier run: `observations/20261223T181528.707727410Z-221600-0/result.json` below the head directory
+- Merge base: `commits/6999c2b130b9918861aed0f12b6975954539a361/observations/20261228T044931.157915238Z-381639-0/result.json`, baseline `validated_exact`
+- Tested base: `commits/531e34d0c71abac31ded256dacf687871d9913be/observations/20261228T044608.444041502Z-326294-0/result.json`
+- Chronicle executions of this run: 496801 (`apis_1125.sh`), 496804 (`_06_partition_extend.sh`)
+
+The first two `collect-base` attempts were stopped because their Git fetch was slow. The missing PR head commit was then copied from a local clone into the Git cache of the collector. The third attempt completed. The CI evidence itself was not changed.
