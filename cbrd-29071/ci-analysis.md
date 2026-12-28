@@ -155,17 +155,21 @@ This section is context. It does not change the baseline classification.
 2. **Do not rerun only to clear these failures.** The standing policy sets automatic reruns for flaky failures to 0 per head. A rerun is a decision for the PR owner.
 3. **`_06_partition_extend.sh`: no more work here.** A later run whose testcases include `8444ef0bd1` must not show this symptom. If it does, reopen CUBRIDQA-1821.
 4. **`apis_1125.sh`: continue in CBRD-28420.** The issue proposes to log `getent ahosts localhost.` before case 19. That log would confirm or disprove the explanation.
-5. **Decide on the rule proposal below.**
+5. **Read the log when the rule below returns `known`.** The rule cannot exclude another failed case in the same log.
 
 ## Registry records
 
-- The two occurrences were recorded with the existing signatures `partition-extend-avg-rec-len` and `apis-1125-19-trailing-dot-host`. No signature, link or note was added.
-- **Proposed rule, not approved and not written:**
+- The two occurrences were recorded with the existing signatures `partition-extend-avg-rec-len` and `apis-1125-19-trailing-dot-host`.
+- **Active rule, approved by `vimkim` on 2026-12-28 after this analysis:**
 
 | Rule ID | Signature | Issue | Not covered |
 |---|---|---|---|
-| `cbrd-28420-apis-1125-19` | `apis-1125-19-trailing-dot-host` | CBRD-28420 | Any other failed case, an error other than `-21013`, a crash |
+| `cbrd-28420-apis-1125-19-21013` | `apis-1125-19-localhost-dot-21013` | CBRD-28420 | Any other failed case, an error other than `-21013`, a crash |
 
+- The signature requires two texts: `_19_trailing_dot_host_name-19 : NOK` and `ERROR -21013 Cannot connect to a broker[CAS INFO-localhost.:`. It matches all 9 `apis_1125.sh` failure logs that `cubrid-ci` keeps locally.
+- **Limit of the rule:** if another case fails together with case 19, the rule still returns `known`. Read the log for other `NOK` lines.
+- **Retired rule:** `cbrd-28420-apis-1125-19` was active for 13 minutes on the same day. Its signature `apis-1125-19-trailing-dot-host` matched every case 19 failure, whatever the error was.
+- **Side effect:** `cubrid-tcr` cannot remove the old signature, and both signatures match this failure. `check --record` then records nothing. Use `signature attach --signature apis-1125-19-localhost-dot-21013` for a new occurrence.
 - The earlier report proposed rules for CUBRIDQA-1821 and CBRD-29295. Those issues are now Resolved and Closed, so this report withdraws the two proposals. The proposal for CBRD-28871 is not related to this run and stays open.
 
 ## Earlier snapshots
