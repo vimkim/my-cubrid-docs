@@ -90,4 +90,13 @@ New SOURCE_COMMIT: `99f1434abe1be4f6d5e7ae98bc2b7c4533f997fd`, on `6249fbd06d`. 
 
 ## Merge of `develop` on 2026-12-28
 
-Head `5d571e3f13` merges `develop` at `eb2e743e12`. `develop` took error code -1456 (CBRD-28848, #9330). The codes of this PR moved to -1457 and -1458, and `ER_LAST_ERROR` to -1459. The codes in the sections above are those of the earlier heads. The only change of the PR body is these two numbers.
+Head `5d571e3f13` merges `develop` at `eb2e743e12`. `develop` took error code -1456 (CBRD-28848, #9330). The codes of this PR moved to -1457 and -1458, and `ER_LAST_ERROR` to -1459. The codes in the sections above are those of the earlier heads. The first change of the PR body was these two numbers. The second change, on the same day, gives the Test Plan the results of this head.
+
+Results at `5d571e3f13`:
+
+- Full debug ctest: 116 of 117 pass, in two runs that together cover all 117 tests. The 31 tests about vacuum passed 31 of 31. The run without the vacuum tests, with 4 parallel jobs, passed 89 of 90. Four setup and cleanup tests are in both runs. The host load was near 350.
+- The failure is `test_oos_update_reuse_rollback`, `TransactionRollbackKeepsTheChains` (`test_oos_update_reuse_server.cpp:755`). The two copies of the row differ only in the insert MVCCID of the header, so vacuum probably removed it between the two reads. The record of PR #8956 has the same failure (`cbrd-28614/code-review-pr8956-d9ceb9b/evidence/ctest-update-reuse-verbose-failure.txt`), and that build does not have this change. This PR does not change the test.
+- Alone, with a new database for each run, that test passed 4 of 4. An earlier try with `ctest --repeat until-fail` failed with -670 (unique violation), because the repeats keep the database and the rows of the run before. That result is about the method, and the PR body leaves it out.
+- `test_oos_vacuum_server` passes since the merge brought CBRD-29089 (#9389). `test_oos_concurrent_insert_2` passed in 34 s.
+- CI run 52245479291 merged `develop` `90176ec` into this head: shell, SQL, medium and SQL by CCI pass. The shell suite includes `cbrd_27966` and `cbrd_28286`.
+- Not run again at this head: the release reproduction, the mutations and the restart without the TDE key.

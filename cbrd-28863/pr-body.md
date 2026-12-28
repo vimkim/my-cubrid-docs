@@ -22,15 +22,20 @@ https://jira.cubrid.org/browse/CBRD-28863
 
 ### Test Plan
 
-모두 로컬 결과입니다. release 재현과 shell 결과는 `develop`에 다시 리베이스하기 전 커밋의 것입니다. 그 뒤에는 메시지, 오류 코드, 주석, 테스트만 바꿨습니다.
+현재 커밋 `5d571e3f13`의 결과입니다.
+
+- debug 전체 `ctest`(로컬): 117개 중 116개 통과, 1개 실패입니다. vacuum 관련 시험과 나머지로 나눠 실행했습니다.
+  - 추가한 `ctest` 4개는 통과했습니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다.
+  - `test_oos_update_reuse_rollback`(시험의 경합으로 추정): 한 번 실패했습니다. DB를 새로 만들어 따로 4번 다시 돌리면 모두 통과했습니다. 실패한 비교에서는 행 헤더의 insert MVCCID(행을 넣은 트랜잭션 번호)만 빠져 있어, 행을 두 번 읽는 사이에 vacuum이 지운 것으로 보입니다. 이 변경이 없는 PR 8956의 빌드에서도 [같은 비교가 실패한 기록](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28614/code-review-pr8956-d9ceb9b/evidence/ctest-update-reuse-verbose-failure.txt)이 있습니다.
+  - 이전에 실패로 적었던 `test_oos_vacuum_server`와 `test_oos_concurrent_insert_2`는 통과했습니다. `test_oos_vacuum_server`는 `develop`에서 병합한 CBRD-29089(#9389)로 고쳐졌습니다.
+- CI([실행 결과](https://github.com/CUBRID/cubrid/actions/runs/52245479291)): 이 커밋에 `develop` `90176ec`를 합친 빌드에서 shell, SQL, medium, CCI SQL이 모두 통과했습니다. 기존 shell `cbrd_27966`, `cbrd_28286`도 포함됩니다.
+
+아래는 이전 커밋의 로컬 결과이며 현재 커밋에서 다시 실행하지 않았습니다. 그 뒤 이 PR에서는 메시지, 오류 코드, 주석, 테스트만 바꿨고 `develop`을 병합했습니다.
 
 - release 재현(50만 행 삭제, vacuum 주기 12초): 남은 행이 178,265개에서 0개가 됐고 `checkdb`가 정상입니다.
-- 추가한 `ctest` 4개는 통과했습니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다. block을 버리던 동작으로 되돌리면 서버 테스트 3개가 실패합니다.
-- 기존 shell `cbrd_27966`, `cbrd_28286`은 통과했습니다.
-- debug 전체 `ctest`: 현재 커밋에서 116개 중 114개 통과, 2개 실패입니다.
-  - `test_oos_vacuum_server`(원인 확인): 이 변경이 없는 `develop`(`683b9d6af7`)에서도 똑같이 실패합니다. CBRD-29089(#9389)가 다루는 결함입니다.
-  - `test_oos_concurrent_insert_2`(디스크 지연으로 추정): 60초 시간 초과입니다. 멈춘 문장은 없고, INSERT 한 문장의 중간값이 1ms에서 46ms로 고르게 느려졌습니다. 그때 디스크 사용률은 약 80%였습니다. 따로 3회 돌리면 매번 6~7초에 통과합니다. [이전 커밋의 비교](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review-minor-verification.md)에서는 이 PR이 없는 빌드도 똑같이 60초를 넘었습니다.
+- block을 버리던 동작으로 되돌리면 추가한 서버 테스트 3개가 실패합니다.
 - TDE 키 파일 없이 한 번 재시작하는 경우는 [자체 리뷰](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28863/code-review.md)에서 실행했습니다. 48행 중 25행이 키를 되돌린 뒤에도 정리되지 않았습니다.
-- 실행하지 않은 검증: 실제 메모리 부족 상황입니다. 오류 주입으로만 확인했습니다.
+
+실행하지 않은 검증: 실제 메모리 부족 상황입니다. 오류 주입으로만 확인했습니다.
 
 <!-- no-auto-merge -->
