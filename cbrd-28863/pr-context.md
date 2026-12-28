@@ -87,3 +87,7 @@ New SOURCE_COMMIT: `99f1434abe1be4f6d5e7ae98bc2b7c4533f997fd`, on `6249fbd06d`. 
 - `cubrid-static-check`: 0 new findings.
 - Full debug ctest: 114 of 116 pass. `test_oos_vacuum_server` is CBRD-29089. `test_oos_concurrent_insert_2` ran out of time: all 8 sessions were evenly slow (median INSERT 46 ms, 1 ms in a normal run), the longest statement (6.9 s) matches a volume extension, and the disk was about 80% busy in that 10-minute period. Alone, the three concurrent tests passed 9 of 9.
 - The body now names CBRD-29320 as a defect that this PR does not fix.
+
+## Merge of `develop` on 2026-12-28
+
+Head `5d571e3f13` merges `develop` at `eb2e743e12`. `develop` took error code -1456 (CBRD-28848, #9330). The codes of this PR moved to -1457 and -1458, and `ER_LAST_ERROR` to -1459. The codes in the sections above are those of the earlier heads. The only change of the PR body is these two numbers.

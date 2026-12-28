@@ -10,7 +10,7 @@ https://jira.cubrid.org/browse/CBRD-28863
 
 - `src/query/vacuum_block_data_queue.hpp`(신규): 기존 lock-free 버퍼 뒤에 넘침 목록을 붙였습니다. 목록이 빌 때까지 버퍼를 쓰지 않아 순서가 유지됩니다.
 - `vacuum_produce_log_block_data ()`: 저장에 성공한 뒤에만 로그 헤더의 block 정보를 지웁니다. 목록 할당에 실패하면 서버를 멈추지 않고, 재시작할 때까지 새 block을 받지 않습니다(인계 중지).
-- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1456)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1457)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
+- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1457)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1458)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
 - `src/transaction/log_append.cpp`: 인계 중지 상태에서는 맞지 않는 debug `assert` 조건을 완화했습니다.
 
 ## Remarks
