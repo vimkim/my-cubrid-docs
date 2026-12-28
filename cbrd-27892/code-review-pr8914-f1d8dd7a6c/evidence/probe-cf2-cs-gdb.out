@@ -1,0 +1,33 @@
+direnv: loading ~/gh/cb/CBRD-27892/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27892/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27892/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27892/build_preset_debug_gcc
+Function "locator_mflush_set_dirty" not defined.
+Breakpoint 1 (locator_mflush_set_dirty) pending.
+Function "locator_can_skip_fetch_from_server" not defined.
+Breakpoint 2 (locator_can_skip_fetch_from_server) pending.
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.rockylinux.org/>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib64/libthread_db.so.1".
+CAN_SKIP mop=0x51a290 is_temp=0 crt_lock=5 req_lock=2
+CAN_SKIP mop=0x51a290 is_temp=0 crt_lock=5 req_lock=2
+CAN_SKIP mop=0x51a290 is_temp=0 crt_lock=5 req_lock=2
+CAN_SKIP mop=0x51ce10 is_temp=0 crt_lock=2 req_lock=2
+CAN_SKIP mop=0x524b50 is_temp=1 crt_lock=9 req_lock=9
+[Detaching after vfork from child process 2773214]
+SET_DIRTY mop=0x524b50 is_temp=0 oid=0|6145|3 lock=9
+[Detaching after vfork from child process 2773358]
+dbt_finish_object mop=0x524b50
+commit1(expect fail)=-1016 (POSIX external storage error: 6145_0_6144_0/ces_503/dba.t_cf2_lob4.00001798438880806816_1723... Permission denied)
+CAN_SKIP mop=0x524b50 is_temp=0 crt_lock=9 req_lock=9
+db_put(id=123 after failed flush)=0 (OK)
+CAN_SKIP mop=0x524b50 is_temp=0 crt_lock=9 req_lock=2
+db_get(id after)=0 (OK)
+commit2=0 (OK)
+[Inferior 1 (process 2766702) exited normally]
