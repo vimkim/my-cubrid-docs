@@ -25,12 +25,13 @@ https://jira.cubrid.org/browse/CBRD-28573
 | 버퍼에 없을 때 인터럽트로 종료 | `assert (false)`로 중단 | `ER_INTERRUPTED` 반환 |
 | BCB가 그대로임 | 자기 보호 해제 | 자기 보호 해제 |
 
-- 새 시험 9건은 debug와 release에서 모두 통과했습니다.
-- `c48dc6c21a`의 debug 전체 `ctest`는 108개 중 104개가 통과했습니다. 실패 4건은 다음과 같습니다.
-  - `test_oos_concurrent_insert_1`은 60초 제한을 넘겼고, `_2`와 `_3`은 1번이 남긴 서버 때문에 시작하지 못했습니다. 단독으로 다시 돌려도 같은 결과였고, 직후에 잰 시험 DB 디스크의 사용률은 99.7%였습니다. 여유 있는 디스크의 DB에서 같은 조건으로 돌리면 세 번 모두 13~16초에 통과합니다. 같은 엔진 수정을 담은 앞 커밋의 전체 `ctest`에서도 세 시험이 통과했습니다.
-  - `test_oos_vacuum_server`는 `HeapRecdesGetOosRefsRejectsShortFieldBeforeAnotherAttribute`와 `HeapRecdesGetOosRefsRejectsStubFieldPastRecordEnd` 두 사례에서 실패합니다. OOS 레코드 해석을 보는 시험이고, 이 수정이 없는 develop `5c72a93aee`에서도 같은 단정으로 실패한 기록이 있습니다. 두 사례를 뺀 17건은 통과했습니다.
+- develop을 머지한 `8e1e35a28e`에서 새 시험 9건이 debug와 release 모두 통과했습니다. 기존 `test_pgbuf_conditional_latch_server`는 release에서 4건 모두, debug에서 3건이 통과했습니다. 나머지 1건은 debug에서 원래 건너뛰는 시험입니다.
+- 같은 커밋의 [CI](https://github.com/CUBRID/cubrid/actions/runs/52226267562)는 빌드 2개와 `test_shell`, `test_sql`, `test_medium`, `test_sql_by_cci`가 모두 통과했습니다.
+- 전체 `ctest`는 머지 전 `c48dc6c21a`(debug)에서 돌렸고 108개 중 104개가 통과했습니다. 머지 뒤에는 다시 돌리지 않았습니다. 실패 4건의 원인은 다음과 같습니다.
+  - `test_oos_concurrent_insert_1`~`_3`: 시험 DB를 둔 디스크가 거의 포화 상태여서 1번이 60초 제한을 넘겼고, 2번과 3번은 1번이 남긴 서버 때문에 시작하지 못했습니다. 여유 있는 디스크에서는 세 번 돌려 모두 13~16초에 통과했습니다.
+  - `test_oos_vacuum_server`: 이 수정이 없는 develop에서도 실패하던 두 사례입니다. 원인은 #9389(CBRD-29089)가 develop에서 고쳤습니다.
 - 남은 제한: 같은 BCB에 같은 페이지가 다시 실리면 구별하지 못합니다. #8820과 같이 받아들인 위험이며 코드 주석에 적었습니다.
-- #8972(CBRD-28571)가 같은 오류 출구의 hash 검색 줄을 고칩니다. 이 PR이 먼저 병합되면 #8972의 그 두 곳은 필요 없어집니다.
+- 먼저 병합된 #8972(CBRD-28571)와 두 함수의 오류 출구에서 충돌해 `8e1e35a28e`에서 풀었습니다. 이 PR은 그 자리의 hash 재검색을 없애므로, #8972가 거기에 넣은 `trylock_failed` 처리도 함께 빠집니다. #8972의 나머지 변경은 그대로입니다.
 - 회귀 시험 저장소 변경은 없습니다. 이 결함은 내부 카운터에만 나타나 SQL이나 shell로 확정적으로 재현할 수 없습니다.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

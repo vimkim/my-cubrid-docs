@@ -4,6 +4,8 @@
 > The evidence set is incomplete. `test_sql` has no validated summary, and the merge base has no CI run.
 > The report mode is `warning`. A second collection at 12:04Z did not change this mode. See [Recollection](#recollection-at-1204z).
 
+> **Later runs:** this report covers only run 51298095432. The current head `8e1e35a28e` passed every suite in run 52226267562. See [Later runs](#later-runs).
+
 ## Result
 
 - `test_shell` is the only red suite. It has one failure in 4,022 cases: `shell/_40_guava/cbrd_28270/cases/cbrd_28270.sh`, step 6.
@@ -169,3 +171,12 @@ Root: `~/.local/share/cubrid-ci-data/github-actions/CUBRID-cubrid/`
 - Merge base: `commits/5d86d4e3a3b9eae79ed458eca6377064eff3c9bb/observations/20261223T112324.939932206Z-3117860-0/result.json`
 - Chronicle execution of this failure: 483455
 - 12:04Z collection: the same layout below `~/.local/share/cubrid-ci-data-recollect-pr9454/github-actions/CUBRID-cubrid/`
+
+## Later runs
+
+These rows come from the GitHub status of each run. They are not validated evidence and do not change the conclusions above.
+
+| Date | Run | Head | Result |
+|---|---|---|---|
+| 2026-12-24 | [51496295798](https://github.com/CUBRID/cubrid/actions/runs/51496295798) | `c48dc6c21a` | `test_shell` failed with one testcase, `check_option.sh` (tracked by [CBRD-28871](https://jira.cubrid.org/browse/CBRD-28871)); all other contexts passed |
+| 2026-12-28 | [52226267562](https://github.com/CUBRID/cubrid/actions/runs/52226267562) | `8e1e35a28e` (develop `418ad73eb6` merged) | all six contexts passed |

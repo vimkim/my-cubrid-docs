@@ -30,7 +30,7 @@ cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
 
 ## Notes
 
-- PR #8972 (CBRD-28571, open, approved, conflicting) edits the hash search lines that this change removes. The JIRA analysis of 2026-12-05 settled the order: the later PR adapts to the one merged first.
+- PR #8972 (CBRD-28571) edits the hash search lines that this change removes. The JIRA analysis of 2026-12-05 settled the order: the later PR adapts to the one merged first. #8972 merged first (2026-12-24, `b33e73b3a1`), so this PR adapted. See [Develop merge](#develop-merge-2026-12-28-head-8e1e35a28e).
 - No testcase repository change: every checked item needs a fixed thread order inside the page buffer, so all are in `unit_tests`.
 
 ## Publication record (2026-12-23)
@@ -47,3 +47,27 @@ cppcheck 0, clang-tidy bugprone 0, duplicated code 0, complexity flags 0.
 - `test_oos_concurrent_insert_1` timed out twice with the database on `/home` (99.7% disk utilization, 14-18 ms per 4 KiB sync write). `_2` and `_3` refused to start because the server of `_1` still ran. With the database on NVMe the same command passed in 16, 15 and 13 s.
 - The JIRA comment on the changed verification plan was already live (posted from `my-cubrid-jira` `16f4cc9`), so it was not posted again.
 - `cbrd_27120`, `cbrd_27062` and `cbrd_27263` passed in CI run 51298095432. The only `test_shell` failure there is `cbrd_28270` (see `ci-analysis.md`).
+
+## Develop merge (2026-12-28, head `8e1e35a28e`)
+
+- `8e1e35a28e3d148dcdf80d39c891e9d2e02d43c6` merges develop `418ad73eb6` into `c48dc6c21a`. It was pushed to `vk/CBRD-28573` without force.
+- Conflicts: two places in `src/storage/page_buffer.c`, the error exits of `pgbuf_ordered_fix()` and `pgbuf_ordered_callback()`. Both keep the PR side, `pgbuf_bcb_release_kept_avoid_dealloc()`. The hash search and the `trylock_failed` handling that #8972 added there are gone. The rest of #8972 stays.
+- Debug (`debug_gcc_unit`): `test_pgbuf_ordered_refix_server` 9/9; `test_pgbuf_conditional_latch_server` 3 passed, 1 skipped by design (`RefusedPromotionDoesNotBlockReaders`). Release: 9/9 and 4/4. The full ctest was not run again on this head.
+- `cubrid-static-check`: no new finding.
+- Both TC branches were synced with develop by merge commits (cubrid-testcases `8e87a03681`, cubrid-testcases-private-ex `3153801e5d`). They have no changed files.
+- CI run 52226267562: all six contexts passed.
+- The approval of hornetmj is on `c48dc6c21a`. The merge changed 14 lines of the PR diff after it.
+
+## Body revision (2026-12-28)
+
+- Operation: update the body of #9454 only. The title, the state and the reviewers stay the same. The user asked for this update on 2026-12-28.
+- The live body before the update equaled the saved `pr-body.md`.
+- Changes: #8972 is now described as merged, the test results are those of `8e1e35a28e`, and the four ctest failures of `c48dc6c21a` are shorter. #9389 (CBRD-29089, `5147afb6b2`) states that it fixes the consistent `test_oos_vacuum_server` failure. This was not run here.
+
+## New conflict with #9457 (observed 2026-12-28)
+
+- #9457 (CBRD-28528, `e70f4fbd27`) merged on 2026-12-28 and made #9454 conflict again. This was checked with `git merge-tree` of `8e1e35a28e` and develop `5147afb6b2`. The branch was not changed.
+- `unit_tests/oos/CMakeLists.txt`: both sides add one test name at the same place of the list. Keep both.
+- `unit_tests/oos/test_pgbuf_conditional_latch_server.cpp`: both sides moved `other_thread` to a header, and only the include lines conflict.
+- No text conflict, but duplicate code: `test_other_thread.hpp` (this PR) and `test_server_other_thread.hpp` (#9457) define the same class.
+- `src/storage/page_buffer.c` merges without a conflict.
