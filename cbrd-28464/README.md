@@ -2,14 +2,17 @@
 
 Keep a connection until its running requests end, so a late (CDC) request does not release a packet into a reused connection (`DMRBMemoryPool::restore` assert).
 
-Last modified: 2026-12-03, Asia/Seoul.
+Last modified: 2026-12-28, Asia/Seoul.
 
 - Engine PR: [CUBRID/cubrid#8850](https://github.com/CUBRID/cubrid/pull/8850) (author hornetmj)
 - TC PR: CUBRID/cubrid-testcases-private-ex#5289 (`tc/pr-8850`, new shell TC `cbrd_28464`)
-- Latest review: [code-review-pr8850-b12b92e/report.md](code-review-pr8850-b12b92e/report.md) (engine `b12b92e33cd5`, TC `fc7ecc5af891`)
+- Latest review: [code-review-pr8850-a7cc101/report.md](code-review-pr8850-a7cc101/report.md) (engine `a7cc101379e8`)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
+| [code-review-pr8850-a7cc101/report.md](code-review-pr8850-a7cc101/report.md) | Re-review of #8850 at a7cc101379e8 (base 6a31cab206a2): zero hunk delta, #9405 conflict resolution in cdc_make_loginfo, #8705 eager-receive interaction, static check, and CI triage | 2026-12-28 | 2026-12-28 | Record the evidence behind the a7cc101379e8 re-review |
+| [code-review-pr8850-a7cc101/coverage.md](code-review-pr8850-a7cc101/coverage.md) | Per-path and cross-domain coverage for the a7cc101379e8 re-review | 2026-12-28 | 2026-12-28 | Show what was checked and what was skipped |
+| [code-review-pr8850-a7cc101/manifest.md](code-review-pr8850-a7cc101/manifest.md) | Pinned SHAs, patch hash, static check, and budget for the a7cc101379e8 re-review | 2026-12-28 | 2026-12-28 | Make the re-review reproducible |
 | [code-review-pr8850-b12b92e/report.md](code-review-pr8850-b12b92e/report.md) | Re-review of #8850 at b12b92e33cd5 and TC #5289 at fc7ecc5af891: previous notes resolved, develop-merge impact, whether the TC reaches the reported race, TC rulebook conformance (TR-1..TR-7) | 2026-12-03 | 2026-12-03 | Record the evidence behind the re-review drafts |
 | [code-review-pr8850-b12b92e/coverage.md](code-review-pr8850-b12b92e/coverage.md) | Delta coverage per path and invariant for the re-review | 2026-12-03 | 2026-12-03 | Show what the re-review checked and what it did not run |
 | [code-review-pr8850-b12b92e/manifest.md](code-review-pr8850-b12b92e/manifest.md) | Pinned engine and TC SHAs, patch hashes, budget for the re-review | 2026-12-03 | 2026-12-03 | Make the re-review reproducible |
