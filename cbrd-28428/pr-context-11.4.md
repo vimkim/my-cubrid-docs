@@ -17,3 +17,8 @@
 - Unit test: passes with the change (debug, release). The base stops with the same SIGSEGV (release). With only the error report removed it fails with 0 instead of `ER_INTERRUPTED` (release).
 - Builds: GCC 11, manager server excluded (`WITH_CMSERVER=OFF`). The release build used `-Wno-error`. The medium and SQL suites were not run locally.
 - Static analysis of the change: 0 new findings. `xvacuum` 150 -> 156 lines.
+
+## Publication result
+
+- Draft PR: https://github.com/CUBRID/cubrid/pull/9600 (created 2026-12-28, title and body as proposed, head `bf58ffd14c`).
+- No JIRA transition was run.
