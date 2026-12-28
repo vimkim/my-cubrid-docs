@@ -21,21 +21,21 @@ https://jira.cubrid.org/browse/CBRD-28818
 - `or_pack_hfid ()`: 값을 쓰는 버퍼를 `const char *`가 아니라 `char *`로 받습니다.
 - `strncpy_bufsize`, `strncpy_size`: `strncpy ()` 대신 `memcpy ()`와 `memset ()`을 씁니다. 자르기, 끝의 0, 남는 칸을 0으로 채우는 결과는 같습니다.
 - 번들 oneTBB: GCC 13 이상의 잘못된 경고로 멈추지 않도록 `TBB_STRICT`를 껐습니다. CBRD-25839와 같은 문제입니다.
+- `ux_internal_lob_read ()`: `develop`의 #9308에서 들어온 코드가 GCC 14.2 Release 빌드를 멈춥니다. GCC가 locator 배열 두 개를 초기화되지 않았다고 잘못 판단하므로, `malloc ()` 대신 0으로 채우는 `calloc ()`으로 할당합니다. 값은 원래처럼 읽기 전에 모두 채워지므로 동작은 같습니다.
 - 그 밖에 변수 초기화, 버퍼 크기, 이름 잘림 확인, `calloc ()` 인자 순서, Catch2 설정을 고쳤습니다.
 
 ## Remarks
 
 - 빌드 조건: GCC 11.5 Release 빌드에는 `docs/install_build_requirements.md`가 안내하는 bison 3.0.5가 필요합니다.
 - 이 PR에서 고치지 않는 문제: RHEL 9 기본 bison 3.7.4를 쓰면, 생성된 `csql_grammar.c`에서 `-Wmaybe-uninitialized` 오탐이 나서 GCC 11.5 Release 빌드가 멈춥니다. `develop`에서도 똑같이 실패하며, 후속 작업으로 남깁니다. CBRD-29049의 완료 조건(GCC 11.5 `-Werror` 빌드 통과)에 해당하지만, 그 이슈에 bison은 아직 적혀 있지 않습니다.
-- 리뷰할 부분: `src/base/porting.h`의 두 매크로는 116곳에서 쓰이므로 가장 주의해서 봐 주세요. 크기만큼 `strncpy ()`를 직접 부르던 곳도 이 매크로로 바꿔, 긴 문자열도 항상 0으로 끝납니다.
+- 리뷰할 부분: `src/base/porting.h`의 두 매크로는 120곳이 넘는 데서 쓰이므로 가장 주의해서 봐 주세요. 크기만큼 `strncpy ()`를 직접 부르던 곳도 이 매크로로 바꿔, 긴 문자열도 항상 0으로 끝납니다.
 - 디스크, 로그, 통신 형식은 바뀌지 않습니다.
-- 검증: GCC 11.5와 14.2는 외부 라이브러리까지 새로 빌드했고, GCC 8.5는 관련 오브젝트 321개의 컴파일만 확인했습니다.
-- Debug `ctest`는 101개 중 100개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함이며, Release에서도 실패합니다.
-- Release에서는 `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`도 실패합니다. 수정 전 테스트 코드로도 똑같이 실패합니다.
-- 회귀 테스트([run 51331244530](https://github.com/CUBRID/cubrid/actions/runs/51331244530), head `ef224cfd4d`를 `develop` `e72c343e67`과 병합해 테스트): SQL, medium, SQL(CCI)은 모두 통과했고, shell은 4,027건 중 1건이 실패했습니다(30건은 건너뜀).
-  - `_06_partition_extend`: `SHOW HEAP CAPACITY`의 `Avg_rec_len`이 정답 24가 아니라 23으로 나왔습니다.
-  - 이 테스트는 #8688(CBRD-26787, `d3d26599d0`)이 `develop`에 들어간 뒤 실패가 크게 늘었습니다. 12월 23일 17:38~23:01에 시작한 `develop` 대상 PR의 run을 23:04 기준으로 세면, #8688을 포함한 엔진은 이 run을 포함해 실패 28 / 통과 2이고, 포함하지 않은 엔진은 실패 0 / 통과 17입니다. 같은 빌드가 재실행에서 통과한 예도 있어, 항상 실패하지는 않습니다.
-  - 이 PR과는 무관한 것으로 추정합니다. 이 PR의 이전 head는 #8688이 들어가기 전 기준에서 이 테스트를 통과했고, 이 PR은 레코드 길이 계산이나 vacuum 코드를 바꾸지 않습니다. #8688이 실패 빈도를 높였을 가능성이 크지만(신뢰도 중간), `develop`만 빌드해 비교하지는 않았고 빈도가 늘어난 과정도 확인하지 못했습니다. 고정값과 비교하는 테스트의 문제는 CUBRIDQA-1821에서 다룹니다.
+- 검증(head `d246195406`): GCC 11.5와 14.2 Release 빌드가 단위 테스트까지 오류와 GCC 경고 없이 통과했고, 두 빌드에서 `test_eval_prop`도 통과했습니다. 외부 라이브러리까지 새로 빌드한 뒤, 마지막 커밋(`calloc ()` 수정)은 이어서 빌드했습니다.
+- 회귀 테스트([run 52229560987](https://github.com/CUBRID/cubrid/actions/runs/52229560987), 같은 head를 `develop` `418ad73eb6`과 병합해 테스트): shell, SQL, medium, SQL(CCI)이 모두 통과했습니다. shell은 4,075건 중 4,045건이 통과했고 30건은 건너뛰었습니다. 이전 run에서 실패한 `_06_partition_extend`도 테스트 수정(CUBRIDQA-1821) 뒤 통과했습니다.
+- 이전 head `ef224cfd4d`에서 확인하고 새 head에서 다시 실행하지 않은 것:
+  - GCC 8.5 Release 빌드(bison 3.0.4)가 단위 테스트까지 통과했습니다.
+  - Debug `ctest`는 138개 중 137개가 통과했습니다. 실패한 `test_oos_vacuum_server`는 CBRD-29089에서 다루는 기존 결함이며, Release에서도 실패합니다.
+  - Release에서는 `test_oos_reference_errors`의 `GrowthFailureDiscardsPartialOutput`도 실패합니다. 수정 전 테스트 코드로도 똑같이 실패합니다.
 - HA 회귀 테스트와 Windows 빌드는 아직 확인하지 않았습니다. 새 테스트케이스는 없습니다.
 - CBRD-28961의 PoC(#9266)와 고친 곳이 겹칩니다. 이 PR이 먼저 반영되면 PoC를 rebase해야 합니다.
 

@@ -81,3 +81,14 @@ The user asked for this body-only update of PR #9436 at head `ef224cfd4d`. The p
 - Body SHA-256 before: `3259212868ff23434bb9e51577d2c4100f18c792ca4dfc41cc7ae458b1308505`
 - Body SHA-256 after: `dfd8816bbd6ebd7cc68925e6920df869360f256de3550052ca851b5fb3042450`; the live body equals `pr-body.md`.
 - Title, state, head, base, reviewers, labels and the no-auto-merge marker did not change.
+
+## Body update of 2026-12-28
+
+The user asked for this body-only update of PR #9436 at head `d246195406db25543f09693c7da303a03c90f819`. The head merges `develop` `418ad73eb6` (`353bcbfaa9`, one conflict in `src/thread/thread_manager.cpp`, both sides kept) and allocates the two locator arrays of `ux_internal_lob_read ()` with `calloc ()` (`d246195406`). The code came from `develop` #9308; its own file fails the same way with GCC 14.2.
+
+- GCC 11.5 and 14.2 Release builds with unit tests passed (bison 3.0.5): full build at `353bcbfaa9`, then an incremental build at the head. `test_eval_prop` passed in both.
+- [Run 52229560987](https://github.com/CUBRID/cubrid/actions/runs/52229560987), merged with `develop` `418ad73eb6`: both builds passed; shell 4045 passed and 30 skipped of 4075, SQL 18335, medium 975, SQL (CCI) 18335 passed. `_06_partition_extend.sh` passed after private-ex #6263 (CUBRIDQA-1821).
+- The GCC 8.5 build and the unit test counts in the body come from the [review at `ef224cfd4d`](code-review-pr9436-ef224cfd4d.md). They were not repeated at the new head.
+- The macro count changed from 116 to more than 120 (124 uses in `src` at the new head).
+- Body SHA-256 before: `dfd8816bbd6ebd7cc68925e6920df869360f256de3550052ca851b5fb3042450`
+- Body SHA-256 after: `f7ed971fa669c5ffe3bf43b26c1a88046f21eabd97fc8b47330c0d28268ce6bf`
