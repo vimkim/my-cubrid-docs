@@ -15,6 +15,8 @@ https://jira.cubrid.org/browse/CBRD-28818
 
 - 동작은 바뀌지 않습니다.
 - 검증: 이 PR의 소스로 GCC 11.5와 14.2 Release 빌드(bison 3.0.5)가 단위 테스트까지 오류와 GCC 경고 없이 통과했습니다. 두 빌드에서 `test_json_builder`와 `test_eval_prop`도 통과했습니다.
-- SQL, medium, shell 회귀 테스트는 아직 실행하지 않았습니다. 새 테스트케이스는 없습니다.
+- CI([run 52461343481](https://github.com/CUBRID/cubrid/actions/runs/52461343481)): 빌드와 medium 975개, SQL 18,426개, SQL(CCI) 18,426개가 모두 통과했습니다. shell은 실행한 4,119개 중 `cbrd_28634.sh` 1개만 실패했습니다.
+- 이 실패는 이 PR과 관계가 없다고 봅니다. 이 PR이 없는 `develop`([run 52325377805](https://github.com/CUBRID/cubrid/actions/runs/52325377805))에서도 같은 판정이 실패했습니다. 실패한 테스트는 [run 52492288419](https://github.com/CUBRID/cubrid/actions/runs/52492288419)에서 다시 실행합니다.
+- 새 테스트케이스는 없습니다.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
