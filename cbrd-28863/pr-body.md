@@ -27,7 +27,9 @@ https://jira.cubrid.org/browse/CBRD-28863
 - debug 전체 `ctest`(로컬): 118개가 모두 통과했습니다.
   - 추가한 `ctest` 4개가 포함됩니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다.
   - `test_oos_update_reuse_rollback`(시험의 경합으로 추정): 이번에는 통과했지만, 직전 커밋 `5d571e3f13`에서는 한 번 실패했습니다. 그때 DB를 새로 만들어 따로 4번 다시 돌리면 모두 통과했습니다. 실패한 비교에서는 행 헤더의 insert MVCCID(행을 넣은 트랜잭션 번호)만 빠져 있어, 행을 두 번 읽는 사이에 vacuum이 지운 것으로 보입니다. 이 변경이 없는 PR 8956의 빌드에서도 [같은 비교가 실패한 기록](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28614/code-review-pr8956-d9ceb9b/evidence/ctest-update-reuse-verbose-failure.txt)이 있습니다.
-- CI: [실행 중](https://github.com/CUBRID/cubrid/actions/runs/52455353364)입니다. 직전 커밋 `5d571e3f13`에서는 shell, SQL, medium, CCI SQL이 [모두 통과](https://github.com/CUBRID/cubrid/actions/runs/52245479291)했습니다.
+- CI: SQL, medium, CCI SQL은 통과했고, shell은 `cbrd_28971` 하나가 [실패](https://github.com/CUBRID/cubrid/actions/runs/52455353364)했습니다.
+  - 재시작할 때 로그에 없는 페이지 31을 읽다 서버가 멈추는 결함이며, 이미 등록된 [CBRD-29318](https://jira.cubrid.org/browse/CBRD-29318)과 증상이 같습니다. 실패한 함수 `vacuum_collect_dropped_files_in_log`는 이 PR이 바꾸지 않았고, 다른 PR에서도 같은 실패가 납니다.
+  - 직전 커밋 `5d571e3f13`에서는 shell, SQL, medium, CCI SQL이 [모두 통과](https://github.com/CUBRID/cubrid/actions/runs/52245479291)했습니다.
 
 아래는 이전 커밋의 로컬 결과이며 현재 커밋에서 다시 실행하지 않았습니다. 그 뒤 이 PR에서는 메시지, 오류 코드, 주석, 테스트만 바꿨고 `develop`을 병합했습니다.
 

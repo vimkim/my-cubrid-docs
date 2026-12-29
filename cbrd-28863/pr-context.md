@@ -107,4 +107,7 @@ Head `6475cdea52` merges `develop` at `35c5893f14`. The final merge of `5d571e3f
 
 - Full debug ctest: 118 of 118 pass in one run with 4 parallel jobs.
 - Both `tc/pr-9447` branches got a merge of the matching `develop` (`0b41f45f0`, `b699a59aa`). Their content equals that snapshot, and `cubrid-pr-tc-base-check` passes.
-- CI: run 52455353364.
+- CI: run 52455353364 (engine head `6475cdea52`, `develop` `35c5893f14`). SQL, medium, SQL by CCI, and both builds pass. Shell: 4117 pass, 30 skipped, 1 error.
+  - The error is `shell/_40_guava/cbrd_28971`: `unable to find log page 31 in log archives`, raised in `vacuum_collect_dropped_files_in_log` (`vacuum.c:6546`) at the restart. CBRD-29318 tracks it, and draft PR #9615 fixes it. This PR does not change that function. Its change in `vacuum_recover_lost_block_data` comes later in the function and did not run.
+  - The same signature is in the retained logs of the failed runs of 9 other PRs on 2026-12-29 (for example #9527, #9524, #9546, #9568).
+  - CBRD-26072 (#7566, merged 2026-12-29T02:44Z) entered this branch with the second merge. A comment on CBRD-29318 says that its longer `createdb` log makes the failure frequent. Indexed runs since 2026-12-26: 3 of 192 fail before that merge (without the runs of #7566), and 10 of 30 after it. The base of each run was not checked.
