@@ -100,3 +100,11 @@ Results at `5d571e3f13`:
 - `test_oos_vacuum_server` passes since the merge brought CBRD-29089 (#9389). `test_oos_concurrent_insert_2` passed in 34 s.
 - CI run 52245479291 merged `develop` `90176ec` into this head: shell, SQL, medium and SQL by CCI pass. The shell suite includes `cbrd_27966` and `cbrd_28286`.
 - Not run again at this head: the release reproduction, the mutations and the restart without the TDE key.
+
+## Second merge of `develop` (2026-12-29)
+
+Head `6475cdea52` merges `develop` at `35c5893f14`. The final merge of `5d571e3f13` stopped at a conflict: CBRD-26072 (#7566) took error codes -1457 to -1471. The codes of this PR moved to -1472 and -1473, and `ER_LAST_ERROR` to -1474. Nothing else of the PR diff changed. The early return stays out, by the decision of the user.
+
+- Full debug ctest: 118 of 118 pass in one run with 4 parallel jobs.
+- Both `tc/pr-9447` branches got a merge of the matching `develop` (`0b41f45f0`, `b699a59aa`). Their content equals that snapshot, and `cubrid-pr-tc-base-check` passes.
+- CI: run 52455353364.

@@ -10,7 +10,7 @@ https://jira.cubrid.org/browse/CBRD-28863
 
 - `src/query/vacuum_block_data_queue.hpp`(신규): 기존 lock-free 버퍼 뒤에 넘침 목록을 붙였습니다. 목록이 빌 때까지 버퍼를 쓰지 않아 순서가 유지됩니다.
 - `vacuum_produce_log_block_data ()`: 저장에 성공한 뒤에만 로그 헤더의 block 정보를 지웁니다. 목록 할당에 실패하면 서버를 멈추지 않고, 재시작할 때까지 새 block을 받지 않습니다(인계 중지).
-- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1457)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1458)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
+- 알림: 에러 코드 `ER_VACUUM_BLOCK_BUFFER_OVERFLOW`(-1472)와 `ER_VACUUM_BLOCK_HANDOFF_STOPPED`(-1473)를 추가했습니다. 인계 중지는 10분마다 서버 에러 로그에 남고 `vacuumdb --dump`에도 나옵니다.
 - `src/transaction/log_append.cpp`: 인계 중지 상태에서는 맞지 않는 debug `assert` 조건을 완화했습니다.
 
 ## Remarks
@@ -22,13 +22,12 @@ https://jira.cubrid.org/browse/CBRD-28863
 
 ### Test Plan
 
-현재 커밋 `5d571e3f13`의 결과입니다.
+현재 커밋 `6475cdea52`의 결과입니다.
 
-- debug 전체 `ctest`(로컬): 117개 중 116개 통과, 1개 실패입니다. vacuum 관련 시험과 나머지로 나눠 실행했습니다.
-  - 추가한 `ctest` 4개는 통과했습니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다.
-  - `test_oos_update_reuse_rollback`(시험의 경합으로 추정): 한 번 실패했습니다. DB를 새로 만들어 따로 4번 다시 돌리면 모두 통과했습니다. 실패한 비교에서는 행 헤더의 insert MVCCID(행을 넣은 트랜잭션 번호)만 빠져 있어, 행을 두 번 읽는 사이에 vacuum이 지운 것으로 보입니다. 이 변경이 없는 PR 8956의 빌드에서도 [같은 비교가 실패한 기록](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28614/code-review-pr8956-d9ceb9b/evidence/ctest-update-reuse-verbose-failure.txt)이 있습니다.
-  - 이전에 실패로 적었던 `test_oos_vacuum_server`와 `test_oos_concurrent_insert_2`는 통과했습니다. `test_oos_vacuum_server`는 `develop`에서 병합한 CBRD-29089(#9389)로 고쳐졌습니다.
-- CI([실행 결과](https://github.com/CUBRID/cubrid/actions/runs/52245479291)): 이 커밋에 `develop` `90176ec`를 합친 빌드에서 shell, SQL, medium, CCI SQL이 모두 통과했습니다. 기존 shell `cbrd_27966`, `cbrd_28286`도 포함됩니다.
+- debug 전체 `ctest`(로컬): 118개가 모두 통과했습니다.
+  - 추가한 `ctest` 4개가 포함됩니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다.
+  - `test_oos_update_reuse_rollback`(시험의 경합으로 추정): 이번에는 통과했지만, 직전 커밋 `5d571e3f13`에서는 한 번 실패했습니다. 그때 DB를 새로 만들어 따로 4번 다시 돌리면 모두 통과했습니다. 실패한 비교에서는 행 헤더의 insert MVCCID(행을 넣은 트랜잭션 번호)만 빠져 있어, 행을 두 번 읽는 사이에 vacuum이 지운 것으로 보입니다. 이 변경이 없는 PR 8956의 빌드에서도 [같은 비교가 실패한 기록](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28614/code-review-pr8956-d9ceb9b/evidence/ctest-update-reuse-verbose-failure.txt)이 있습니다.
+- CI: [실행 중](https://github.com/CUBRID/cubrid/actions/runs/52455353364)입니다. 직전 커밋 `5d571e3f13`에서는 shell, SQL, medium, CCI SQL이 [모두 통과](https://github.com/CUBRID/cubrid/actions/runs/52245479291)했습니다.
 
 아래는 이전 커밋의 로컬 결과이며 현재 커밋에서 다시 실행하지 않았습니다. 그 뒤 이 PR에서는 메시지, 오류 코드, 주석, 테스트만 바꿨고 `develop`을 병합했습니다.
 
