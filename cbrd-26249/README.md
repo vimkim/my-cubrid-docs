@@ -2,10 +2,11 @@
 
 Add `delvoldb` to delete an empty last permanent volume in stand-alone mode.
 
-Related PRs: [CUBRID/cubrid#8544](https://github.com/CUBRID/cubrid/pull/8544) (engine, author `hornetmj`), [CUBRID/cubrid-testcases#4210](https://github.com/CUBRID/cubrid-testcases/pull/4210), and [CUBRID/cubrid-testcases-private-ex#4918](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/4918).
+Related PRs: [CUBRID/cubrid#8544](https://github.com/CUBRID/cubrid/pull/8544) (engine, author `hornetmj`), [CUBRID/cubrid-testcases#4210](https://github.com/CUBRID/cubrid-testcases/pull/4210), [CUBRID/cubrid-testcases-private-ex#4918](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/4918), and [CUBRID/cubrid-testcases-private#1741](https://github.com/CUBRID/cubrid-testcases-private/pull/1741).
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
+| [tc-private-1741-review.md](tc-private-1741-review.md) | TC review of cubrid-testcases-private #1741 at head `bcf02c0640`: adds `delvoldb` to `HA/shell/_22_ha/bug_xdbms2525/cases/cubrid.answer`, byte-for-byte match with #8544 `utils.msg`; `no-confirmed-findings`, `APPROVE` | 2026-12-29 | 2026-12-29 | Review the HA shell answer update for #8544 |
 | [pr8544-delta6-review.md](pr8544-delta6-review.md) | Sixth delta re-review of PR #8544 at head `0972ac60b5` (since `APPROVE` at `ea95832f84`): confirms P1 `F5` (`restoredb` SIGABRT after aborted `addvoldb` + `delvoldb`) and P2 `F6` (stale `boot_Db_parm` fallback on `boot_reset_db_parm` failure); `changes-required`, `REQUEST_CHANGES` | 2026-12-28 | 2026-12-28 | Verify the 4 recovery/sync commits and 6 `develop` merges after the fifth delta approval |
 | [pr8544-delta6-handoff.md](pr8544-delta6-handoff.md) | Follow-up delta handoff for PR #8544 (`0972ac60b5`): `F5` and `F6` reproduction conditions and next-head verification checklist | 2026-12-28 | 2026-12-28 | Hand off `F5` and `F6` fix verification for the next PR head |
 | [pr8544-delta5-review.md](pr8544-delta5-review.md) | Fifth delta re-review of PR #8544 at head `ea95832f84` (since the `APPROVE` at `ff8c9bece4`): one `develop` merge that moves `RVDK_DELETE_VOLUME` and `RVDK_UNLINK_VOLUME` to 152 and 153; crash recovery and `restoredb` probes, TC 52/52 on a debug build; `no-confirmed-findings`, `APPROVE` | 2026-12-16 | 2026-12-16 | Verify the conflict resolution after the approval |
