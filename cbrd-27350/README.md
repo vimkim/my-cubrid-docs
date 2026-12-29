@@ -4,7 +4,7 @@ Add a dedicated OOS category to `cubrid spacedb -p`.
 
 - JIRA: https://jira.cubrid.org/browse/CBRD-27350
 - Engine PR: https://github.com/CUBRID/cubrid/pull/8963 (Draft, `vimkim:CBRD-27350` to `develop`)
-- TC PRs: https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5470 (changed), https://github.com/CUBRID/cubrid-testcases/pull/4741 (no change)
+- TC PRs: https://github.com/CUBRID/cubrid-testcases-private-ex/pull/5470 (changed), https://github.com/CUBRID/cubrid-testcases/pull/4741 (no change), https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6296 (extended TC, `sjkimxxx`)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
@@ -19,3 +19,5 @@ Add a dedicated OOS category to `cubrid spacedb -p`.
 | [tc-pr-5470-body.md](tc-pr-5470-body.md) | Body of TC PR CUBRID/cubrid-testcases-private-ex#5470 | 2026-12-05 | 2026-12-05 | Review finding F3: TC PR evidence |
 | [code-review-pr8963-179ecf3-a2/report.md](code-review-pr8963-179ecf3-a2/report.md) | Code review of PR #8963 at head `179ecf3`, attempt 2, with TC `ac00b0c23`: no confirmed findings. F1-F3 resolved (`cbrd_20644` 15/15, `cbrd_27350` 15/15, `issue_11161_volume` 7/7); M1 and M2 (P3) remain | 2026-12-05 | 2026-12-05 | Self-review gate of cubrid-pr-flow, attempt 2 (delta review of the TC fixes) |
 | [code-review-pr8963-179ecf3-a2/coverage.md](code-review-pr8963-179ecf3-a2/coverage.md) | Coverage of the attempt 2 delta review | 2026-12-05 | 2026-12-05 | Show what was rechecked and with which evidence |
+| [code-review-tc-pr6296-53704e6/report.md](code-review-tc-pr6296-53704e6/report.md) | Code review of private TC PR #6296 (`53704e64ef`): no confirmed findings, 26/26 OK in native testkit (`debug_gcc`), 2 minor P3 notes | 2026-12-29 | 2026-12-29 | Assigned PR review of extended `cbrd_27350` shell testcase |
+| [code-review-tc-pr6296-53704e6/coverage.md](code-review-tc-pr6296-53704e6/coverage.md) | Per-path coverage and check log for private TC PR #6296 | 2026-12-29 | 2026-12-29 | Record verified rules, syntax, probe, and testkit coverage |
