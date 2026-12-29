@@ -1,9 +1,11 @@
 # CBRD-28818
 
-Release build failures (`-Werror`) with GCC 8.5, 11.5 and 14.2: Draft PR #9436.
+Release build failures (`-Werror`) with GCC 8.5, 11.5 and 14.2: PR #9436 (merged) and a follow-up PR for `pl_executor.cpp`.
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
+| [pr-body-pessimizing-move.md](pr-body-pessimizing-move.md) | Body of the follow-up PR for the GCC 14.2 failure in `pl_executor.cpp` | 2026-12-29 | 2026-12-29 | Create the follow-up draft PR |
+| [pr-context-pessimizing-move.md](pr-context-pessimizing-move.md) | Source identity, verification and publication result of the follow-up PR | 2026-12-29 | 2026-12-29 | Audit and resume PR publication |
 | [pr-body.md](pr-body.md) | Published body of PR #9436 | 2026-12-22 | 2026-12-28 | Human review before publication |
 | [pr-context.md](pr-context.md) | Source identity, verification, publication and CI results | 2026-12-22 | 2026-12-28 | Audit and resume PR publication |
 | [code-review-pr9436-bcb1396bef.md](code-review-pr9436-bcb1396bef.md) | Code review of PR #9436 at `bcb1396bef`: no defect found | 2026-12-28 | 2026-12-28 | Review the fourth `develop` merge and the `test_json_builder` fix, and record the builds, tests and coverage limits |
