@@ -14,3 +14,7 @@
 - The Release builds with GCC 11.5 and 14.2 (`RelWithDebInfo`, `UNIT_TESTS=ON`, bison 3.0.5) ran at `90a62138ae`, whose tree is the same as the tree of the source commit. They were incremental builds over a full build of the preceding merge. All targets linked, with 0 GCC warnings.
 - `test_json_builder` (13,191 assertions) and `test_eval_prop` (380 assertions) passed in both builds.
 - Not run: GCC 8.5, Debug, full `ctest`, SQL, medium and shell.
+
+## Publication
+
+- [PR #9617](https://github.com/CUBRID/cubrid/pull/9617), created as a draft on 2026-12-29 at the source commit. The live body equals the saved body.
