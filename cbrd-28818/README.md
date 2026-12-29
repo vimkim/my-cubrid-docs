@@ -4,6 +4,7 @@ Release build failures (`-Werror`) with GCC 8.5, 11.5 and 14.2: PR #9436 (merged
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
+| [code-review-pr9617-2df52a77b1.md](code-review-pr9617-2df52a77b1.md) | Code review of PR #9617 at `2df52a77b1`: no defect found | 2026-12-29 | 2026-12-29 | Review the GCC 14 Release `-Wpessimizing-move` fix in `pl_executor.cpp` and record build, static-check, and TC results |
 | [pr-body-pessimizing-move.md](pr-body-pessimizing-move.md) | Body of the follow-up PR for the GCC 14.2 failure in `pl_executor.cpp` | 2026-12-29 | 2026-12-29 | Create the follow-up draft PR |
 | [pr-context-pessimizing-move.md](pr-context-pessimizing-move.md) | Source identity, verification and publication result of the follow-up PR | 2026-12-29 | 2026-12-29 | Audit and resume PR publication |
 | [pr-body.md](pr-body.md) | Published body of PR #9436 | 2026-12-22 | 2026-12-28 | Human review before publication |
