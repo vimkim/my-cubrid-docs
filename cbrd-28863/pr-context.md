@@ -114,3 +114,4 @@ Head `6475cdea52` merges `develop` at `35c5893f14`. The final merge of `5d571e3f
 - CI: run 52469860121 (same head, `develop` `a48d55a0a3`). SQL, medium, SQL by CCI, and both builds pass. Shell: 4120 pass, 30 skipped, 1 failure. `cbrd_28971` passes this time.
   - The failure is check 2 of `shell/_06_issues/_26_2h/cbrd_28634`: `runtime_memory.c bytes grew by 1179840 (limit 1000000)`. That is 18 blocks of 64 KiB plus 192 bytes. All 10 executions print the expected row, and there is no core.
   - The retained logs of 5 other PRs and of a `develop` run without a PR (52325377805, `be1d60119c`) show the same check with 16 to 19 blocks. It started on 2026-12-28 with the testcase and engine change of CBRD-28848. Indexed runs since then: 11 of 135 fail. No JIRA issue tracks it.
+- CI: run 52489829285 (`/run rerun 52469860121`, same head and same `develop`). It ran only `cbrd_28634`, which passes. All required checks pass.

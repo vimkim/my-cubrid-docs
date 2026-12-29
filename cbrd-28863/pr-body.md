@@ -27,10 +27,9 @@ https://jira.cubrid.org/browse/CBRD-28863
 - debug 전체 `ctest`(로컬): 118개가 모두 통과했습니다.
   - 추가한 `ctest` 4개가 포함됩니다. 할당 실패를 주입한 뒤 정상 종료하거나 비정상 종료하고 재시작해도 삭제한 행이 모두 정리됩니다.
   - `test_oos_update_reuse_rollback`(시험의 경합으로 추정): 이번에는 통과했지만, 직전 커밋 `5d571e3f13`에서는 한 번 실패했습니다. 그때 DB를 새로 만들어 따로 4번 다시 돌리면 모두 통과했습니다. 실패한 비교에서는 행 헤더의 insert MVCCID(행을 넣은 트랜잭션 번호)만 빠져 있어, 행을 두 번 읽는 사이에 vacuum이 지운 것으로 보입니다. 이 변경이 없는 PR 8956의 빌드에서도 [같은 비교가 실패한 기록](https://github.com/vimkim/my-cubrid-docs/blob/main/cbrd-28614/code-review-pr8956-d9ceb9b/evidence/ctest-update-reuse-verbose-failure.txt)이 있습니다.
-- CI: 두 번 실행했습니다. SQL, medium, CCI SQL은 두 번 모두 통과했고, shell은 매번 서로 다른 시험 하나가 실패했습니다. 두 시험 모두 다른 실행에서는 통과했고, 다른 PR에서도 같은 증상으로 실패합니다.
-  - [최근 실행](https://github.com/CUBRID/cubrid/actions/runs/52469860121): `cbrd_28634`. 해시 조인을 반복한 뒤 메모리가 1,179,840바이트 늘어 시험의 한도 1,000,000바이트를 넘었습니다. 조회 결과는 맞았습니다. 이 PR이 없는 [`develop` 실행](https://github.com/CUBRID/cubrid/actions/runs/52325377805)에서도 같은 실패가 있습니다.
-  - [그 전 실행](https://github.com/CUBRID/cubrid/actions/runs/52455353364): `cbrd_28971`. 재시작할 때 로그에 없는 페이지 31을 읽다 서버가 멈추는 결함이며, [CBRD-29318](https://jira.cubrid.org/browse/CBRD-29318)과 증상이 같습니다. 실패한 함수 `vacuum_collect_dropped_files_in_log`는 이 PR이 바꾸지 않았습니다.
-  - 직전 커밋 `5d571e3f13`에서는 shell, SQL, medium, CCI SQL이 [모두 통과](https://github.com/CUBRID/cubrid/actions/runs/52245479291)했습니다.
+- CI: `develop` `a48d55a0a3`과 합친 빌드에서 shell, SQL, medium, CCI SQL이 [모두 통과](https://github.com/CUBRID/cubrid/actions/runs/52489829285)했습니다. 이 결과는 [전체 실행](https://github.com/CUBRID/cubrid/actions/runs/52469860121)에서 실패한 shell 시험 `cbrd_28634` 하나만 다시 돌려 얻었습니다. 현재 커밋에서 한 번씩 실패한 시험은 두 개이며, 둘 다 다른 PR에서도 같은 증상으로 실패합니다.
+  - `cbrd_28634`: 해시 조인을 반복한 뒤 메모리가 1,179,840바이트 늘어 시험의 한도 1,000,000바이트를 넘었습니다. 조회 결과는 맞았습니다. 이 PR이 없는 [`develop` 실행](https://github.com/CUBRID/cubrid/actions/runs/52325377805)에서도 같은 실패가 있습니다.
+  - `cbrd_28971`: [그 전 전체 실행](https://github.com/CUBRID/cubrid/actions/runs/52455353364)에서 실패했고 다음 전체 실행에서는 통과했습니다. 재시작할 때 로그에 없는 페이지 31을 읽다 서버가 멈추는 결함이며, [CBRD-29318](https://jira.cubrid.org/browse/CBRD-29318)과 증상이 같습니다. 실패한 함수 `vacuum_collect_dropped_files_in_log`는 이 PR이 바꾸지 않았습니다.
 
 아래는 이전 커밋의 로컬 결과이며 현재 커밋에서 다시 실행하지 않았습니다. 그 뒤 이 PR에서는 메시지, 오류 코드, 주석, 테스트만 바꿨고 `develop`을 병합했습니다.
 
