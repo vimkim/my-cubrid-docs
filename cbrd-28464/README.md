@@ -2,14 +2,17 @@
 
 Keep a connection until its running requests end, so a late (CDC) request does not release a packet into a reused connection (`DMRBMemoryPool::restore` assert).
 
-Last modified: 2026-12-28, Asia/Seoul.
+Last modified: 2026-12-29, Asia/Seoul.
 
 - Engine PR: [CUBRID/cubrid#8850](https://github.com/CUBRID/cubrid/pull/8850) (author hornetmj)
 - TC PR: CUBRID/cubrid-testcases-private-ex#5289 (`tc/pr-8850`, new shell TC `cbrd_28464`)
-- Latest review: [code-review-pr8850-a7cc101/report.md](code-review-pr8850-a7cc101/report.md) (engine `a7cc101379e8`)
+- Latest TC review: [code-review-tc5289-d4bdf9a/report.md](code-review-tc5289-d4bdf9a/report.md) (TC `d4bdf9a297a8`)
+- Latest engine review: [code-review-pr8850-a7cc101/report.md](code-review-pr8850-a7cc101/report.md) (engine `a7cc101379e8`)
 
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
+| [code-review-tc5289-d4bdf9a/report.md](code-review-tc5289-d4bdf9a/report.md) | Re-review of TC #5289 at d4bdf9a297a8: local runs with and without the engine fix, SIGALRM timing, `-4` count, two non-blocking notes | 2026-12-29 | 2026-12-29 | Record the evidence behind the TC approval |
+| [code-review-tc5289-d4bdf9a/coverage.md](code-review-tc5289-d4bdf9a/coverage.md) | Per-path and per-invariant coverage for the TC re-review | 2026-12-29 | 2026-12-29 | Show what was checked and what was not run |
 | [code-review-pr8850-a7cc101/report.md](code-review-pr8850-a7cc101/report.md) | Re-review of #8850 at a7cc101379e8 (base 6a31cab206a2): zero hunk delta, #9405 conflict resolution in cdc_make_loginfo, #8705 eager-receive interaction, static check, and CI triage | 2026-12-28 | 2026-12-28 | Record the evidence behind the a7cc101379e8 re-review |
 | [code-review-pr8850-a7cc101/coverage.md](code-review-pr8850-a7cc101/coverage.md) | Per-path and cross-domain coverage for the a7cc101379e8 re-review | 2026-12-28 | 2026-12-28 | Show what was checked and what was skipped |
 | [code-review-pr8850-a7cc101/manifest.md](code-review-pr8850-a7cc101/manifest.md) | Pinned SHAs, patch hash, static check, and budget for the a7cc101379e8 re-review | 2026-12-28 | 2026-12-28 | Make the re-review reproducible |
