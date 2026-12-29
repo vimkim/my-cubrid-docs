@@ -1,0 +1,60 @@
+[0mdirenv: loading ~/gh/cb/CBRD-27892/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27892/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27892/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27892/build_preset_debug_gcc
+
+In the command from line 1,
+
+ERROR: Partition key attributes must be present in the index key.
+
+Execute OK. (0.244255 sec) 
+Execute OK. (6.089692 sec) 
+Execute OK. (0.002282 sec) 
+1 row affected. (0.047933 sec) 
+1 row affected. (0.025592 sec) 
+Execute OK. (0.016317 sec) 
+2 rows affected. (0.005351 sec) 
+2 rows affected. (0.005908 sec) 
+Execute OK. (0.000733 sec) 
+
+=== <Result of SELECT Command in Line 11> ===
+
+  'MXT'                          id            g  b                      blob_to_bit(k)     
+============================================================================================
+  'MXT'                           1           20  file:7617_0_7616_1/ces_223/dba.mt.00001798546998609709_8850  X'22'               
+
+1 row selected. (0.002647 sec) 
+
+=== <Result of SELECT Command in Line 12> ===
+
+  'MXS'                          id            g  b                      blob_to_bit(k)     
+============================================================================================
+  'MXS'                           1           20  file:8001_0_8000_1/ces_338/dba.ms.00001798546998615358_3281  X'22'               
+
+1 row selected. (0.002040 sec) 
+
+In line 13, column 13,
+
+ERROR: before '  DROP PARTITION p0; '
+dba.mt cannot be partition-managed under active triggers.
+
+Execute OK. (0.060968 sec) 
+Execute OK. (0.009144 sec) 
+
+=== <Result of SELECT Command in Line 16> ===
+
+  'MXT2'                         id            g   cfile_to_char(b)      blob_to_bit(k)     
+============================================================================================
+  'MXT2'                          1           20  'odku'                X'22'               
+
+1 row selected. (0.002601 sec) 
+
+=== <Result of SELECT Command in Line 17> ===
+
+  'MXS2'                         id            g   cfile_to_char(b)      blob_to_bit(k)     
+============================================================================================
+  'MXS2'                          1           20  'odku'                X'22'               
+
+1 row selected. (0.002260 sec) 
+exit 0

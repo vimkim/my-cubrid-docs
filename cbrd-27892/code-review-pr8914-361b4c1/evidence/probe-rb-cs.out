@@ -1,0 +1,137 @@
+[0mdirenv: loading ~/gh/cb/CBRD-27892/.envrc
+Preset Mode: debug_gcc
+Install Dir: /home/vimkim/.cub/install/CBRD-27892/debug_gcc
+DB Dir: /home/vimkim/gh/cb/CBRD-27892/.cub-workenv/databases
+Build Dir: /home/vimkim/gh/cb/CBRD-27892/build_preset_debug_gcc
+Execute OK. (0.032392 sec) 
+Execute OK. (0.023413 sec) 
+Execute OK. (0.004870 sec) 
+2 rows affected. (0.007649 sec) 
+Execute OK. (0.010273 sec) 
+1 row affected. (0.014166 sec) 
+Execute OK. (0.000097 sec) 
+1 row affected. (0.006024 sec) 
+1 row affected. (0.003181 sec) 
+1 row affected. (0.008423 sec) 
+Execute OK. (0.000549 sec) 
+
+=== <Result of SELECT Command in Line 12> ===
+
+  'RB1'                          id   cfile_to_char(b)               k
+======================================================================
+  'RB1'                           1  'c1'                            1
+  'RB1'                           2  'c2'                            2
+  'RB1'                           3  't3'                            3
+
+3 rows selected. (0.003784 sec) 
+1 row affected. (0.006574 sec) 
+Execute OK. (0.000138 sec) 
+1 row affected. (0.007471 sec) 
+1 row affected. (0.010727 sec) 
+Execute OK. (0.000340 sec) 
+
+=== <Result of SELECT Command in Line 18> ===
+
+  'RB2'                          id   cfile_to_char(b)               k
+======================================================================
+  'RB2'                           1  'c1'                            1
+  'RB2'                           2  'c2'                            2
+  'RB2'                           3  'Y3'                            3
+
+3 rows selected. (0.009113 sec) 
+
+In line 19, column 8,
+
+ERROR: Operation would have caused one or more unique constraint violations. INDEX u_r_k(B+tree: 0|6912|6913) ON CLASS dba.r(CLASS_OID: 0|212|1). key: 1(OID: 0|6977|3).
+
+
+=== <Result of SELECT Command in Line 20> ===
+
+  'RB3'                          id   cfile_to_char(b)               k
+======================================================================
+  'RB3'                           1  'c1'                            1
+  'RB3'                           2  'c2'                            2
+  'RB3'                           3  'Y3'                            3
+
+3 rows selected. (0.010969 sec) 
+Execute OK. (0.004031 sec) 
+Execute OK. (0.014379 sec) 
+Execute OK. (0.025242 sec) 
+Execute OK. (0.008386 sec) 
+1 row affected. (0.008918 sec) 
+Execute OK. (0.001975 sec) 
+1 row affected. (0.002452 sec) 
+1 row affected. (0.002158 sec) 
+Execute OK. (0.001636 sec) 
+1 row affected. (0.012383 sec) 
+Execute OK. (0.074209 sec) 
+
+=== <Result of SELECT Command in Line 32> ===
+
+  'RB4'                          id   cfile_to_char(b)   
+=========================================================
+  'RB4'                           1  's1'                
+
+1 row selected. (0.003692 sec) 
+
+=== <Result of SELECT Command in Line 33> ===
+
+  'RB5'                          id   cfile_to_char(b)   
+=========================================================
+  'RB5'                           2  's1'                
+
+1 row selected. (0.003702 sec) 
+1 row affected. (0.014442 sec) 
+Execute OK. (0.000496 sec) 
+
+=== <Result of SELECT Command in Line 36> ===
+
+  'RB6'                          id   cfile_to_char(b)               k
+======================================================================
+  'RB6'                           1  'c1'                            1
+  'RB6'                           2  'c2'                            2
+  'RB6'                           3  'Y3'                            3
+
+3 rows selected. (0.003625 sec) 
+Execute OK. (0.339213 sec) 
+Execute OK. (0.002647 sec) 
+1 row affected. (0.008976 sec) 
+Execute OK. (0.009440 sec) 
+Execute OK. (0.000264 sec) 
+1 row affected. (0.008071 sec) 
+Execute OK. (0.004612 sec) 
+
+=== <Result of SELECT Command in Line 44> ===
+
+  'RB7'                          id   cfile_to_char(b)   
+=========================================================
+  'RB7'                           1  'p1'                
+
+1 row selected. (0.003354 sec) 
+1 row affected. (0.010201 sec) 
+Execute OK. (0.007210 sec) 
+
+In line 47, column 13,
+
+ERROR: before '  DROP PARTITION p0; '
+dba.pr cannot be partition-managed under active triggers.
+
+Execute OK. (0.000194 sec) 
+
+=== <Result of SELECT Command in Line 49> ===
+
+  'RB8'                          id   cfile_to_char(b)   
+=========================================================
+  'RB8'                          30  'p30'               
+
+1 row selected. (0.001882 sec) 
+
+=== <Result of SELECT Command in Line 50> ===
+
+  'RB9'                          id   cfile_to_char(b)   
+=========================================================
+  'RB9'                           1  's1'                
+  'RB9'                          30  'p30'               
+
+2 rows selected. (0.002263 sec) 
+exit 0
