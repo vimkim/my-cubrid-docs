@@ -4,6 +4,41 @@
 
 **Result:** no confirmed defect, and the fix addresses the reported core. In the core kept from CI, the main thread has the exact state that the replaced code leaves behind. A real server reproduces the same assert and stack without the fix. With the fix, it shuts down normally.
 
+## Latest head: `f1a1efd51a`
+
+The rest of this report describes the full review at `1da5ff608f`. This section covers the one commit added since then.
+
+| Item | Value |
+| --- | --- |
+| Verdict | `no-confirmed-findings` |
+| Follow-up review required | `no` |
+| Confirmed findings | P0 0, P1 0, P2 0, P3 0 |
+| Base (also the merge base) | `a352115ccd24962720842bb8bbd7b80952689364` |
+| Head | `f1a1efd51a1a21850568043ef29b8de1f5b1291d` |
+| Patch SHA-256 (`git diff`, base to head) | `e397ec8bab100683daed1268d00a6ff824193f2f7b7998964b5db91c63e5056d` |
+| Change since `1da5ff608f` | 2 files, +7 / -9, nothing under `src/` |
+| Reviewed | 2026-12-30 |
+
+| Change | Result |
+| --- | --- |
+| `unit_tests/AGENTS.md` lists `test_thread_sleep` and `test_thread_external_task` | Closes the minor note below. The row now matches the four registered tests. |
+| `deadline_after_ms ()` in `test_external_task.cpp` uses `std::chrono::system_clock` instead of `clock_gettime ()` | Correct. It still gives an absolute wall-clock deadline, which is what `pthread_cond_timedwait ()` needs here. |
+
+| Check at `f1a1efd51a` (GCC debug unless noted) | Result |
+| --- | --- |
+| Four `test_thread*` tests with `ctest --no-tests=error` | 4 pass |
+| New test, 200 runs | 0 failures |
+| New test under valgrind | 0 errors, 0 bytes lost |
+| New test against `libcubrid.so` linked with the base `server_support.c` | `SIGABRT` at `thread_entry.cpp:717`, so it still catches the bug |
+| `deadline_after_ms ()` compared with `clock_gettime (CLOCK_REALTIME)`, 4,000,000 calls each at `-O0` and `-O2` | 0 outside the expected range, `tv_nsec` always valid |
+| `cubrid-static-check` base..head | Exit 0, 0 new findings (`src/` only) |
+
+The change removes the call that Greptile reported. The target still cannot build on Windows, for the reason given under [Rejected candidates](#rejected-candidates).
+
+The engine code is identical to `1da5ff608f`, so the CI core analysis, the server probe and the limits below still apply. Both TC PRs still change 0 files. The coordinator checked this small change alone, without separate reviewers. `gha-ci` is not part of this verdict.
+
+## Full review at `1da5ff608f`
+
 | Item | Value |
 | --- | --- |
 | Verdict | `no-confirmed-findings` |

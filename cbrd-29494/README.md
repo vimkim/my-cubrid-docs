@@ -7,4 +7,4 @@
 
 - [pr-body.md](pr-body.md): `CUBRID/cubrid` Draft PR `#9651` 본문
 - [pr-context.md](pr-context.md): PR 타겟·소스 커밋(`1da5ff608f`) 및 검증·게시 기록
-- [code-review.md](code-review.md): PR `#9651` 코드 리뷰 보고서 (head `1da5ff608f`, CI 코어 분석과 서버 종료 재현 결과 포함)
+- [code-review.md](code-review.md): PR `#9651` 코드 리뷰 보고서 (전체 검토 `1da5ff608f`, 추가 커밋 확인 `f1a1efd51a`, CI 코어 분석과 서버 종료 재현 결과 포함)
