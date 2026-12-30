@@ -6,4 +6,4 @@
 ## Documents
 
 - [pr-body.md](pr-body.md): `CUBRID/cubrid` Draft PR `#9651` 본문
-- [pr-context.md](pr-context.md): PR 타겟·소스 커밋(`3629f7fbab`) 및 검증·게시 기록
+- [pr-context.md](pr-context.md): PR 타겟·소스 커밋(`1da5ff608f`) 및 검증·게시 기록

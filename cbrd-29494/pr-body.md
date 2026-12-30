@@ -18,5 +18,5 @@ https://jira.cubrid.org/browse/CBRD-29494
 ### Test Plan
 
 - 수정 전 Debug 빌드(`cmake --preset debug -DUNIT_TEST_THREAD=ON`)에서 `test_thread_external_task`가 `src/thread/thread_entry.cpp:717` (`thread_prepare_suspension ()`) assert 실패(`SIGABRT`)로 재현됨을 확인했습니다.
-- 수정 후 최종 커밋 `3629f7fbab` 기준 Debug 빌드(`cmake --preset debug -DUNIT_TEST_THREAD=ON`)에서 `ctest --no-tests=error`로 `test_thread` 4개 테스트(`test_thread_wakeup`, `test_thread_sleep`, `test_thread_external_task`, `test_thread`) 모두 통과를 확인했습니다.
-- 리팩터링 전 동일 로직의 Release 빌드(`cmake --preset release -DUNIT_TEST_THREAD=ON`, `-Werror`, `NDEBUG`)에서도 경고 없이 빌드되고 4개 테스트 모두 통과함을 확인했습니다.
+- 수정 후 Debug 빌드(`cmake --preset debug -DUNIT_TEST_THREAD=ON`)에서 `ctest --no-tests=error`로 `test_thread` 4개 테스트(`test_thread_wakeup`, `test_thread_sleep`, `test_thread_external_task`, `test_thread`) 모두 통과를 확인했습니다.
+- 동일 로직의 Release 빌드(`cmake --preset release -DUNIT_TEST_THREAD=ON`, `-Werror`, `NDEBUG`)에서도 경고 없이 빌드되고 4개 테스트 모두 통과함을 확인했습니다.
