@@ -1,0 +1,11 @@
+# CBRD-28425
+
+- **Ticket**: [CBRD-28425](https://jira.cubrid.org/browse/CBRD-28425) — 빌드 목록에 남은 미사용 교착 그래프 코드와 정의 없는 카탈로그 선언 정리
+- **Source revision**: `33bd87bace54230f40458a06023f4d6a6715674b`
+
+## Documents
+
+| File | Purpose |
+| --- | --- |
+| [pr-body.md](pr-body.md) | `CUBRID/cubrid` Draft PR 본문 |
+| [pr-context.md](pr-context.md) | PR 생성 메타데이터 및 정적 분석 요약 |
