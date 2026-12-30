@@ -11,3 +11,4 @@
 | [pr-context.md](pr-context.md) | PR·TC PR·JIRA·CI/리뷰 게이트 실행 이력 컨텍스트 | 2026-12-30 | 2026-12-30 | PR 생성·리베이스·후속 작업 실행 상태 기록 |
 | [code-review.md](code-review.md) | PR #9655 코드 리뷰 보고서 (head `3ccc813130`, 엔진 결함 없음, TC 규칙 위반 3건) | 2026-12-30 | 2026-12-30 | 리뷰 판정 근거와 TC 수정 항목 기록 |
 | [code-review-2.md](code-review-2.md) | PR #9655 2차 코드 리뷰 보고서 (엔진 head `3ccc813130`, TC head `17ce291223`, 차단 2건: T-4, T-5) | 2026-12-30 | 2026-12-30 | TC 수정본 재검토 결과와 남은 수정 항목 기록 |
+| [code-review-3.md](code-review-3.md) | PR #9655 3차 코드 리뷰 보고서 (엔진 head `3ccc813130`, TC head `bc366bd012`, 차단 1건: T-6) | 2026-12-30 | 2026-12-30 | TC 2차 수정본 재검토 결과와 남은 수정 항목 기록 |
