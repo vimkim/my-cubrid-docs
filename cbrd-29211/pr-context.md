@@ -7,6 +7,7 @@
 - Docs: branch cbrd-29211-pr into main, files cbrd-29211/pr-body.md, pr-context.md, README.md.
 - Operations: push the source branch to the personal fork, create the draft PR assigned to vimkim, JIRA already in Analysis (no transition).
 - Authorization: the user's request of 2026-12-23 gives standing approval for the push, the draft PR and the hand-off.
+- 2026-12-30 update: clarified DOC-1 scope in `pr-body.md` for Open PR #9461 (head `51895fa33f`, no source push) per user instruction after self-review (`attempt=7`, `passed_with_minors`).
 
 ## Evidence (2026-12-23)
 
