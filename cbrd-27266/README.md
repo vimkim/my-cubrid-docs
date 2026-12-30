@@ -9,3 +9,4 @@
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | `CUBRID/cubrid` 엔진 PR 본문 | 2026-12-30 | 2026-12-30 | 엔진 Draft PR 본문 관리 및 검증 |
 | [pr-context.md](pr-context.md) | PR·TC PR·JIRA·CI/리뷰 게이트 실행 이력 컨텍스트 | 2026-12-30 | 2026-12-30 | PR 생성·리베이스·후속 작업 실행 상태 기록 |
+| [code-review.md](code-review.md) | PR #9655 코드 리뷰 보고서 (head `3ccc813130`, 엔진 결함 없음, TC 규칙 위반 3건) | 2026-12-30 | 2026-12-30 | 리뷰 판정 근거와 TC 수정 항목 기록 |
