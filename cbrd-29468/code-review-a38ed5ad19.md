@@ -1,5 +1,7 @@
 # Code review: CUBRID/cubrid#9654 at `a38ed5ad19` (CBRD-29468)
 
+> **Superseded.** The review of the newer head is in [code-review-f9764a9682.md](code-review-f9764a9682.md).
+
 Goal: check that the new head fixes the blocking finding of the [previous review](code-review.md), and that it adds no regression.
 
 **Result: no blocking finding is left. Shell scenario 5 now fails when the reuse check is skipped, and the new unit tests fail without the fix. Three minor items (P3) remain.**

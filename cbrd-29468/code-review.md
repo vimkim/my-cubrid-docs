@@ -1,8 +1,8 @@
 # Code review: CUBRID/cubrid#9654 (CBRD-29468)
 
-> **Superseded.** This report covers head `fb60bcf2c6`. The review of the newer head is in [code-review-a38ed5ad19.md](code-review-a38ed5ad19.md).
+> **Superseded.** This report covers head `fb60bcf2c6`. The review of the newer head is in [code-review-f9764a9682.md](code-review-f9764a9682.md).
 >
-> **Correction (2026-12-30).** This report says that the release run used a build of `bc2643d4d9`. That build identifies itself as `6d1faa4`, the commit before the fix. It passed the testcase and contains the new undo function, so it was built from a working tree with the fix, but its exact source was not confirmed. The newer report has release runs of the pinned head.
+> **Correction (2026-12-30).** This report says that the release run used a build of `bc2643d4d9`. That build identifies itself as `6d1faa4`, the commit before the fix. It passed the testcase and contains the new undo function, so it was built from a working tree with the fix, but its exact source was not confirmed. The newer reports have release runs of their pinned heads.
 
 Goal: check that rolling back a heap creation now destroys the auxiliary files (OOS, internal LOB, multipage overflow) that the same transaction created for that heap.
 

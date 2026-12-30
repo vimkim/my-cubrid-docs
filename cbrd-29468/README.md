@@ -5,4 +5,5 @@
   - [pr-body.md](pr-body.md) — 엔진 PR 본문
   - [pr-context.md](pr-context.md) — PR 작성·검증 컨텍스트 및 정적 분석 요약
   - [code-review.md](code-review.md) — PR #9654 이전 코드 리뷰 보고서 (head `fb60bcf2c6`, 2026-12-30)
-  - [code-review-a38ed5ad19.md](code-review-a38ed5ad19.md) — PR #9654 최신 코드 리뷰 보고서 (head `a38ed5ad19`, 2026-12-30)
+  - [code-review-a38ed5ad19.md](code-review-a38ed5ad19.md) — PR #9654 이전 코드 리뷰 보고서 (head `a38ed5ad19`, 2026-12-30)
+  - [code-review-f9764a9682.md](code-review-f9764a9682.md) — PR #9654 최신 코드 리뷰 보고서 (head `f9764a9682`, 2026-12-30)
