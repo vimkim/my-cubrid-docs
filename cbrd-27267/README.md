@@ -10,3 +10,4 @@
 | [pr-body.md](pr-body.md) | PR description for CBRD-27267 including NVMe A/B benchmark results | 2026-12-30 | 2026-12-30 | Reviewable PR body uploaded to GitHub |
 | [pr-context.md](pr-context.md) | PR publication metadata, commit identity, static check summary, and execution log | 2026-12-30 | 2026-12-30 | Track PR creation, JIRA transition, and workflow handoff |
 | [code-review-pr9657-9e3241483f.md](code-review-pr9657-9e3241483f.md) | Code review of PR #9657 at `9e3241483f`: open policy decision, P3 findings, A/B replay and safety facts | 2026-12-30 | 2026-12-30 | Record the pinned review result and its evidence |
+| [ci-analysis.md](ci-analysis.md) | CI analysis of PR #9657 at `9e3241483f` (run 52736578702): the only failure is the known engine defect CBRD-29318 | 2026-12-30 | 2026-12-30 | Attribute the `test_shell` failure and decide on a rerun |
