@@ -10,3 +10,5 @@
 | --- | --- |
 | [pr-body.md](pr-body.md) | `CUBRID/cubrid` Draft PR 본문 |
 | [pr-context.md](pr-context.md) | PR 생성 메타데이터 및 정적 분석 요약 |
+| [code-review.md](code-review.md) | PR #9648 코드 리뷰 보고서 (head `33bd87bace`, 2026-12-30): P2 1건 |
+| [code-review-coverage.md](code-review-coverage.md) | 코드 리뷰의 파일·영역별 검토 범위 |
