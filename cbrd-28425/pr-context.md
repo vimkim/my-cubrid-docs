@@ -6,7 +6,9 @@
 - **Base branch**: `develop`
 - **Source repository / branch**: `vimkim/cubrid` (`CBRD-28425`)
 - **SOURCE_COMMIT**: `33bd87bace54230f40458a06023f4d6a6715674b`
-- **Observed remote head commit**: branch `CBRD-28425` not yet pushed to `vk`; no open PR exists for `vimkim:CBRD-28425`.
+- **Observed remote head commit**: `33bd87bace54230f40458a06023f4d6a6715674b` (`vk/CBRD-28425`)
+- **Created PR**: [#9648](https://github.com/CUBRID/cubrid/pull/9648) (Draft, `isDraft: true`)
+- **Published body SHA-256**: `e828e2c9f65c14b76f537acccbc0f14235f0b2eba717f10d865ee60cdc8fd04b`
 - **Proposed title**: `[CBRD-28425] Remove dead wait_for_graph code and catalog_destroy`
 - **Docs task branch / integration branch**: `docs/cbrd-28425` -> `main`
 - **Repo-relative doc paths**:

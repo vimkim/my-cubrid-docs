@@ -1,6 +1,7 @@
 # CBRD-28425
 
 - **Ticket**: [CBRD-28425](https://jira.cubrid.org/browse/CBRD-28425) — 빌드 목록에 남은 미사용 교착 그래프 코드와 정의 없는 카탈로그 선언 정리
+- **PR**: [CUBRID/cubrid#9648](https://github.com/CUBRID/cubrid/pull/9648)
 - **Source revision**: `33bd87bace54230f40458a06023f4d6a6715674b`
 
 ## Documents
