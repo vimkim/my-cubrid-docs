@@ -2,35 +2,39 @@
 
 - **Date (Asia/Seoul)**: 2026-12-30
 - **Ticket**: `CBRD-27267` (https://jira.cubrid.org/browse/CBRD-27267)
-- **Operation**: `create` (`--draft --assignee vimkim`, keep in Draft, do not merge)
+- **Operation**: `update` (`--title` and `--body-file` on Draft PR `#9657`; keep in Draft, do not merge)
 - **PR URL**: https://github.com/CUBRID/cubrid/pull/9657 (`#9657`)
-- **Initial SOURCE_COMMIT (NVMe A/B & initial Draft PR creation)**: `3b87916a68040fb9fe6cdc06f461c962753b463b` (based on `origin/develop` `6689974ea1431332cacbcdb3e98fe8870bed9f0f`)
-- **Rebased SOURCE_COMMIT (active PR head)**: `9e3241483f3750c6d4476e16ced6c95e71e7aaa6` (rebased cleanly onto `origin/develop` `a97aa4000413b996eb94d2fa67ab6ee54ec2c8fc`; zero file overlap with those 8 `develop` commits; `release_gcc` `just build` + `debug_gcc_unit` `build-and-install` + `ctest` 7/7 re-verified)
+- **SOURCE_COMMIT history**:
+  - `3b87916a68040fb9fe6cdc06f461c962753b463b`: initial Option 1 commit (NVMe A/B & Draft PR `#9657` creation)
+  - `9e3241483f3750c6d4476e16ced6c95e71e7aaa6`: rebased onto `origin/develop` `a97aa4000413b996eb94d2fa67ab6ee54ec2c8fc` (reviewed in `code-review-pr9657-9e3241483f.md`)
+  - `21adf5857159b8103f5174eb99b6453ff3c3d0c7` (**active PR head**): Option 2 decision — reverted queue policy changes, kept only `pgbuf_peek_stats()` NULL-queue zero initialization + `bridge_pgbuf_private_queues_are_null ()` + `test_pgbuf_peek_stats_server`
 - **Source repository / branch**: `vimkim/cubrid` (`vk`), branch `CBRD-27267`
 - **Target repository / base**: `CUBRID/cubrid`, base `develop`
-- **Proposed & published title**: `[CBRD-27267] Route and promote big private victim LRU lists`
-- **Docs task branch**: `docs/cbrd-27267`
+- **Previous PR title**: `[CBRD-27267] Route and promote big private victim LRU lists`
+- **Proposed & updated PR title**: `[CBRD-27267] Initialize private queue counts in pgbuf_peek_stats`
+- **Docs task branch**: `docs/cbrd-27267-opt2`
 - **Docs integration branch**: `main`
 - **Docs repo-relative paths**:
   - `cbrd-27267/pr-body.md`
   - `cbrd-27267/pr-context.md`
   - `cbrd-27267/README.md`
-- **PR body SHA-256 (`pr-body.md`, local & GitHub decoded body match)**: `f293bfaccb59f0e7c350e2679069a364ddd50fdf7114e72b87b0a882d49d7365`
+- **Previous PR body SHA-256**: `f293bfaccb59f0e7c350e2679069a364ddd50fdf7114e72b87b0a882d49d7365`
+- **Updated PR body SHA-256 (`pr-body.md`)**: `be22a8bfa8055310f0f8fe27ba79bbe5d7bfaccddf0ce20875af54f7825ceca7`
 
-## Static Check Summary (`6689974ea1` -> `3b87916a68`)
+## Static Check & Verification Summary (`a97aa40004` -> `21adf58571`)
 
 | Check | Result | Dispositions |
 | --- | --- | --- |
 | `cppcheck` | 0 findings | Clean |
 | `clang-tidy` | 0 findings | Clean |
 | PMD CPD clones | 0 clones | Clean |
-| Lizard complexity | 0 flagged functions | Clean |
-| `codestyle.sh` / license / `git diff --check` | Pass | Preserved across conflict-free rebase to `9e3241483f` |
+| Lizard complexity | 0 flagged functions | Clean (`pgbuf_peek_stats` 97 -> 99 lines, `bridge_pgbuf_private_queues_are_null` CCN 2) |
+| `codestyle.sh` / license / `git diff --check` | Pass | Clean |
+| `debug_gcc_unit` ctest (`test_pgbuf_.*_server` + fixtures) | 6/6 pass (8.43s) | Mutation test confirmed `test_pgbuf_peek_stats_server` fails when init lines are removed |
+| `release_gcc` build (`-Werror`, `-DNDEBUG`) | Pass | Clean |
 
 ## Execution Record
 
-1. `check-pr-material.sh` and `check-shared-links.py` passed on `cbrd-27267/pr-body.md`; landed initial docs commit `b45a481a` to `main` via `git-tier1-land`.
-2. Pushed `3b87916a68040fb9fe6cdc06f461c962753b463b` to `vk/CBRD-27267` and created Draft PR `#9657` (`--draft --assignee vimkim`, exact `pr-body.md` SHA-256 verified).
-3. Transitioned JIRA `CBRD-27267` from `Confirmed` -> `Analysis` (`Start Analysis`, transition id `21`).
-4. Initial `cubrid-pr-flow start` reported `tc_base_mismatch` (`tc/pr-9657` ahead of `6689974ea1` base by 8 `develop` commits), so `CBRD-27267` was rebased onto `origin/develop` (`a97aa40004`), re-verified (`release_gcc` build + `debug_gcc_unit` ctest `7/7`), and pushed with `git push --force-with-lease vk CBRD-27267` (`9e3241483f3750c6d4476e16ced6c95e71e7aaa6`).
-5. Re-ran `cubrid-pr-flow start --pr 9657 --ticket CBRD-27267 --json`: `"ok": true, "status": "started"`, self-review `attempt: 2` (`mode: hcc`, `workspace: t132`), Greptile requested, CI `/run all` started (`https://github.com/CUBRID/cubrid/pull/9657#issuecomment-8218786795`), `cubrid-ci-watch` request `414`, `cubrid-wf` state `PR_GATE`. PR `#9657` remains Draft (`isDraft: true`, `state: OPEN`).
+1. Initial Draft PR `#9657` (`3b87916a68` -> rebased `9e3241483f`) reviewed and analyzed (`code-review-pr9657-9e3241483f.md`, `ci-analysis.md`); user selected Option 2.
+2. Reverted queue policy changes to `a97aa40004`, retained only `pgbuf_peek_stats()` initialization + `test_pgbuf_peek_stats_server`, verified mutation failure and 6/6 ctest pass + `release_gcc` build + `cubrid-static-check`, committed `21adf5857159b8103f5174eb99b6453ff3c3d0c7`, and pushed normally to `vk/CBRD-27267`.
+3. Validated `cbrd-27267/pr-body.md` (`check-pr-material.sh`, `check-shared-links.py`) and updated Draft PR `#9657` title/body, JIRA comment, Greptile reply, and `cubrid-pr-flow` restart (pending live verification below).
