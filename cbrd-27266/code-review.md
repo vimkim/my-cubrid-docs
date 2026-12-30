@@ -1,5 +1,7 @@
 # Code Review Report: CUBRID/cubrid#9655 (CBRD-27266)
 
+> **Superseded for the testcase PR.** The [second report](code-review-2.md) reviews the revised testcase, adds two findings and withdraws M-3. The engine analysis below still applies.
+
 **Goal:** find defects that PR #9655 introduces or exposes, and review its linked testcase (TC) PR against the shell rulebook.
 
 **Result:** the engine change has no confirmed defect. The shell TC in [cubrid-testcases-private-ex#6394](https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6394) breaks rulebook rules in three places, and these block the PR. The fixes belong in the TC script and its PR body. No engine change is needed.
@@ -117,7 +119,7 @@ The checker covers format only. These points were judged by hand:
 
 - **M-1:** scenario 2 requires `writes == iowrites` from the last sample without waiting for background flushing to stop, so a rare false NOK is possible. No run or sample showed it. Waiting with `wait_until` for a sample where the two are equal would remove the risk.
 - **M-2:** description item 5 says that `Victim_candidate_pages` is "matching" the statdump value, but the check only requires both to be above 0. The runs show 961 against 962. Say "both above 0". The unit test checks equality.
-- **M-3:** the commit subject is "Add testcase for ...", not "Add shell testcase for ...". The PR title, which becomes the squash title, is correct. Apply the form to the next commit and leave the pushed history alone.
+- **M-3:** withdrawn. This note said that the commit subject must be "Add shell testcase for ...". That was wrong: the rulebook asks for "Add testcase for ...", which the commit has. See the [second report](code-review-2.md).
 - **M-4:** the manual follow-up named in the PR should also move `Num_data_page_writes` out of the list for `extended_statistics_activation` flag 16 (`en` and `ko` `admin/admin_utils.rst`). The counter no longer needs that flag.
 - **M-5:** `cbrd_20145_2` expects `Num_data_page_writes = 0` on an idle server, which the old flag guaranteed. A flush during that one `statdump` would now fail it. Its idle-server verdict passed in every run here. If it ever fails, mask that line.
 - **M-6:** three cleanups in the script. Lines 216-218 and 247-249 repeat the steps of lines 86-89 and 107-109, so a function could hold them. The `< /dev/null` on lines 91, 220 and 269 has no effect, because the here-document replaces it. The `*.sql` in the `rm` on line 38 matches no file.
