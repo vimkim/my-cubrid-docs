@@ -1,6 +1,7 @@
 # CBRD-27265
 
 - JIRA: [CBRD-27265](https://jira.cubrid.org/browse/CBRD-27265) (`[PGBUF] debug 빌드 전용 결함 2건을 수정한다`, parent `CBRD-27193`)
+- Draft PR: [CUBRID/cubrid#9650](https://github.com/CUBRID/cubrid/pull/9650)
 
 ## Documents
 

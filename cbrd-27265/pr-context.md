@@ -1,6 +1,7 @@
 # CBRD-27265 PR context
 
-- Ticket: CBRD-27265. Operation: create a draft PR.
+- Ticket: CBRD-27265. Operation: create a draft PR (completed: https://github.com/CUBRID/cubrid/pull/9650).
+- PR: #9650 (draft, base `develop`, head `vimkim:CBRD-27265`, commit `536445590e2bd34713914779f1ed7f75df6b12b3`).
 - Source: vimkim/cubrid, branch CBRD-27265, commit 536445590e2bd34713914779f1ed7f75df6b12b3. No remote branch on `vk` before push.
 - Target: CUBRID/cubrid, base develop (merge base 6e5c5aea8958a15684e18f8be7287d4b37829e6f).
 - Title: [CBRD-27265] Fix CUBRID_DEBUG build errors and TDE dealloc log VPID
