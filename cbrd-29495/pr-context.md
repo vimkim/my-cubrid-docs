@@ -1,0 +1,21 @@
+# CBRD-29495 TC-only PR Context
+
+- Ticket: https://jira.cubrid.org/browse/CBRD-29495
+- Operation: `create` (standalone non-`tc/pr-*` TC-only PR)
+- Target repository: `CUBRID/cubrid-testcases-private-ex`
+- Base branch: `develop`
+- Source repository / branch: `vimkim/cubrid-testcases-private-ex` / `CBRD-29495`
+- Source commit (`SOURCE_COMMIT`): `39616049ae6f3bc6fe9dfccdbbe29441921881f4`
+- Proposed title: `[CBRD-29495] Stabilize cbrd_24409: mask positive _db_partition heap page count`
+- Assignee: `vimkim`
+- Default reviewer (after `merge-guard` = `OK to merge.` and `gh pr ready`): `hornetmj`
+- Docs task branch / integration branch: `cbrd-29495-tc-pr` -> `main`
+- Repo-relative docs paths:
+  - `cbrd-29495/pr-body.md`
+  - `cbrd-29495/pr-context.md`
+  - `cbrd-29495/README.md`
+- Planned operations:
+  1. Push `CBRD-29495` to `vk` (`vimkim/cubrid-testcases-private-ex`).
+  2. Open `--draft --base develop --head vimkim:CBRD-29495 --assignee vimkim` PR in `CUBRID/cubrid-testcases-private-ex`.
+  3. Wait for `tc-sync-bot: merge-guard` = `OK to merge.`, run `gh pr ready`, and request `hornetmj` (checking live `reviews`/`reviewRequests` first).
+  4. Forward-only JIRA transition `Confirmed` -> `Analysis` (`Start Analysis`) if offered.
