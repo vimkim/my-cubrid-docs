@@ -31,3 +31,6 @@
 - Local verification (`6d1faa4905`):
   - `debug_gcc`: `OK 5/5` (`cbrd_24409-1` .. `cbrd_24409-5`)
   - `release_gcc`: `OK 5/5` (`cbrd_24409-1` .. `cbrd_24409-5`)
+- PR Merged: `2026-12-30T17:23:29Z`, merge commit `20b1574fed193c1c1b39a5b0ab7d401800936bb4` (`hornetmj` `APPROVED`, `tc-sync-bot: merge-guard` `SUCCESS`)
+- JIRA final state: `Resolved` (`Fixed`, `Fix Version/s: guava`)
+- Workflow state: `cubrid-wf` `DONE`
