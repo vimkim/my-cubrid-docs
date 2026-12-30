@@ -8,6 +8,6 @@
 | File | What it contains | Created | Last modified | Why it was created |
 | --- | --- | --- | --- | --- |
 | [pr-body.md](pr-body.md) | `CUBRID/cubrid` Draft PR 본문 | 2026-12-30 | 2026-12-30 | Draft PR 등록 및 리뷰어 맥락 공유 |
-| [pr-context.md](pr-context.md) | PR 타겟·소스 커밋(`536445590e2bd34713914779f1ed7f75df6b12b3`) 및 검증 기록 | 2026-12-30 | 2026-12-30 | PR 메타데이터·검증 근거 보존 |
+| [pr-context.md](pr-context.md) | PR 타겟·소스 커밋(`9c97f342b2ecfd6247869ea123b32d70d3783280`) 및 검증 기록 | 2026-12-30 | 2026-12-30 | PR 메타데이터·검증 근거 보존 |
 | [code-review.md](code-review.md) | PR #9650 코드 리뷰 보고서 (head `d290f8ad1f`): 차단 결함 0건, P3 7건 | 2026-12-30 | 2026-12-30 | 고정 커밋의 리뷰 결과와 재현 근거 보존 |
 | [code-review-coverage.md](code-review-coverage.md) | 위 리뷰의 경로·불변식별 검토 범위와 근거 수준 | 2026-12-30 | 2026-12-30 | 검토 범위와 미검증 항목 공개 |
