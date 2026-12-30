@@ -13,3 +13,4 @@
 | [code-review-2.md](code-review-2.md) | PR #9655 2차 코드 리뷰 보고서 (엔진 head `3ccc813130`, TC head `17ce291223`, 차단 2건: T-4, T-5) | 2026-12-30 | 2026-12-30 | TC 수정본 재검토 결과와 남은 수정 항목 기록 |
 | [code-review-3.md](code-review-3.md) | PR #9655 3차 코드 리뷰 보고서 (엔진 head `3ccc813130`, TC head `bc366bd012`, 차단 1건: T-6) | 2026-12-30 | 2026-12-30 | TC 2차 수정본 재검토 결과와 남은 수정 항목 기록 |
 | [code-review-4.md](code-review-4.md) | PR #9655 4차 코드 리뷰 보고서 (엔진 head `3ccc813130`, TC head `7773693855`, 확인된 결함 없음) | 2026-12-30 | 2026-12-30 | TC 3차 수정본 재검토 결과와 병합 시 확인할 조건 기록 |
+| [ci-analysis.md](ci-analysis.md) | PR #9655 CI 분석 (head `3ccc813130`, run 52722932420, 실패 1건 `cbrd_28971.sh` 는 CBRD-29318) | 2026-12-30 | 2026-12-30 | CI 실패가 PR과 무관하다는 근거와 rerun 판단 기록 |
