@@ -1,0 +1,6 @@
+# CBRD-29468
+
+- **이슈**: [CBRD-29468](https://jira.cubrid.org/browse/CBRD-29468) — 같은 트랜잭션에서 만든 테이블에 큰 값을 넣고 ROLLBACK하면 그 테이블의 OOS 파일이 남는다
+- **문서**:
+  - [pr-body.md](pr-body.md) — 엔진 PR 본문
+  - [pr-context.md](pr-context.md) — PR 작성·검증 컨텍스트 및 정적 분석 요약
