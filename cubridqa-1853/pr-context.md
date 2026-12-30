@@ -9,3 +9,4 @@
 - Authorization: the user asked on 2026-12-30 to push to vk and create this draft PR. No merge, no CI run, no reviewer request.
 - Rules checker: PASS, 0 errors, 0 warnings, 1 TC file checked
 - Files: cubridqa-1853/pr-body.md, cubridqa-1853/pr-context.md
+- Result (2026-12-30): branch pushed to vk at SOURCE_COMMIT; draft PR created: https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6386
