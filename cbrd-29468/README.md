@@ -4,3 +4,4 @@
 - **문서**:
   - [pr-body.md](pr-body.md) — 엔진 PR 본문
   - [pr-context.md](pr-context.md) — PR 작성·검증 컨텍스트 및 정적 분석 요약
+  - [code-review.md](code-review.md) — PR #9654 코드 리뷰 보고서 (head `fb60bcf2c6`, 2026-12-30)
