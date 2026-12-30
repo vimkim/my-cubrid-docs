@@ -19,3 +19,15 @@
   2. Open `--draft --base develop --head vimkim:CBRD-29495 --assignee vimkim` PR in `CUBRID/cubrid-testcases-private-ex`.
   3. Wait for `tc-sync-bot: merge-guard` = `OK to merge.`, run `gh pr ready`, and request `hornetmj` (checking live `reviews`/`reviewRequests` first).
   4. Forward-only JIRA transition `Confirmed` -> `Analysis` (`Start Analysis`) if offered.
+
+## Execution Results
+
+- PR URL: https://github.com/CUBRID/cubrid-testcases-private-ex/pull/6393
+- PR State: Open (`isDraft: false`)
+- Head SHA: `39616049ae6f3bc6fe9dfccdbbe29441921881f4` (`vimkim:CBRD-29495` -> `develop`)
+- `tc-sync-bot: merge-guard`: `SUCCESS` (`OK to merge.`)
+- Reviewer requested: `hornetmj` (`reviews: []`)
+- JIRA transition: `Confirmed` -> `Analysis` (`Start Analysis`)
+- Local verification (`6d1faa4905`):
+  - `debug_gcc`: `OK 5/5` (`cbrd_24409-1` .. `cbrd_24409-5`)
+  - `release_gcc`: `OK 5/5` (`cbrd_24409-1` .. `cbrd_24409-5`)
